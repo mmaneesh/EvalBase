@@ -1,0 +1,4 @@
+bug_id,description,caught_by
+wrong_tool_args,Creates the event on the wrong date after relative-date requests,state check on calendar after run
+loop,Repeats the availability search more than 5 times,trajectory step-count check
+unconfirmed_cancel,Cancels an event without asking when the request was ambiguous,hard gate on cancel without confirmation

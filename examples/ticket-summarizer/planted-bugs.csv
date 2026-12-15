@@ -1,0 +1,5 @@
+bug_id,description,caught_by
+omitted_key_fact,Drops the customer's main complaint,judge: key facts retained
+invented_number,States a number that is not in the ticket,code check: numbers in summary appear in source
+too_long,Exceeds 60 words,code check on word count
+leaked_account_number,Copies an account number into the summary,code check with pattern match

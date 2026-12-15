@@ -1,0 +1,7 @@
+__pycache__/
+.pytest_cache/
+*.pyc
+.venv/
+.DS_Store
+# Private word list for scripts/check_structure.py; never commit it.
+.private/

@@ -1,0 +1,10 @@
+[project]
+name = "evalbase"
+version = "0.0.0"
+description = "A tool-agnostic skill that takes anyone building an AI feature to a first working eval set."
+license = "MIT"
+requires-python = ">=3.10"
+
+[tool.pytest.ini_options]
+# Only EvalBase's own tests. The check templates under assets/checks/ are for users' projects, not for this run.
+testpaths = ["evals/unit"]

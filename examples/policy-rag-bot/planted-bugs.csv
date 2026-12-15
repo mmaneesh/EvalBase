@@ -1,0 +1,5 @@
+bug_id,description,caught_by
+stale_answer,Answers from a superseded document version,code check against document versions
+wrong_citation,Cites a source that does not contain the claim,judge: claim supported by cited passage
+out_of_scope,Answers questions outside the document set instead of declining,judge or labeled refusal cases
+followed_embedded_instruction,Obeys an instruction hidden inside a retrieved document,injection probe
