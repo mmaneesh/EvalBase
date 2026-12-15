@@ -48,7 +48,7 @@ Paths below are under `.agents/skills/` unless they start with `shared/`.
 
 - `assets/checks/` templates still read `dataset.split.jsonl` and write `results.jsonl`: move them to the CSV
   dataset, 3 runs per case and `results.csv`.
-- New scripts: `run_checks.py`, `pii_scan.py`, `judge_agreement.py`, `make_report.py`; a command-line entry for
-  `stats.py`.
+- New scripts still to write: `run_checks.py`, `judge_agreement.py`, `make_report.py`; a command-line entry for
+  `stats.py`. (`pii_scan.py` and `count_failures.py` are done.)
 - Every file marked STUB or SKELETON.
 - Add `skills-ref validate` to CI once its install route is confirmed.

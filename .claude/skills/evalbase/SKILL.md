@@ -10,12 +10,11 @@ description: >-
 
 # EvalBase
 
-<!-- SKELETON: journey, hand-offs and done checks are in place. Step bodies are filled in week 1. -->
-
 An eval is a test for an AI feature: give it an input, then grade what comes out against a written definition of
 good, because the same input can give a different answer on each run.
 
-This is the front door. It runs steps 1 to 3 itself, then hands off to one skill per step, always in this order:
+This skill is the front door. It runs steps 1 to 3 itself, then hands off to one skill per step, always in this
+order:
 
 | Step | Skill | Produces |
 |---|---|---|
@@ -36,8 +35,8 @@ Steps 5 to 7 are a loop: if a run shows a new kind of failure, go back to error 
 - **Read before asking.** Read the project's README, spec or prompt files and `evals/` first. Show what you
   inferred and ask only what is missing.
 - **Unknown is not no.** "Don't know" is recorded as unknown, never as no. An unknown is often a finding in itself.
-- **Code or no code.** If you can run scripts, run the ones in `scripts/`. If not, ask the user to paste outputs and
-  follow the manual path.
+- **Code or no code.** If you can run scripts, run the ones in this skill's `scripts/` folder. If not, ask the
+  user to paste outputs and follow the manual path.
 - **Numbers come from a script or a count of rows, never from you.** Report only what was printed or counted. Do not
   recompute or round in your head.
 - **Ask before anything leaves the machine.** Never send user data to an outside model or service without asking.
@@ -47,46 +46,90 @@ Steps 5 to 7 are a loop: if a run shows a new kind of failure, go back to error 
 
 ## Where are we?
 
-If `evals/README.md` exists, read its progress table, tell the user which steps are done, and offer the next one.
-Do not redo a finished step unless the user asks.
+Look for `evals/README.md` in the user's project.
+
+- **It exists:** read its progress table. Tell the user, in two or three lines, which steps are done, for which
+  feature, and what comes next. Offer the next step; do not redo a finished step unless the user asks. If the user
+  wants evals for a second feature, run steps 2 and 3 for it and add it to the feature list.
+- **It does not exist:** start at step 1. Before the first question, tell the user in two sentences what they will
+  have at the end (20 to 30 real examples, a written definition of good and bad, checks, a first run and a report)
+  and that you will ask one question at a time.
 
 ## Step 1: Set up
 
-Ask what the AI feature is, which AI tool is running EvalBase, whether it can run code, and where the feature's
-outputs can be collected. Then ask one screening question: does this touch money, health, insurance, personal data
-or legal decisions? A yes switches on the regulated overlay (`references/overlay-regulated.md`).
+Ask these one at a time. Skip any the project files already answer; show what you inferred instead.
 
-Template: `assets/evals-readme.md` → `evals/README.md`, with the progress table. When the overlay is on, also
-`assets/sign-off.md`.
-Done when: the feature, the runner (code or manual) and the overlay decision are written down.
+1. **What is the AI feature, in one sentence?** No default; this one must come from the user, in their words.
+2. **Short name for it?** Default: a lowercase, hyphenated form of the feature, such as `story-to-test-cases`. It
+   becomes the folder `evals/<feature-name>/`.
+3. **Can you (the AI tool running this) run code in this project?** Check by trying a harmless command if you can.
+   Record `runner: code` or `runner: manual`. Manual means the user runs the feature and pastes outputs.
+4. **Where can the feature's outputs be collected?** For example: run it locally, production logs, saved
+   transcripts, CI artifacts. Default: run it locally on each example.
+5. **Does this feature touch money, health, insurance, personal data or legal decisions?** Ask exactly this, on
+   its own. A yes switches on the regulated overlay: read `references/overlay-regulated.md` now and follow it in
+   every later step. "Don't know" is recorded as unknown; treat unknown as yes for data handling until answered.
+6. **Who owns the labels?** The one person with domain knowledge who reads outputs and decides what is good.
+   Default: the user. With the overlay on, also ask for the named reviewer.
+
+Then create `evals/README.md` from `assets/evals-readme.md`, filled in. With the overlay on, also create
+`evals/<feature-name>/regulated/sign-off.md` from `assets/sign-off.md`.
+
+Done when: `evals/README.md` names the feature, its folder, the runner (code or manual), where outputs come from,
+the overlay decision (yes, no or unknown) and the label owner, and its progress table shows step 1 done.
 
 ## Step 2: Understand the feature
 
-Interview the user about inputs, outputs, users, what a bad answer costs, and the rules the feature must always or
-must never follow.
+Read whatever describes the feature first (README, spec, prompt files, the code that calls the model). Show the
+user a short summary of what you inferred, then ask only what is missing, one question at a time:
 
-Template: `assets/feature-card.md` → `evals/<feature-name>/feature-card.md`.
-Done when: the card names the inputs, outputs, users, top three risks and the must-always and must-never rules.
+1. **Inputs:** what goes in, and from whom? Ask for one real example.
+2. **Outputs:** what comes out, and who reads or acts on it? Ask for one real example.
+3. **Users:** who relies on it, and for what decision?
+4. **Cost of a bad answer:** what happens when it is wrong? Ask for the worst real or likely case.
+5. **Must-always rules:** what must every output do? For example, "every test step maps to a line in the
+   acceptance criteria".
+6. **Must-never rules:** what must never happen, even once? For example, "never invents a field that is not in
+   the story", "never prints a secret".
+7. **Budgets:** any limit on time per answer or cost per run? Default: none recorded; time and cost are still
+   measured in step 9.
+
+Rank the risks with the user: the top three are the ones whose failure costs most. Write
+`evals/<feature-name>/feature-card.md` from `assets/feature-card.md`.
+
+Done when: the feature card names the inputs, outputs, users, top three risks, and the must-always and must-never
+rules, each in the user's words or confirmed by them, and the progress table shows step 2 done.
 
 ## Step 3: Find the pattern
 
-Match the feature to one or more patterns and load each matching playbook. Most features mix two. Record the
-patterns in the feature card; the step skills read them from there.
+Ask these three questions, one at a time, unless the feature card already answers them:
 
-| Pattern | Playbook |
-|---|---|
-| Test-automation AI | `references/playbook-test-automation.md` |
-| Chatbot or assistant | `references/playbook-chatbot.md` |
-| RAG (answers from documents) | `references/playbook-rag.md` |
-| Agent that takes actions | `references/playbook-agent.md` |
-| Content generation | `references/playbook-content-generation.md` |
-| Classification or extraction | `references/playbook-classification-extraction.md` |
-| Search or recommendation | `references/playbook-search-recommendation.md` |
+1. Does it take turns with a person (a conversation)?
+2. Does it read documents or data before answering?
+3. Does it change anything outside itself (call tools, write files, book, send, pay)?
 
-Domain notes: `references/domain-notes.md`.
-Done when: the patterns are named in the feature card with a one-line reason each.
+Then ask what it produces. Match the feature to one or more patterns, say why in one line each, and confirm with
+the user. Most features mix two; a support chatbot that answers from documents is chatbot plus RAG.
+
+| Pattern | You can spot it when | Playbook |
+|---|---|---|
+| Test-automation AI | AI writes test cases or test code, or explains test failures | `references/playbook-test-automation.md` |
+| Chatbot or assistant | People talk to it in turns | `references/playbook-chatbot.md` |
+| RAG | It looks up documents, then answers from them | `references/playbook-rag.md` |
+| Agent that takes actions | It calls tools or APIs and changes something | `references/playbook-agent.md` |
+| Content generation | It writes something people read | `references/playbook-content-generation.md` |
+| Classification or extraction | It sorts inputs or pulls fields from them | `references/playbook-classification-extraction.md` |
+| Search or recommendation | It ranks or suggests items | `references/playbook-search-recommendation.md` |
+
+Read each matching playbook. Copy into the feature card, under "Patterns", the playbook's failure types, edge cases
+and attack cases that fit this feature, so later steps have them without reloading the playbook. For
+domain-specific risks, see `references/domain-notes.md`.
+
+Done when: the feature card lists the patterns with a one-line reason each and the playbook items that fit, and
+the progress table shows step 3 done.
 
 ## Hand-off
 
-Tell the user the next step is gathering real examples and continue with `evalbase-examples`. If that skill is
-not installed, say so and point to the README's install section.
+Tell the user that the next step is gathering 20 to 30 real examples, and which sources to have ready (from the
+feature card's inputs). Continue with `evalbase-examples`. If that skill is not installed, say so and point to the
+EvalBase README's install section.

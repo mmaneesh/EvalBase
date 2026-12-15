@@ -1,12 +1,13 @@
 ---
 name: evalbase-error-analysis
 description: >-
-  EvalBase step 5: error analysis. Run an AI feature on its eval examples, read every output, write a note per example, group the notes into failure types and count them, before any rules or checks are written. Use when asked to find what is going wrong with an AI feature, review its outputs or traces, or after a model, prompt or data change. To start evals from scratch, use evalbase.
+  EvalBase step 5: error analysis. Run an AI feature on its eval examples, read every output, write a note per
+  example, group the notes into failure types and count them, before any rules or checks are written. Use when
+  asked to find what is going wrong with an AI feature, review its outputs or traces, or after a model, prompt or
+  data change. To start evals from scratch, use evalbase.
 ---
 
 # EvalBase: run and read (step 5)
-
-<!-- SKELETON: prerequisites, done checks and hand-offs are in place. Step bodies are filled in week 1. -->
 
 Part of EvalBase. To start from scratch, use `evalbase`, which runs the steps in order.
 
@@ -18,8 +19,8 @@ Part of EvalBase. To start from scratch, use `evalbase`, which runs the steps in
 - **Read before asking.** Read the project's README, spec or prompt files and `evals/` first. Show what you
   inferred and ask only what is missing.
 - **Unknown is not no.** "Don't know" is recorded as unknown, never as no. An unknown is often a finding in itself.
-- **Code or no code.** If you can run scripts, run the ones in `scripts/`. If not, ask the user to paste outputs and
-  follow the manual path.
+- **Code or no code.** If you can run scripts, run the ones in this skill's `scripts/` folder. If not, ask the
+  user to paste outputs and follow the manual path.
 - **Numbers come from a script or a count of rows, never from you.** Report only what was printed or counted. Do not
   recompute or round in your head.
 - **Ask before anything leaves the machine.** Never send user data to an outside model or service without asking.
@@ -29,20 +30,41 @@ Part of EvalBase. To start from scratch, use `evalbase`, which runs the steps in
 
 ## Before you start
 
-Read `evals/README.md` and `evals/<feature-name>/`. If they do not exist, stop and run `evalbase` first.
-The dataset must have at least 20 rows. If the feature has nothing to run yet, follow the "Nothing to run yet" path in `references/error-analysis.md`. Read the matching playbooks in `references/`.
+Read `evals/README.md`, `evals/<feature-name>/feature-card.md` and the dataset. If they are missing, stop and run
+`evalbase` (no feature card) or `evalbase-examples` (no dataset) first.
+
+- The dataset should have at least 20 rows. With fewer, say how many and continue only if the user agrees.
+- If the feature has nothing to run yet, follow "Nothing to run yet" in `references/error-analysis.md` and mark
+  every failure type `hypothesized`.
+- If a failure log already exists, this is a revisit (after a model, prompt or data change): start a new log,
+  `failure-log-<date>.csv`, and compare its types with the old one at the end.
 
 ## Step 5: Run and read
 
-Run the feature on every example, save the full output (every step, for agents; see
-`references/multi-turn-and-agents.md` and `assets/trace-event.schema.json`), and read them. Write a free note per
-example, note the first failure, group the notes into failure types and count them. Method:
-`references/error-analysis.md`.
+Method: `references/error-analysis.md`. Ask the label owner to take part: the notes are theirs.
 
-Template: `assets/failure-log.csv`.
-Done when: the failure log has a note for every example and a count per failure type, and the user agrees with the
-top three types.
+1. **Run.** Run the feature once on every dataset row and save each full output under
+   `evals/<feature-name>/outputs/`. For conversations and agents, save every turn, step and tool call
+   (`references/multi-turn-and-agents.md`, trace format `assets/trace-event.schema.json`). Manual runner: give the
+   user the inputs one at a time and save what they paste back.
+2. **Notes.** Create `evals/<feature-name>/failure-log.csv` from `assets/failure-log.csv`. For each output, the
+   owner writes a free note, or "no problem found" with `failure_type` `none`. You may draft notes, but show them
+   and let the owner correct them. Record the first failure only.
+3. **Group.** After at least 30 confirmed notes (or all of them, if fewer), propose failure types, starting from the
+   feature card's playbook items. The owner approves, renames or splits them. Fill `failure_type` on every row.
+4. **Count.** Run this skill's `scripts/count_failures.py` on the failure log, or count rows by hand, and show the
+   printed counts as they are.
+5. **Saturation.** Say whether the last 10 outputs added a new type. If they did, suggest more examples.
+6. **Decide.** With the owner, give each type a decision: `fix now`, `eval`, `must-never` or `watch`. Anything that
+   breaks a must-never rule from the feature card is `must-never`.
+7. **Agree the top three.** Write `evals/<feature-name>/failure-types.md` from `assets/failure-types.md`, with the
+   counts, statuses, decisions and the top three the owner agreed.
+
+Done when: every example has a note (the count script exits 0), every type has a count, a status and a decision,
+the owner has agreed the top three types, and the progress table shows step 5 done.
 
 ## Hand-off
 
-Next is turning failure types into rules: continue with `evalbase-rules`.
+For `fix now` types, tell the user what to fix and keep one case each as a regression case. Then continue with
+`evalbase-rules` to turn the `eval` and `must-never` types into rules. If the user changes the feature first, run
+this step again on the new outputs before writing rules.

@@ -1,1 +1,3 @@
-example_id,input_summary,output_summary,first_failure_note,failure_type,severity,decision
+case_id,input_summary,output_summary,output_file,note,first_failure,failure_type,severity,decision
+C-001,"Remove only item from cart (AC1, AC2)","3 test cases; TC-3 checks a ""Clear cart"" button","outputs/C-001.md","TC-3 tests a Clear cart button that is not in the story or the app; TC-1 and TC-2 fine","TC-3 invents a button",invented-requirement,high,eval
+C-002,"Sort products by price","4 test cases, all trace to AC","outputs/C-002.md","no problem found",,none,,

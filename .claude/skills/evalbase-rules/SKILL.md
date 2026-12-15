@@ -1,12 +1,13 @@
 ---
 name: evalbase-rules
 description: >-
-  EvalBase steps 6 and 7: turn an AI feature's observed failure types into clear pass/fail rules with real examples, then pick the cheapest reliable grader for each (a code check first, an AI judge only for meaning), and prove every code check. Use when asked to write eval rules, a rubric, assertions, hard gates or an LLM judge prompt. To start evals from scratch, use evalbase.
+  EvalBase steps 6 and 7: turn an AI feature's observed failure types into clear pass/fail rules with real
+  examples, then pick the cheapest reliable grader for each (a code check first, an AI judge only for meaning), and
+  prove every code check. Use when asked to write eval rules, a rubric, assertions, hard gates or an LLM judge
+  prompt. To start evals from scratch, use evalbase.
 ---
 
 # EvalBase: define good and bad, pick graders (steps 6 and 7)
-
-<!-- SKELETON: prerequisites, done checks and hand-offs are in place. Step bodies are filled in week 1. -->
 
 Part of EvalBase. To start from scratch, use `evalbase`, which runs the steps in order.
 
@@ -18,8 +19,8 @@ Part of EvalBase. To start from scratch, use `evalbase`, which runs the steps in
 - **Read before asking.** Read the project's README, spec or prompt files and `evals/` first. Show what you
   inferred and ask only what is missing.
 - **Unknown is not no.** "Don't know" is recorded as unknown, never as no. An unknown is often a finding in itself.
-- **Code or no code.** If you can run scripts, run the ones in `scripts/`. If not, ask the user to paste outputs and
-  follow the manual path.
+- **Code or no code.** If you can run scripts, run the ones in this skill's `scripts/` folder. If not, ask the
+  user to paste outputs and follow the manual path.
 - **Numbers come from a script or a count of rows, never from you.** Report only what was printed or counted. Do not
   recompute or round in your head.
 - **Ask before anything leaves the machine.** Never send user data to an outside model or service without asking.
@@ -29,31 +30,67 @@ Part of EvalBase. To start from scratch, use `evalbase`, which runs the steps in
 
 ## Before you start
 
-Read `evals/README.md` and `evals/<feature-name>/`. If they do not exist, stop and run `evalbase` first.
-Refuse to write rules until the failure log has a note for every example and the user has agreed the top three failure types. If they are not there, offer `evalbase-error-analysis`. The only exception is a feature with nothing to run yet, whose failure types are marked `hypothesized`.
+Read `evals/README.md`, the feature card, the dataset, `failure-log.csv` and `failure-types.md`.
+
+**Refuse to write rules until error analysis is done:** every example has a note, every failure type has a count
+and a decision, and the label owner has agreed the top three. If that is not true, say what is missing and offer
+`evalbase-error-analysis`. Rules written before reading real outputs are generic and catch nothing specific. The
+only exception is a feature with nothing to run yet: its failure types are marked `hypothesized`, and so are the
+rules built from them.
+
+If a rubric already exists, this is an update: add or change rules, never silently loosen one. A changed rule gets
+a changelog line with the reason.
 
 ## Step 6: Define good and bad
 
-Turn each important failure type into a pass/fail rule with one passing and one failing example from the real data.
-One failure per rule. Describe what is observed, not what is felt. Write it so two people would label the same case
-the same way. Prefer yes/no over 1-to-5 scores.
+Write `evals/<feature-name>/rubric.md` from `assets/rubric.md`.
 
-Template: `assets/rubric.md`.
-Done when: every top failure type has a rule, two real examples and a reason it matters.
+1. Take every failure type with decision `eval` or `must-never`, plus every must-never rule in the feature card.
+   Start with the agreed top three.
+2. For each, write one rule, one question at a time with the owner:
+   - **Pass if / fail if**, describing what is observed, not what is felt ("names a button that is not in the
+     story", not "hallucinates").
+   - **One failure per rule.** "Wrong or rude" is two rules.
+   - Written so two people would label the same case the same way. Test it: would the owner and a colleague agree
+     on the failing example without discussion?
+   - **Applies to:** all cases, or which ones (for example only `should_act=yes`).
+   - **One passing and one failing example**, both real cases from the dataset, by `case_id`.
+   - **Why it matters**, in one line, from the feature card's risks.
+   - **Kind:** `must-never` for anything that is a must-never rule or decision; otherwise `rule`.
+3. Prefer yes/no rules over 1-to-5 scores.
+4. Fill the `rules` column of the dataset with the rule ids that apply to each case.
+
+Done when: every top failure type and every must-never rule has a rule with pass and fail wording, two real
+examples and a reason, the owner has read and agreed the rubric, and the progress table shows step 6 done.
 
 ## Step 7: Pick graders
 
-For each rule pick the cheapest grader that can judge it reliably: a code check first (`references/code-checks.md`),
-an AI judge only when code cannot decide (`references/judges.md`), a human for the hardest calls. For agents, see
-`references/multi-turn-and-agents.md`. With the overlay on, also `references/overlay-regulated.md`.
+Write `evals/<feature-name>/grader-plan.md` from `assets/grader-plan.md`. For each rule pick the cheapest grader
+that can decide it reliably, and say why in one line:
 
-Every code check is proved before it scores anything: it must pass one known-good output and fail one known-bad
-output. Check templates: `assets/checks/`.
+1. **Code check** when a rule, a pattern or an inspection of state can decide it: format, required fields, a
+   forbidden string, what an action changed, which tool was called, a trace order. Patterns:
+   `references/code-checks.md`. For agents and conversations, also `references/multi-turn-and-agents.md`.
+2. **AI judge** only when deciding needs an understanding of meaning. Write one judge per rule from
+   `assets/judge-prompt.md` into `evals/<feature-name>/judges/<rule>-judge.md`. Method: `references/judges.md`.
+   Mark it `not trusted yet`.
+3. **Human** for the hardest calls, or when the user has no way to run code or a judge.
 
-Templates: `assets/grader-plan.md`, `assets/judge-prompt.md`.
-Done when: every rule has one grader, every code check has passed its self-test, and every AI judge has a rubric and
-examples.
+Must-never rules get code checks wherever possible: they must fail on a single counterexample.
+
+If you can run code, write the code checks from the templates in `assets/checks/` (pytest or a Playwright-style
+TypeScript runner) into `evals/<feature-name>/checks/`. Then **prove every check**: it must pass one known-good
+output and fail one known-bad output, taken from the rubric's examples. A check that has never failed is untested.
+Record the date the self-test passed in the grader plan. With no code, the grader is `human` or `judge`.
+
+With the regulated overlay on, read `references/overlay-regulated.md`: every must-never rule is a hard fail, and
+decisions must come with a checkable reason.
+
+Done when: every rule has exactly one grader with a reason, every code check has passed its self-test, every judge
+has a prompt file with real examples and is marked `not trusted yet`, and the progress table shows step 7 done.
 
 ## Hand-off
 
-If any rule uses an AI judge, continue with `evalbase-judge-check`. Otherwise continue with `evalbase-run`.
+If any rule uses an AI judge, continue with `evalbase-judge-check` before trusting its results. Otherwise continue
+with `evalbase-run`. If writing rules showed a failure type nobody has counted yet, go back to
+`evalbase-error-analysis`.
