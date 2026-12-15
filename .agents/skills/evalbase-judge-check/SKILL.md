@@ -6,8 +6,6 @@ description: >-
 
 # EvalBase: check the judges (step 8)
 
-<!-- SKELETON: prerequisites, done checks and hand-offs are in place. Step bodies are filled in week 1. -->
-
 Part of EvalBase. To start from scratch, use `evalbase`, which runs the steps in order.
 
 <!-- BEGIN shared/ground-rules.md (copied by scripts/sync_skills.py; edit the source) -->
@@ -30,17 +28,74 @@ Part of EvalBase. To start from scratch, use `evalbase`, which runs the steps in
 ## Before you start
 
 Read `evals/README.md` and `evals/<feature-name>/`. If they do not exist, stop and run `evalbase` first.
-The grader plan must list the judge and its prompt file. Method: `references/judges.md`.
+
+- The grader plan (`evals/<feature-name>/grader-plan.md`) must list each judge, its rule and its prompt file. If
+  it does not, stop and run `evalbase-rules`.
+- There must be real outputs to label: from the error-analysis sample or a first run. A judge checked on made-up
+  outputs tells you nothing.
+- Method and the rules for writing a judge: `references/judges.md`.
+
+Check one judge at a time. Each judge gets its own label file: `evals/<feature-name>/judges/<rule>-labels.csv`.
 
 ## Step 8: Check the judges
 
-The user labels at least 20 examples by hand, without seeing the judge's answers. Compare the judge's verdicts with
-those labels.
+**8.1 Pick the outputs.** Choose at least 20 outputs for the judge's rule, plus 5 to 10 spare. Aim for a mix of
+clear passes, clear fails and borderline cases, with at least 5 human fails. If the outputs are almost all passes,
+add outputs from the failing cases in the failure log; a judge that never sees a fail cannot be measured on fails.
+Copy `assets/judge-labels.csv` and fill `case_id`, `rule_id` and `output_file`. Leave every label empty.
 
-Template: `assets/judge-labels.csv`.
-Done when: each judge's agreement with the human labels is recorded, and any judge below the bar is marked not
-trusted yet in the grader plan.
+**8.2 The user labels.** Show one output at a time with the rule text and ask: pass or fail? Record the answer in
+`human_label`, the person in `labeler`, and anything they said in `notes`. Ask one output at a time and do not show
+or guess the judge's answer. If the user cannot decide, record `unsure` and leave it out of the count; three or more
+unsure labels mean the rule text is unclear, so stop and fix it in `evalbase-rules` first. Under the overlay,
+the named reviewer does the labelling.
+
+**8.3 Split the labels.** Run `python scripts/judge_agreement.py split <labels.csv>`. About 15% become `examples`
+(the only labels allowed into the judge prompt), about 40% `tuning` (for improving the prompt) and the rest
+`test`. Never move a row out of `test` after you have looked at its judge result.
+
+**8.4 Run the judge blind.** The judge must not see the human labels or this conversation. Use one of:
+
+- a fresh session or sub-agent given only the judge prompt and one output at a time;
+- a script that calls the judge model, if the project has one;
+- the manual path: give the user the judge prompt and the outputs, they run it in a separate chat and paste the
+  verdicts back.
+
+Ask before sending outputs to an outside model. Record `judge_label` (pass or fail, read from the
+`VERDICT:` line), a one-line `judge_reason` and `judge_version` for every tuning and test row.
+
+**8.5 Tune on tuning only.** Run `python scripts/judge_agreement.py score <labels.csv> --split tuning`. Read each
+disagreement with the user. Decide whether the judge is wrong (fix the prompt, bump its version, add a changelog
+line, rerun on tuning) or the human label is wrong (fix the label and say so in `notes`). Stop after three rounds
+or when the tuning rates meet the target.
+
+**8.6 Score once on test.** Rerun the final judge version on the test rows, then run
+`python scripts/judge_agreement.py score <labels.csv>`. Report the printed numbers as they are. Do not tune on test
+results; if the judge fails on test, go back to 8.5 with new labels for a new test set, not the same ones.
+
+**8.7 Record the result.** In the grader plan, set the judge's `Trusted` column to the printed verdict with the
+judge version, the rates and the date, for example `trusted (TPR 0.92, TNR 0.88, v3, 2026-12-15)`. If the verdict is
+NOT TRUSTED, write `not trusted` and choose with the user: the rule falls back to human review, or it is split into
+narrower rules, or the rule waits. Add a line to `evals/CHANGELOG.md`.
+
+## Reading the numbers
+
+- **True positive rate:** of the outputs the human passed, how many the judge passed. Low means the judge is too
+  strict and will report failures that are not there.
+- **True negative rate:** of the outputs the human failed, how many the judge failed. Low means the judge lets real
+  failures through, which is usually the worse error.
+- **Bar:** both at least 0.80 to use the judge; 0.90 is the target. These are the script's defaults; a stricter
+  bar for a must-never rule is fine, a looser one is not.
+- With a small test set the rates move a lot from one label. Say how many labels each rate is based on.
+
+## Done check
+
+- Every judge in the grader plan has a label file with at least 20 human labels and a printed verdict.
+- No row in `examples` was scored, and no row in `test` was used to edit the prompt.
+- The grader plan's `Trusted` column matches the last printed verdict for each judge.
+- The progress table in `evals/README.md` shows step 8 done.
 
 ## Hand-off
 
-Continue with `evalbase-run`. A judge marked not trusted can still run, but its results are reported as unverified.
+Continue with `evalbase-run`. A judge marked not trusted can still run, but its results are reported as unverified
+and its rule is reviewed by a human. Recheck a judge after any change to its prompt, its model or the feature.

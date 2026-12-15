@@ -1,6 +1,5 @@
 # AI judges
 
-<!-- Writing a judge is in place. "Checking a judge against humans" is completed with evalbase-judge-check. -->
 
 Use an AI judge only when a code check cannot decide a rule: tone, faithfulness, relevance, "does this test case
 cover the criterion". The judge model is whatever the user has; record which one was used, with the judge prompt
@@ -29,4 +28,12 @@ The judge prompt template ships with `evalbase-rules`.
 
 Before its results are trusted, a judge is compared with at least 20 human labels on outputs it has not seen in
 its prompt. Until then the grader plan marks it `not trusted yet` and the report lists its results as unverified.
-The method (label splits, true positive and true negative rates, the bar) is in `evalbase-judge-check`.
+
+- **Blind labels.** The human labels each output before seeing the judge's verdict.
+- **Three parts.** About 15% of labels may go into the prompt as examples, about 40% are for tuning the prompt,
+  the rest are a test set that is scored once and never tuned on.
+- **Two rates.** True positive rate (human pass, judge pass) and true negative rate (human fail, judge fail). Both
+  at least 0.80 to use the judge, 0.90 the target. Overall agreement hides a judge that passes everything.
+- **Recheck** after any change to the judge prompt, the judge model or the feature.
+
+The procedure and the scoring script are in `evalbase-judge-check`.

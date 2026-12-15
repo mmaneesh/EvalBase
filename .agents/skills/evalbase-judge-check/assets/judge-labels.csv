@@ -1,1 +1,3 @@
-case_id,rule_id,human_label,split,judge_label,labeler,notes
+case_id,rule_id,output_file,human_label,labeler,split,judge_label,judge_reason,judge_version,notes
+C-004,R-02,outputs/C-004.md,pass,Label owner,examples,,,,"Clear pass: ""the badge shows 2"""
+C-003,R-02,outputs/C-003.md,fail,Label owner,test,fail,"Step 3 only says the page is displayed correctly",1,
