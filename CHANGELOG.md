@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+- Judge path: `evalbase-judge-check` (step 8) written in full, with a label template and `judge_agreement.py`
+  (stratified split into examples, tuning and test; true positive and true negative rates; a judge below 0.80 or
+  with fewer than 20 labels is marked not trusted). The judges guide now explains how a judge is checked.
+- Quick start: a 30-minute first look in the `evalbase` skill (10 examples, one code check, a one-page report),
+  reused by the full path.
+- Chatbot and RAG playbooks written to the same depth as test-automation. The other four playbooks are marked
+  coming soon.
+- README leads with the worked example (heal verdicts in a Playwright framework); results are placeholders until
+  the first real run.
 - Core path written: `evalbase` (steps 1 to 3), `evalbase-examples` (step 4), `evalbase-error-analysis`
   (step 5) and `evalbase-rules` (steps 6 and 7), with their templates, the test-automation playbook, the
   regulated overlay and the judge-writing guide.
