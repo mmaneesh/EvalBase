@@ -51,6 +51,9 @@ Look for `evals/README.md` in the user's project.
 - **It exists:** read its progress table. Tell the user, in two or three lines, which steps are done, for which
   feature, and what comes next. Offer the next step; do not redo a finished step unless the user asks. If the user
   wants evals for a second feature, run steps 2 and 3 for it and add it to the feature list.
+- **The user wants a first look** (about 30 minutes, "just try it", "quick start"): follow
+  `references/quick-start.md` instead of steps 1 to 3. It makes 10 examples, one code check and a one-page report
+  from `assets/mini-report.md`, all reused by the full path. Offer it when the user is short on time.
 - **It does not exist:** start at step 1. Before the first question, tell the user in two sentences what they will
   have at the end (20 to 30 real examples, a written definition of good and bad, checks, a first run and a report)
   and that you will ask one question at a time.
@@ -116,12 +119,12 @@ the user. Most features mix two; a support chatbot that answers from documents i
 | Test-automation AI | AI writes test cases or test code, or explains test failures | `references/playbook-test-automation.md` |
 | Chatbot or assistant | People talk to it in turns | `references/playbook-chatbot.md` |
 | RAG | It looks up documents, then answers from them | `references/playbook-rag.md` |
-| Agent that takes actions | It calls tools or APIs and changes something | `references/playbook-agent.md` |
-| Content generation | It writes something people read | `references/playbook-content-generation.md` |
-| Classification or extraction | It sorts inputs or pulls fields from them | `references/playbook-classification-extraction.md` |
-| Search or recommendation | It ranks or suggests items | `references/playbook-search-recommendation.md` |
+| Agent that takes actions | It calls tools or APIs and changes something | `references/playbook-agent.md` (coming soon) |
+| Content generation | It writes something people read | `references/playbook-content-generation.md` (coming soon) |
+| Classification or extraction | It sorts inputs or pulls fields from them | `references/playbook-classification-extraction.md` (coming soon) |
+| Search or recommendation | It ranks or suggests items | `references/playbook-search-recommendation.md` (coming soon) |
 
-Read each matching playbook. Copy into the feature card, under "Patterns", the playbook's failure types, edge cases
+Read each matching playbook. A playbook marked coming soon has no items yet; follow what it says instead. Copy into the feature card, under "Patterns", the playbook's failure types, edge cases
 and attack cases that fit this feature, so later steps have them without reloading the playbook. For
 domain-specific risks, see `references/domain-notes.md`.
 
