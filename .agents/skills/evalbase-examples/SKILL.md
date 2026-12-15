@@ -1,12 +1,13 @@
 ---
 name: evalbase-examples
 description: >-
-  EvalBase step 4: gather 20 to 30 real examples for an AI feature's eval dataset, fill gaps with labelled synthetic cases, add should-not and attack cases (including prompt injection), and mask personal data. Use when asked to build, grow or balance an eval dataset or add edge or attack cases. To start evals from scratch, use evalbase.
+  EvalBase step 4: gather 20 to 30 real examples for an AI feature's eval dataset, fill gaps with labelled
+  synthetic cases, add should-not and attack cases (including prompt injection), and mask personal data. Use when
+  asked to build, grow or balance an eval dataset or add edge or attack cases. To start evals from scratch, use
+  evalbase.
 ---
 
 # EvalBase: gather real examples (step 4)
-
-<!-- SKELETON: prerequisites, done checks and hand-offs are in place. Step bodies are filled in week 1. -->
 
 Part of EvalBase. To start from scratch, use `evalbase`, which runs the steps in order.
 
@@ -18,8 +19,8 @@ Part of EvalBase. To start from scratch, use `evalbase`, which runs the steps in
 - **Read before asking.** Read the project's README, spec or prompt files and `evals/` first. Show what you
   inferred and ask only what is missing.
 - **Unknown is not no.** "Don't know" is recorded as unknown, never as no. An unknown is often a finding in itself.
-- **Code or no code.** If you can run scripts, run the ones in `scripts/`. If not, ask the user to paste outputs and
-  follow the manual path.
+- **Code or no code.** If you can run scripts, run the ones in this skill's `scripts/` folder. If not, ask the
+  user to paste outputs and follow the manual path.
 - **Numbers come from a script or a count of rows, never from you.** Report only what was printed or counted. Do not
   recompute or round in your head.
 - **Ask before anything leaves the machine.** Never send user data to an outside model or service without asking.
@@ -29,20 +30,49 @@ Part of EvalBase. To start from scratch, use `evalbase`, which runs the steps in
 
 ## Before you start
 
-Read `evals/README.md` and `evals/<feature-name>/`. If they do not exist, stop and run `evalbase` first.
-The feature card must name the patterns. Read the matching playbooks in `references/` and, if the overlay is on, `references/overlay-regulated.md`.
+Read `evals/README.md` and `evals/<feature-name>/feature-card.md`. If either is missing, stop and run `evalbase`
+first: this step needs the feature's inputs, risks, rules and patterns. If the overlay is on, read
+`references/overlay-regulated.md` and follow its data rules.
+
+If a dataset already exists, this is a "grow" visit: read it, report its size and mix (count the rows; do not
+estimate), and ask what the user wants to add. Add rows as a new version (`v2.csv`), never by editing old rows in
+place.
 
 ## Step 4: Gather real examples
 
-Collect 20 to 30 real inputs: production logs, support tickets, bug reports, manual tries. Use synthetic examples
-only to fill named gaps, and label them synthetic. Include cases where the feature should act and cases where it
-should not. See `references/datasets-and-privacy.md` and `references/adversarial-cases.md`.
+Method: `references/datasets-and-privacy.md`. Work through these in order.
 
-Templates: `assets/dataset.csv` (single-turn), `assets/dataset.jsonl` (multi-turn and agents),
-`assets/synthetic-plan.md`.
-Done when: the dataset has at least 20 rows, each tagged with source (real or synthetic) and the playbook's
-dimensions, and no personal data is left unmasked.
+1. **Sources.** Ask which real sources exist (production logs, tickets, bug reports, manual tries, existing test
+   cases, trial notes), one at a time. Recommend the richest one first. If none exist and the feature has never
+   run, say so plainly: the dataset will start synthetic and be replaced as real inputs arrive.
+2. **Collect.** Take up to 30 real inputs. Prefer variety over volume: different users, lengths, topics. Write each
+   as a row in `evals/<feature-name>/dataset/v1.csv` from `assets/dataset.csv` (or `v1.jsonl` from
+   `assets/dataset.jsonl` for conversations and agent tasks). Mask personal data as you go.
+3. **Expected outcome.** For each row, write in plain words what a good output does. Ask the label owner when it
+   is not obvious; never invent one. A reference answer is optional.
+4. **Check the mix.** Count rows by `kind`, `should_act` and `source`, and compare with the target: about 18
+   normal, 7 edge and 5 adversarial in 30 (about 10 adversarial with the overlay), with should-not cases among them.
+   Show the counts to the user.
+5. **Fill gaps.** For each gap, take edge and attack cases from the feature card's playbook items and from
+   `references/adversarial-cases.md`. Include at least one indirect prompt injection where this feature reads
+   text, and harmless look-alikes for the attack cases. Write real ones first; plan the rest in
+   `evals/<feature-name>/synthetic-plan.md` from `assets/synthetic-plan.md`, have the label owner review them, and
+   mark them `source=synthetic`.
+6. **Tag.** Give each row the playbook's dimensions as tags, a severity and a split (most rows `regression`).
+7. **Scan.** If you can run code, run this skill's `scripts/pii_scan.py` on the feature folder:
+   `python <folder of this SKILL.md>/scripts/pii_scan.py evals/<feature-name>/`. Stop
+   and mask anything it finds, then scan again. If you cannot run code, read every row for names, emails, phone
+   numbers, ids and keys, and record "manual check" in the progress note.
+8. **Record.** Add a dated line to `evals/CHANGELOG.md` (create it if missing): "dataset v1: N rows (real R,
+   synthetic S)". Update the progress table.
+
+Done when: the dataset has at least 20 rows; every row has an input, expected outcome, `should_act`, `kind`,
+`source`, tags, severity and split; at least one row is a should-not case and at least one is an indirect prompt
+injection; the PII scan (or the manual check) found nothing; and the progress table shows step 4 done.
+
+If the user cannot reach 20 real or reviewed rows today, record how many exist, mark step 4 "in progress", and
+continue to error analysis only if the user agrees; note in the report that the set is small.
 
 ## Hand-off
 
-Next is error analysis: continue with `evalbase-error-analysis`.
+Next is running the feature on every example and reading the outputs. Continue with `evalbase-error-analysis`.
