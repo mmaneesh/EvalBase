@@ -16,6 +16,7 @@ comes out of it, and how to read it.
 - [The four files you really need to read](#the-four-files-you-really-need-to-read)
 - [The journey at a glance](#the-journey-at-a-glance)
 - [The running example](#the-running-example-a-hotel-booking-agent)
+- [Step 0: install](#step-0-install)
 - [Before step 1: where are we?](#before-step-1-where-are-we)
 - Steps [1](#step-1-set-up), [2](#step-2-understand-the-feature), [3](#step-3-find-the-pattern),
   [4](#step-4-gather-real-examples), [5](#step-5-run-and-read), [6](#step-6-define-good-and-bad),
@@ -92,6 +93,14 @@ These come from the ground rules that every EvalBase skill shares (`shared/groun
 
 It is a good example because it mixes the hard parts: a conversation, tool calls that change things, money, personal
 data, and text from outside (room descriptions, policy text) that could carry planted instructions.
+
+## Step 0: Install
+
+In your project folder, run `python scripts/install.py --tool claude` (Claude Code) or `--tool agents` (Codex, Gemini
+CLI, Copilot, Antigravity). It copies the six skill folders and nothing else, and refuses to replace an installed one
+without `--force`. `--scope user` installs for every project; `--zip <file>` builds a zip for people without Python.
+In a chat app with no files or code (ChatGPT and others), paste `prompts/evalbase-chat.md` instead: it runs the same 11
+steps, and you keep the files it writes.
 
 ## Before step 1: where are we?
 

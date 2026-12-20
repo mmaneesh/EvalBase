@@ -3,7 +3,8 @@
 Checks, for every skill in .agents/skills/: SKILL.md frontmatter (name matches the folder, description present and
 at most 1,024 characters), SKILL.md under 500 lines, every references/, assets/ and scripts/ path named in a skill
 file exists in that skill, every skill named in backticks exists, CSV templates have a header row. Across the repo:
-no private term appears in the public files.
+no private term appears in the public files, and the chat prompt (prompts/evalbase-chat.md) has not drifted from the
+skills: it holds all 11 step headings, every ground-rule title from shared/ground-rules.md and the verdict words.
 
 Private terms: one per line in .private/banned_terms.txt (gitignored; optional). Use it for names of employers,
 internal products or systems that must never land in the public repo.
@@ -18,6 +19,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 SKILLS = ROOT / ".agents" / "skills"
 PRIVATE_TERMS = ROOT / ".private" / "banned_terms.txt"
+CHAT_PROMPT = ROOT / "prompts" / "evalbase-chat.md"
+GROUND_RULES = ROOT / "shared" / "ground-rules.md"
+VERDICT_WORDS = ["PASS", "FAIL", "INCOMPLETE", "REGRESSED"]
 PUBLIC_DIRS = [".agents", "shared", "prompts", "examples", "evals", "scripts", "docs"]
 PUBLIC_FILES = ["README.md", "CHANGELOG.md"]
 MAX_LINES = 500
@@ -108,6 +112,21 @@ def check_private_terms(root=ROOT, terms=None):
     return errors
 
 
+def check_chat_prompt(path=CHAT_PROMPT, rules=GROUND_RULES):
+    """The chat prompt must carry every step heading, every ground-rule title and the verdict words."""
+    if not path.exists():
+        return [f"{path.name}: missing"]
+    text = path.read_text(encoding="utf-8")
+    errors = [f"{path.name}: no heading '## Step {n}:'" for n in range(1, 12)
+              if not re.search(rf"^## Step {n}:", text, re.M)]
+    titles = re.findall(r"^- \*\*(.+?)\*\*", rules.read_text(encoding="utf-8"), re.M)
+    errors += [f"{path.name}: ground rule '{t.rstrip('.')}' (shared/ground-rules.md) is missing"
+               for t in titles if t.rstrip(".").lower() not in text.lower()]
+    errors += [f"{path.name}: verdict word {w} is missing" for w in VERDICT_WORDS
+               if not re.search(rf"\b{w}\b", text)]
+    return errors
+
+
 def check_all_skills(root=SKILLS):
     skills = sorted(p for p in root.iterdir() if p.is_dir())
     if not skills:
@@ -116,7 +135,7 @@ def check_all_skills(root=SKILLS):
 
 
 def main():
-    errors = check_all_skills() + check_private_terms()
+    errors = check_all_skills() + check_chat_prompt() + check_private_terms()
     for e in errors:
         print(f"FAIL {e}")
     if not errors:

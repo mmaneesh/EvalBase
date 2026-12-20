@@ -74,3 +74,35 @@ def test_ground_rules_are_replaced_between_markers():
     assert "old rules" not in out and "new rules" in out and out.startswith("intro") and out.endswith("outro\n")
     with pytest.raises(ValueError):
         sync_skills.with_ground_rules("no markers", "rules")
+
+
+# --- the chat prompt must not drift from the skills (P4 follow-up) ---
+
+def prompt_copy(tmp_path, transform=lambda t: t):
+    p = tmp_path / "evalbase-chat.md"
+    p.write_text(transform(cs.CHAT_PROMPT.read_text(encoding="utf-8")), encoding="utf-8")
+    return p
+
+
+def test_real_chat_prompt_passes_the_drift_check():
+    assert cs.check_chat_prompt() == []
+
+
+def test_prompt_missing_a_step_fails_the_drift_check(tmp_path):
+    p = prompt_copy(tmp_path, lambda t: t.replace("## Step 7: Pick graders", "## Pick graders"))
+    errors = cs.check_chat_prompt(p)
+    assert any("Step 7" in e for e in errors)
+
+
+def test_prompt_missing_a_ground_rule_title_fails(tmp_path):
+    p = prompt_copy(tmp_path, lambda t: t.replace("Unknown is not no", "Unknown is fine"))
+    assert any("Unknown is not no" in e for e in cs.check_chat_prompt(p))
+
+
+def test_prompt_missing_a_verdict_word_fails(tmp_path):
+    p = prompt_copy(tmp_path, lambda t: t.replace("REGRESSED", "WORSE"))
+    assert any("REGRESSED" in e for e in cs.check_chat_prompt(p))
+
+
+def test_missing_prompt_file_is_a_failure(tmp_path):
+    assert cs.check_chat_prompt(tmp_path / "nope.md") != []

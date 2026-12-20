@@ -80,7 +80,7 @@ on its own when you come back later, for example to rerun your evals after a pro
 | Skill | Steps | Produces |
 |---|---|---|
 | `evalbase` | 1 to 3. Start here: set up, understand the feature, find the pattern | `evals/README.md`, feature card |
-| `evalbase-examples` | 4. Gather real examples | Dataset |
+| `evalbase-examples` | 4. Gather real examples (your golden dataset) | Dataset |
 | `evalbase-error-analysis` | 5. Run the feature and read what goes wrong | Failure log, failure types |
 | `evalbase-rules` | 6 and 7. Define good and bad, pick graders | Rubric (with graders), checks, judge prompts |
 | `evalbase-judge-check` | 8. Check AI judges against human labels | Label sheet, agreement |
@@ -103,7 +103,7 @@ examples/           sample AI features. ticket-summarizer has a finished eval se
 evals/unit/         tests for EvalBase's own scripts
 scripts/            repo tooling: the copy step and a structure check, both run in CI
 docs/               why the repo is shaped this way
-prompts/            paste-in version for chat apps that cannot load skills (coming soon)
+prompts/            evalbase-chat.md: the paste-in version for chat apps that cannot load skills
 ```
 
 To change a shared text, edit it in `shared/` and run `python scripts/sync_skills.py`. Everything else you edit in
@@ -111,7 +111,20 @@ place in `.agents/skills/`, then run the same command to refresh the Claude Code
 
 ## Install
 
-Coming with v1, with a support table that lists only the tools EvalBase has passed its own evals in.
+Run one command in your project folder. It copies only the six skills; the repo's other folders are for
+maintainers.
+
+```
+python scripts/install.py --tool claude    # Claude Code: .claude/skills
+python scripts/install.py --tool agents    # Codex, Gemini CLI, Copilot, Antigravity: .agents/skills
+```
+
+Add `--scope user` to install for every project (`~/.claude/skills` or `~/.agents/skills`). It refuses to replace
+an installed skill unless you add `--force`. No Python? Copy the six folders in `.agents/skills/` by hand, or
+have someone with Python build a zip of them for you: `python scripts/install.py --zip evalbase-skills.zip`.
+
+**ChatGPT and other chat apps** (no files or code): open `prompts/evalbase-chat.md`, paste it into a new chat, and
+answer the first question. You keep the files it writes. A support table for tested tools comes with v1.
 
 ## License
 

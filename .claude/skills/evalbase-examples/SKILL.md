@@ -1,13 +1,13 @@
 ---
 name: evalbase-examples
 description: >-
-  EvalBase step 4: gather 20 to 30 real examples for an AI feature's eval dataset, fill gaps with labelled
+  EvalBase step 4: build the golden dataset, 20 to 30 real examples for an AI feature's evals, fill gaps with labelled
   synthetic cases, add should-not and attack cases (including prompt injection), and mask personal data. Use when
   asked to build, grow or balance an eval dataset or add edge or attack cases. To start evals from scratch, use
   evalbase.
 ---
 
-# EvalBase: gather real examples (step 4)
+# EvalBase: build the golden set from real examples (step 4)
 
 Part of EvalBase. To start from scratch, use `evalbase`, which runs the steps in order.
 
@@ -54,7 +54,8 @@ Method: `references/datasets-and-privacy.md`. Work through these in order.
    calls tools (an agent), also fill `tool_responses`: the stubbed return of each tool for this case, so it replays
    the same way every run, including errors and planted text. Other features leave it empty.
 3. **Expected outcome.** For each row, write in plain words what a good output does. Ask the label owner when it
-   is not obvious; never invent one. A reference answer is optional. For an agent, also write `expected_tools`:
+   is not obvious; never invent one. A reference answer is optional: see "When to write a reference answer" in
+   `references/datasets-and-privacy.md`. For an agent, also write `expected_tools`:
    the ordered tool calls a good run makes (names, and key args if they matter), an empty list for a case where
    it should not act. Other features leave it empty.
 4. **Size and check the mix.** Derive the target from the feature card and show the math in one line, for example

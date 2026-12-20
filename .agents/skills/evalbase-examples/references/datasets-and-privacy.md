@@ -39,6 +39,14 @@ that always acts.
 
 Balance near-duplicates that need different answers (two similar stories, one with a UI change and one without).
 
+## When to write a reference answer
+
+A reference answer is optional, and has no column of its own: write it at the end of `expected_outcome`, after
+`Reference:`. Fill it in when one correct answer exists: extraction (the fields), classification (the label), fixed
+lookups (a price, a date). A code check can then compare the output with it. Leave it out when many answers are good
+(summaries, chat, generated text) and rely on the rest of `expected_outcome`, which describes what a good output
+does, so a good answer worded differently is not marked wrong.
+
 ## Synthetic cases, done properly
 
 Use them only for gaps the real examples leave, and plan them in `assets/synthetic-plan.md`:
