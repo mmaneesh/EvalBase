@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EvalBase: the user journey</title>
+<meta name="description" content="How EvalBase takes an AI feature from a first question to a saved baseline: 11 steps across 6 skills, the files each step writes, and how to read them.">
+<style>
+  :root {
+    --mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace;
+    --serif: Georgia, 'Times New Roman', serif;
+  }
+  [data-theme="dark"] {
+    --bg: #06131f; --dot: #12283a; --panel: #0b1c2b; --panel-2: #0f2436; --lane: rgba(120, 163, 183, .07);
+    --lane-stroke: #1e3a4f; --text: #e6fffb; --muted: #8aa6b8; --faint: #4d6a7d;
+    --you: #94a3b8; --skill: #2dd4bf; --file: #a78bfa; --script: #fbbf24; --stop: #e28295; --star: #ffd166;
+    --node: #0e2131; --node-skill: #0b2a2a; --arrow: #6d93a5; --glow: rgba(45, 212, 191, .45);
+  }
+  [data-theme="light"] {
+    --bg: #f4f9fc; --dot: #dbe6ee; --panel: #ffffff; --panel-2: #eef4f8; --lane: rgba(80, 111, 126, .05);
+    --lane-stroke: #c9d8e2; --text: #0b2533; --muted: #4d6676; --faint: #9db1be;
+    --you: #506f7e; --skill: #087f69; --file: #6757a8; --script: #a86609; --stop: #b43b57; --star: #b9670b;
+    --node: #ffffff; --node-skill: #effaf7; --arrow: #7890ad; --glow: rgba(8, 127, 105, .3);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--mono); }
+  body {
+    background-image: radial-gradient(var(--dot) 1px, transparent 1px); background-size: 22px 22px;
+    min-height: 100vh;
+  }
+  header {
+    display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; justify-content: space-between;
+    padding: 18px 24px 8px;
+  }
+  h1 { font-family: var(--serif); font-weight: 600; font-size: 26px; margin: 0; display: flex; align-items: center; gap: 12px; }
+  h1 .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--skill); box-shadow: 0 0 10px var(--skill); }
+  .pill { font-family: var(--mono); font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--skill);
+    border: 1px solid var(--skill); border-radius: 999px; padding: 3px 10px; opacity: .85; }
+  .controls { display: flex; gap: 6px; flex-wrap: wrap; }
+  button {
+    font: 12px var(--mono); color: var(--text); background: var(--panel); border: 1px solid var(--lane-stroke);
+    border-radius: 8px; padding: 7px 11px; cursor: pointer;
+  }
+  button:hover { border-color: var(--skill); }
+  button[aria-pressed="true"] { border-color: var(--skill); color: var(--skill); }
+  .sub { padding: 0 24px 6px; color: var(--muted); font-size: 12.5px; line-height: 1.6; max-width: 1100px; }
+  .layout { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 16px; padding: 8px 24px 24px; align-items: start; }
+  @media (max-width: 1100px) { .layout { grid-template-columns: 1fr; } }
+  .stage { background: color-mix(in srgb, var(--panel) 70%, transparent); border: 1px solid var(--lane-stroke); border-radius: 14px; overflow: auto; }
+  svg { display: block; width: 100%; min-width: 980px; height: auto; }
+  .lane-box { fill: var(--lane); stroke: var(--lane-stroke); }
+  .lane-box.ex { stroke-dasharray: 5 4; stroke: var(--stop); stroke-opacity: .55; }
+  .lane-label { font: 10.5px var(--mono); fill: var(--muted); letter-spacing: .04em; }
+  .lane-label.ex { fill: var(--stop); }
+  .phase-label { font: 10px var(--mono); fill: var(--muted); text-anchor: middle; letter-spacing: .06em; }
+  .phase-line { stroke: var(--lane-stroke); }
+  .node { cursor: pointer; transition: opacity .25s; outline: none; }
+  .node rect.box { fill: var(--node); stroke-width: 1.4; rx: 9; }
+  .node.skill rect.box { fill: var(--node-skill); }
+  .node .t { font: 600 11px var(--mono); fill: var(--text); text-anchor: middle; }
+  .node .s { font: 9.5px var(--mono); fill: var(--muted); text-anchor: middle; }
+  .node .ic { rx: 3; }
+  .node .star { font: 700 11px var(--mono); fill: var(--star); }
+  .node.lit rect.box, .node:focus rect.box { filter: drop-shadow(0 0 7px var(--glow)); stroke-width: 2; }
+  .edge { transition: opacity .25s; }
+  .edge path.line { fill: none; stroke-width: 1.5; }
+  .edge.emphasis path.line { stroke: var(--skill); stroke-width: 1.9; }
+  .edge.files path.line { stroke: var(--file); stroke-dasharray: 4 4; }
+  .edge.script path.line { stroke: var(--script); stroke-dasharray: 4 4; }
+  .edge.you path.line { stroke: var(--you); }
+  .edge.stop path.line { stroke: var(--stop); stroke-dasharray: 6 4; }
+  .edge .lbl-bg { fill: var(--bg); opacity: .9; }
+  .edge .lbl { font: 9px var(--mono); fill: var(--muted); }
+  .flow { fill: none; stroke-width: 2.2; stroke-dasharray: 3 11; stroke-linecap: round; opacity: 0; }
+  .motion .edge.lit .flow { opacity: 1; animation: march .8s linear infinite; }
+  @keyframes march { to { stroke-dashoffset: -14; } }
+  .dim { opacity: .13; }
+  aside { position: sticky; top: 12px; display: flex; flex-direction: column; gap: 12px; }
+  .card { background: var(--panel); border: 1px solid var(--lane-stroke); border-radius: 14px; padding: 16px 18px; }
+  .card h2 { font: 600 15px var(--mono); margin: 0 0 4px; }
+  .card .kind { font-size: 10.5px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin-bottom: 10px; }
+  .card h3 { font-size: 10.5px; letter-spacing: .1em; text-transform: uppercase; color: var(--skill); margin: 14px 0 5px; }
+  .card p, .card li { font-size: 12px; line-height: 1.6; color: var(--text); margin: 0; }
+  .card ul { margin: 0; padding-left: 18px; }
+  .card li + li { margin-top: 3px; }
+  .card code { color: var(--file); font-size: 11.5px; }
+  .card .read { display: inline-block; margin-top: 2px; font-size: 10.5px; color: var(--star); border: 1px solid var(--star); border-radius: 999px; padding: 1px 8px; }
+  .hint { color: var(--muted); font-size: 11.5px; line-height: 1.6; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; padding: 0 24px 16px; }
+  .cards .card h2 { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+  .cards .card h2 i { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+  .legend { display: flex; flex-wrap: wrap; gap: 14px; padding: 0 24px 10px; font-size: 11px; color: var(--muted); }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .legend b { width: 14px; height: 10px; border-radius: 3px; border: 1.5px solid; display: inline-block; }
+  footer { padding: 0 24px 28px; color: var(--faint); font-size: 11px; }
+</style>
+</head>
+<body>
+<header>
+  <h1><span class="dot"></span>EvalBase: the user journey <span class="pill">11 steps · 6 skills</span></h1>
+  <div class="controls" role="toolbar" aria-label="Views">
+    <button data-view="all" aria-pressed="true">Everything</button>
+    <button data-view="main" aria-pressed="false">First pass</button>
+    <button data-view="read" aria-pressed="false">★ Files to read</button>
+    <button data-view="loops" aria-pressed="false">Loops back</button>
+    <button id="tour" aria-pressed="false">Tour</button>
+    <button id="motion" aria-pressed="false">Still</button>
+    <button id="theme" aria-label="Switch light or dark">Light</button>
+  </div>
+</header>
+<p class="sub">Start with <b>evalbase</b> and it hands off, one skill at a time, until you have a first run and a report. Hover a step or a file to see what feeds it, what comes out, and how to read it. Click to pin. The example is a hotel booking agent.</p>
+
+<div class="legend" aria-hidden="true">
+  <span><b style="border-color:var(--you)"></b>You</span>
+  <span><b style="border-color:var(--skill)"></b>EvalBase skill</span>
+  <span><b style="border-color:var(--file)"></b>File in evals/</span>
+  <span><b style="border-color:var(--script)"></b>Script or check</span>
+  <span><b style="border-color:var(--stop)"></b>Gate or loop back</span>
+  <span style="color:var(--star)">★ one of the 4 files worth reading</span>
+</div>
+
+<div class="layout">
+  <div class="stage" id="stage"><svg id="svg" viewBox="0 0 1340 690" role="img" aria-labelledby="svgTitle"><title id="svgTitle">EvalBase flow: you start, six skills run eleven steps in order, each writes files in evals/, scripts check and count, and loops send work back when a new failure appears or a judge is not trusted.</title></svg></div>
+  <aside>
+    <div class="card" id="detail" aria-live="polite">
+      <h2>Hover any box</h2>
+      <div class="kind">How to use this</div>
+      <p class="hint">Each box explains what happens there, what it asks you, which files it writes and how to read them. The four files marked ★ are the only ones you really need to read: <code>evals/README.md</code>, <code>feature-card.md</code>, <code>rubric.md</code> and <code>report.md</code>.</p>
+      <p class="hint" style="margin-top:8px">Tour walks through the steps in order. Still / Flow turns the moving dots on the arrows on or off.</p>
+    </div>
+  </aside>
+</div>
+
+<div class="cards">
+  <div class="card"><h2><i style="background:var(--skill)"></i>Every step</h2><ul>
+    <li>One question at a time, with a recommended default</li>
+    <li>Reads your code and docs before asking</li>
+    <li>"Don't know" is recorded as unknown, never as no</li>
+    <li>Numbers come from a script or a count of rows</li></ul></div>
+  <div class="card"><h2><i style="background:var(--stop)"></i>The loops</h2><ul>
+    <li>A new kind of failure: back to step 5</li>
+    <li>A judge below the bar: human review, or a narrower rule</li>
+    <li>A prompt, model or data change: rerun from step 9 against the baseline</li>
+    <li>No judges at all: step 8 is skipped</li></ul></div>
+  <div class="card"><h2><i style="background:var(--script)"></i>Where it stops</h2><ul>
+    <li>No rules before every output has a note</li>
+    <li>A code check scores nothing until it has passed and failed on real examples</li>
+    <li>A must-never rule fails the run on one failure</li>
+    <li>Nothing leaves your machine without asking</li></ul></div>
+</div>
+<footer>Reflects the skills on the feat/judge-path branch. The agent playbook is not written yet (coming soon). Full guide: docs/user-journey.md.</footer>
+
+<script>
+(() => {
+  const NS = 'http://www.w3.org/2000/svg';
+  const CX = [170, 375, 580, 785, 990, 1195];
+  const ROW = { you: 130, skill: 235, f0: 330, f1: 400, script: 505, loop: 612 };
+  const W = 160, H = 46;
+  const LANES = [
+    { id: 'you', label: '01 YOU', y: 85, h: 92 },
+    { id: 'skill', label: '02 SKILLS', y: 189, h: 92 },
+    { id: 'files', label: '03 FILES IN EVALS/', y: 291, h: 156 },
+    { id: 'script', label: '04 SCRIPTS', y: 459, h: 92 },
+    { id: 'loop', label: 'EX LOOPS', y: 563, h: 112, ex: true },
+  ];
+  const PHASES = ['Understand · 1-3', 'Collect · 4', 'Read · 5', 'Define · 6-7', 'Trust · 8', 'Prove · 9-11'];
+
+  // kind: you | skill | file | script | stop
+  const N = {
+    start:   { kind: 'you', c: 0, r: 'you', t: 'You start', s: '"help me eval it"' },
+    sources: { kind: 'you', c: 1, r: 'you', t: 'You bring examples', s: 'logs, tickets, chats' },
+    notes:   { kind: 'you', c: 2, r: 'you', t: 'You read outputs', s: 'one note each' },
+    agree:   { kind: 'you', c: 3, r: 'you', t: 'You agree rules', s: 'pass if / fail if' },
+    label:   { kind: 'you', c: 4, r: 'you', t: 'You label 20+', s: 'pass or fail, blind' },
+    decide:  { kind: 'you', c: 5, r: 'you', t: 'You decide', s: 'fix, or ship' },
+    s1:   { kind: 'skill', c: 0, r: 'skill', t: 'evalbase', s: 'steps 1-3' },
+    s4:   { kind: 'skill', c: 1, r: 'skill', t: 'evalbase-examples', s: 'step 4' },
+    s5:   { kind: 'skill', c: 2, r: 'skill', t: 'error-analysis', s: 'step 5' },
+    s67:  { kind: 'skill', c: 3, r: 'skill', t: 'evalbase-rules', s: 'steps 6-7' },
+    s8:   { kind: 'skill', c: 4, r: 'skill', t: 'judge-check', s: 'step 8' },
+    s9:   { kind: 'skill', c: 5, r: 'skill', t: 'evalbase-run', s: 'steps 9-11' },
+    readme:  { kind: 'file', c: 0, r: 'f0', t: 'README.md', s: 'progress, rerun', star: true },
+    card:    { kind: 'file', c: 0, r: 'f1', t: 'feature-card.md', s: 'risks, must-never', star: true },
+    dataset: { kind: 'file', c: 1, r: 'f0', t: 'dataset/v1', s: '20-30 cases' },
+    synth:   { kind: 'file', c: 1, r: 'f1', t: 'synthetic-plan.md', s: 'gaps filled' },
+    flog:    { kind: 'file', c: 2, r: 'f0', t: 'failure-log.csv', s: 'note per output' },
+    ftypes:  { kind: 'file', c: 2, r: 'f1', t: 'failure-types.md', s: 'counted, top 3' },
+    rubric:  { kind: 'file', c: 3, r: 'f0', t: 'rubric.md', s: 'definition of good', star: true },
+    gplan:   { kind: 'file', c: 3, r: 'f1', t: 'checks/ + judges/', s: 'code checks, prompts' },
+    labels:  { kind: 'file', c: 4, r: 'f0', t: '<rule>-labels.csv', s: 'you vs the judge' },
+    results: { kind: 'file', c: 5, r: 'f1', t: 'results/', s: 'every grade, scores' },
+    report:  { kind: 'file', c: 5, r: 'f0', t: 'report.md', s: 'verdict, fix first', star: true },
+    overlay: { kind: 'stop', c: 0, r: 'script', t: 'Regulated overlay', s: 'money, personal data' },
+    pii:     { kind: 'script', c: 1, r: 'script', t: 'pii_scan.py', s: 'masks personal data' },
+    count:   { kind: 'script', c: 2, r: 'script', t: 'count_failures.py', s: 'counts the log' },
+    selftest:{ kind: 'script', c: 3, r: 'script', t: 'Check self-test', s: 'pass good, fail bad' },
+    jagree:  { kind: 'script', c: 4, r: 'script', t: 'judge_agreement.py', s: 'TPR, TNR >= 0.80' },
+    score:   { kind: 'script', c: 5, r: 'script', t: 'score_run.py', s: 'record, score' },
+    newtype: { kind: 'stop', x: 682.5, r: 'loop', t: 'New failure type', s: 'back to step 5' },
+    untrust: { kind: 'stop', c: 4, r: 'loop', t: 'Judge not trusted', s: 'human review' },
+  };
+
+  // Anchors: x/y of a node side. Edges are hand-routed through the gaps between columns and lanes.
+  const nx = (id) => N[id].x ?? CX[N[id].c];
+  const ny = (id) => ROW[N[id].r];
+  const A = (id, side, d = 0) => {
+    const x = nx(id), y = ny(id);
+    return { t: [x + d, y - H / 2], b: [x + d, y + H / 2], l: [x - W / 2, y + d], r: [x + W / 2, y + d] }[side];
+  };
+  const E = [
+    // main path
+    ['start', 's1', 'emphasis', [A('start', 'b'), A('s1', 't')]],
+    ['s1', 's4', 'emphasis', [A('s1', 'r'), A('s4', 'l')]],
+    ['s4', 's5', 'emphasis', [A('s4', 'r'), A('s5', 'l')]],
+    ['s5', 's67', 'emphasis', [A('s5', 'r'), A('s67', 'l')]],
+    ['s67', 's8', 'emphasis', [A('s67', 'r'), A('s8', 'l')], 'if judges'],
+    ['s8', 's9', 'emphasis', [A('s8', 'r'), A('s9', 'l')]],
+    ['s9', 'score', 'emphasis', [A('s9', 'r'), [1312, 235], [1312, 505], A('score', 'r')], 'grades'],
+    ['score', 'results', 'emphasis', [A('score', 't'), A('results', 'b')]],
+    ['results', 'report', 'emphasis', [A('results', 't'), A('report', 'b')]],
+    ['report', 'decide', 'emphasis', [A('report', 'r'), [1292, 330], [1292, 130], A('decide', 'r')]],
+    ['s67', 's9', 'emphasis', [A('s67', 't', 38), [823, 181], [1135, 181], A('s9', 't', -60)], 'no judges: skip 8', [905, 181]],
+    // you
+    ['sources', 's4', 'you', [A('sources', 'b'), A('s4', 't')]],
+    ['s5', 'notes', 'you', [A('s5', 't'), A('notes', 'b')], 'reads with you'],
+    ['s67', 'agree', 'you', [A('s67', 't'), A('agree', 'b')]],
+    ['s8', 'label', 'you', [A('s8', 't'), A('label', 'b')]],
+    // files
+    ['s1', 'readme', 'files', [A('s1', 'b'), A('readme', 't')]],
+    ['s1', 'card', 'files', [A('s1', 'l'), [74, 235], [74, 400], A('card', 'l')]],
+    ['s4', 'dataset', 'files', [A('s4', 'b'), A('dataset', 't')]],
+    ['synth', 'dataset', 'files', [A('synth', 't'), A('dataset', 'b')], 'fills gaps'],
+    ['notes', 'flog', 'files', [A('notes', 'r'), [670, 130], [670, 330], A('flog', 'r')]],
+    ['flog', 'ftypes', 'files', [A('flog', 'b'), A('ftypes', 't')], 'grouped'],
+    ['agree', 'rubric', 'files', [A('agree', 'r'), [884, 130], [884, 330], A('rubric', 'r')]],
+    ['s67', 'rubric', 'files', [A('s67', 'b'), A('rubric', 't')]],
+    ['rubric', 'gplan', 'files', [A('rubric', 'b'), A('gplan', 't')], 'graded by'],
+    ['label', 'labels', 'files', [A('label', 'r'), [1082, 130], [1082, 330], A('labels', 'r')]],
+    // scripts
+    ['pii', 'dataset', 'script', [A('pii', 'l'), [286, 505], [286, 330], A('dataset', 'l')], 'scans'],
+    ['count', 'ftypes', 'script', [A('count', 't'), A('ftypes', 'b')], 'counts'],
+    ['gplan', 'selftest', 'script', [A('gplan', 'b'), A('selftest', 't')], 'proves checks'],
+    ['labels', 'jagree', 'script', [A('labels', 'b'), A('jagree', 't')], 'split, score'],
+    // gates and loops
+    ['card', 'overlay', 'stop', [A('card', 'b'), A('overlay', 't')], 'if yes'],
+    ['jagree', 'untrust', 'stop', [A('jagree', 'b'), A('untrust', 't')], 'below 0.80'],
+    ['untrust', 'report', 'stop', [A('untrust', 'r'), [1104, 612], [1104, 342], [1120, 342]], 'unverified'],
+    ['score', 'newtype', 'stop', [A('score', 'b'), [1195, 660], [682.5, 660], A('newtype', 'b')], 'new failure seen'],
+    ['newtype', 's5', 'stop', [A('newtype', 't', 12), [694.5, 246], A('s5', 'r', 11)]],
+    ['decide', 's9', 'stop', [A('decide', 'b'), A('s9', 't')], 'rerun'],
+  ];
+  const MAIN = ['start', 's1', 's4', 's5', 's67', 's8', 's9', 'score', 'results', 'report', 'decide'];
+  const LOOPS = ['newtype', 'untrust', 'decide', 's9', 's5', 'score', 'jagree', 'report', 's67'];
+  const READ = ['readme', 'card', 'rubric', 'report'];
+  const TOUR = ['start', 's1', 'readme', 'card', 's4', 'dataset', 's5', 'flog', 'ftypes', 's67', 'rubric', 'gplan', 's8', 'labels', 's9', 'results', 'report', 'decide'];
+
+  const D = {
+    start: { kind: 'You', what: 'You ask your AI tool for help with evals, in plain words. EvalBase checks for evals/README.md: if it exists it tells you where you left off; if not it says what you will have at the end and starts step 1. Short on time? Ask for the 30-minute quick start.', asks: [], writes: [], read: '' },
+    sources: { kind: 'You · step 4', what: 'You point to where real inputs live: production logs, tickets, transcripts, manual tries. The richest source first.', asks: ['Which real sources exist?', 'What does a good output do for this case? (when not obvious)'], writes: [], read: '' },
+    notes: { kind: 'You · step 5', what: 'The label owner reads each output and writes a free note, or "no problem found". EvalBase may draft notes, but you correct them. Only the first failure per output is recorded.', asks: ['What went wrong here, if anything?', 'Approve, rename or split the proposed failure types', 'Decide each type: fix now, eval, must-never or watch', 'Agree the top three'], writes: ['failure-log.csv'], read: '' },
+    agree: { kind: 'You · step 6', what: 'One rule at a time, you agree the pass and fail wording, which cases it applies to, a real passing and failing example, and why it matters.', asks: ['Would you and a colleague label the failing example the same way?'], writes: ['rubric.md'], read: '' },
+    label: { kind: 'You · step 8', what: 'You label at least 20 outputs, pass or fail, one at a time, without seeing the judge. "Unsure" is allowed; three or more mean the rule text needs fixing first.', asks: ['Pass or fail?'], writes: ['judges/<rule>-labels.csv'], read: '' },
+    decide: { kind: 'You · after step 11', what: 'You act on the report: fix what it says to fix first, then ask to rerun. The rerun starts at step 9 and compares with the saved baseline.', asks: [], writes: [], read: '' },
+    s1: { kind: 'Skill · steps 1 to 3', what: 'Step 1 records the setup. Step 2 reads your code and docs, shows what it inferred, and asks only the gaps. Step 3 matches the feature to playbooks (booking agent: chatbot + agent) and copies their risks into the feature card.', asks: ['What is the AI feature, in one sentence?', 'Short name? Can I run code here? Where do outputs come from?', 'Does it touch money, health, insurance, personal data or legal decisions?', 'Who owns the labels?', 'Inputs, outputs, users, cost of a bad answer, must-always, must-never, budgets', 'Conversation? Reads documents? Changes anything outside itself?'], writes: ['evals/README.md', 'feature-card.md', 'regulated/sign-off.md (overlay only)'], read: 'Done when the README shows steps 1 to 3 done and the feature card names the top three risks and the must-never rules in your words.' },
+    s4: { kind: 'Skill · step 4', what: 'Builds the dataset: up to 30 real inputs, an expected outcome for each in plain words, then edge and attack cases (at least one indirect prompt injection), synthetic cases only for gaps, and a personal-data scan.', asks: ['Which sources exist?', 'Review these synthetic cases: realistic or not?'], writes: ['dataset/v1.jsonl or v1.csv', 'synthetic-plan.md', 'evals/CHANGELOG.md'], read: 'Target mix: about 18 normal, 7 edge, 5 adversarial in 30 (about 10 adversarial with the overlay), with should-not cases among them.' },
+    s5: { kind: 'Skill · step 5', what: 'Runs the feature once on every case, saves every output (for an agent, every turn, tool call and tool result), then reads them with you before any rule exists. This is where the failures nobody predicted show up.', asks: ['A note per output', 'Approve the failure types', 'A decision per type', 'Agree the top three'], writes: ['outputs/', 'failure-log.csv', 'failure-types.md'], read: 'Booking agent example: nights-off-by-one. The right room was booked, so a "right room?" check passes. Reading the tool parameters showed the wrong dates.' },
+    s67: { kind: 'Skill · steps 6 and 7', what: 'Step 6 refuses to start until error analysis is done, then turns each failure type into a pass/fail rule with real examples. Step 7 picks the cheapest reliable grader per rule: a code check first, an AI judge only for meaning, a human for the hardest calls. Every code check must pass a good output and fail a bad one before it scores.', asks: ['Pass if / fail if, one rule at a time', 'Applies to which cases?'], writes: ['rubric.md (rules, then grader columns)', 'checks/', 'judges/<rule>-judge.md'], read: 'Booking agent: R-01 no booking without a confirmed read-back (code check on the trace order). R-05 never asks again for details already given (judge).' },
+    s8: { kind: 'Skill · step 8', what: 'Checks each AI judge against your labels, one judge at a time. Labels are split into examples, tuning and test. The judge runs blind, is tuned on tuning only, and is scored once on test.', asks: ['Label 20+ outputs', 'Each disagreement: is the judge wrong, or the label?'], writes: ['judges/<rule>-labels.csv', 'rubric.md (Trusted column)', 'evals/CHANGELOG.md'], read: 'Skipped when no rule uses a judge.' },
+    s9: { kind: 'Skill · steps 9 to 11', what: 'Step 9 records the run (with the dataset hash), runs every case 3 times (5 with the overlay) and grades each run. Step 10 scores with a script and writes the report. Step 11 makes this run the baseline, lists the regression set, freezes the dataset and writes the rerun steps.', asks: [], writes: ['results/run-<v>.json', 'outputs/<v>.csv', 'results/results-<v>.csv', 'results/score-<v>.txt', 'report.md', 'evals/README.md', 'evals/CHANGELOG.md'], read: 'A judge that is not trusted still runs, but its rows say trusted=no and the report calls them unverified.' },
+    readme: { kind: 'File · steps 1 to 11', what: 'Where you are. Every skill reads it first and updates it last.', asks: [], writes: [], read: 'Three tables. Setup: runner, where outputs come from, overlay, label owner. Features: each feature, folder and patterns. Progress: one row per step with a status; a step is done only when its done check passed. "How to rerun" is filled at step 11.' },
+    card: { kind: 'File · steps 2 and 3', what: 'One page about the feature, in your words. Every rule and case later traces back to it.', asks: [], writes: [], read: 'Check three parts. Top risks: the three failures that cost most, and why. Must never: each line becomes a hard fail, so cut any that is not truly one-strike. Unknowns: each "don\'t know" is a finding. Patterns lists the playbook items that become cases.' },
+    dataset: { kind: 'File · step 4', what: 'The golden set: every case later steps run on. .jsonl for conversations and agents, .csv for single inputs. Frozen at step 11; changes go into v2.', asks: [], writes: [], read: 'One row per case. expected_outcome says what good looks like in plain words. should_act says whether it should act at all. kind is normal, edge or adversarial; source is real or synthetic. rules is filled in step 6.' },
+    synth: { kind: 'File · step 4', what: 'Why each synthetic case exists. Only written when real data left gaps.', asks: [], writes: [], read: 'Gaps (what was missing and why it matters), dimensions (3 or 4 things that vary), and the combinations chosen, with who wrote and reviewed each. All-easy synthetic sets inflate pass rates.' },
+    flog: { kind: 'File · step 5', what: 'One row per output, with the owner\'s note.', asks: [], writes: [], read: 'Read note, first_failure and failure_type. A row with no note means error analysis is not done: count_failures.py exits 1 until every row has one.' },
+    ftypes: { kind: 'File · step 5', what: 'The counted summary that step 6 turns into rules.', asks: [], writes: [], read: 'One row per failure type: what you observe, count, status (observed or hypothesized), decision and example cases. Then the agreed top three and whether new types are still appearing. A failure missing here gets no rule.' },
+    rubric: { kind: 'File · steps 6, 7 and 8', what: 'Your written definition of good and bad, and how each rule is graded. One file for both.', asks: [], writes: [], read: 'Top table: each rule, its kind, the failure type it came from, its grader, the self-test date and whether it is trusted. Then one section per rule: pass if, fail if, applies to, a real passing and failing case, why it matters, and a Grader line. must-never fails the run on one failure; rule is a pass rate. A judge stays "not trusted yet" until step 8.' },
+    gplan: { kind: 'Files · step 7', what: 'The graders themselves: code checks in checks/ (from the template in assets/checks/, or in your own test language) and one judge prompt per judged rule in judges/. Which grader decides each rule is recorded in the rubric.', asks: [], writes: [], read: 'Developers read these. A judge prompt has a version line, 2 to 4 real examples taken from the rubric (never from the judge\'s test labels) and ends with exactly VERDICT: PASS or VERDICT: FAIL.' },
+    labels: { kind: 'File · step 8', what: 'Your labels side by side with the judge\'s verdicts.', asks: [], writes: [], read: 'human_label, judge_label and judge_reason per output, plus its split. Look at the rows where the two disagree.' },
+    results: { kind: 'Files · steps 9 and 10', what: 'run-<v>.json (run id, dataset hash, prompt, model, judge), results-<v>.csv (one row per case, run and rule) and score-<v>.txt (the printed scores).', asks: [], writes: [], read: 'You rarely open these directly: the report points into them. Filter results on result=fail to find the exact failing run. In the score file, "zero failures in 60 outputs only shows the rate is likely below about 5%" is there on purpose.' },
+    report: { kind: 'File · steps 10 and 11', what: 'The answer to "is it ready, and what do we fix first?". Every claim points to the file or rows it came from.', asks: [], writes: [], read: 'Read in order: the verdict line; must-never results (any failure is a stop); rules with pass counts, 95% range and change since last run (check the Grader trusted? column); what to fix first; what was not tested; flaky cases, cost and speed, run details, baseline and regression set.' },
+    overlay: { kind: 'Gate · from step 1', what: 'Switched on by a yes (or unknown, for data handling) to money, health, insurance, personal data or legal decisions. The booking agent charges cards, so it is on.', asks: ['Who is the named reviewer?'], writes: ['regulated/sign-off.md'], read: 'What changes: a named reviewer signs off and labels judges, about 10 adversarial cases in 30, 5 runs per case, every must-never rule is a hard fail, and decisions need a checkable reason.' },
+    pii: { kind: 'Script · step 4', what: 'Scans the feature folder for names, emails, phone numbers, ids and keys. EvalBase stops, masks, and scans again until clean.', asks: [], writes: [], read: 'Without code: every row is read by hand and the progress note says "manual check".' },
+    count: { kind: 'Script · step 5', what: 'Counts the failure log so numbers come from the file, not memory.', asks: [], writes: [], read: 'Prints how many outputs were read, how many have no note, and the count per failure type and per decision, largest first. Exit 0 means every row has a note.' },
+    selftest: { kind: 'Check · step 7', what: 'Every code check must pass one known-good output and fail one known-bad output, both from the rubric, before it may score anything.', asks: [], writes: ['rubric.md (Self-test column)'], read: 'A check that has never failed is untested.' },
+    jagree: { kind: 'Script · step 8', what: 'split assigns labels to examples (~15%), tuning (~40%) and test. score compares judge and human labels on one split.', asks: [], writes: [], read: 'True positive rate: of the outputs you passed, how many the judge passed (low = too strict). True negative rate: of the outputs you failed, how many the judge failed (low = real failures slip through). Both at least 0.80 to use it; 0.90 is the target.' },
+    score: { kind: 'Script · steps 9 and 10', what: 'record stores the run id and the dataset hash. score prints the verdict, must-never failures, pass rates with a 95% range, flaky cases and, with --baseline, the change since the last accepted run.', asks: [], writes: ['results/run-<v>.json', 'results/score-<v>.txt'], read: 'The report copies these numbers. Nothing is recomputed by the AI.' },
+    newtype: { kind: 'Loop · back to step 5', what: 'If writing rules or reading 10 new outputs in step 10 shows a failure nobody counted, EvalBase goes back to error analysis, then adds a rule.', asks: [], writes: [], read: 'Steps 5 to 7 are a loop by design.' },
+    untrust: { kind: 'Gate · step 8', what: 'A judge below 0.80 on either rate is marked not trusted. You choose: human review for that rule, split it into narrower rules, or let it wait.', asks: ['Human review, narrower rules, or wait?'], writes: ['rubric.md (Trusted column)', 'evals/CHANGELOG.md'], read: 'Its results still appear in the report, marked unverified, and its rule is listed under what was not tested.' },
+  };
+
+  const svg = document.getElementById('svg');
+  const el = (name, attrs = {}, parent = svg) => {
+    const e = document.createElementNS(NS, name);
+    for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
+    parent.appendChild(e);
+    return e;
+  };
+  const colour = { you: 'var(--you)', skill: 'var(--skill)', file: 'var(--file)', script: 'var(--script)', stop: 'var(--stop)' };
+  const edgeColour = { emphasis: 'var(--skill)', files: 'var(--file)', script: 'var(--script)', you: 'var(--you)', stop: 'var(--stop)' };
+
+  const defs = el('defs');
+  for (const [k, c] of Object.entries(edgeColour)) {
+    const m = el('marker', { id: 'm-' + k, viewBox: '0 0 10 10', refX: 9, refY: 5, markerWidth: 7, markerHeight: 7, orient: 'auto-start-reverse' }, defs);
+    el('path', { d: 'M0,0 L10,5 L0,10 z', fill: c }, m);
+  }
+
+  // Phases and lanes
+  PHASES.forEach((p, i) => {
+    el('text', { class: 'phase-label', x: CX[i], y: 66 }).textContent = p.toUpperCase();
+    el('line', { class: 'phase-line', x1: CX[i] - 60, x2: CX[i] + 60, y1: 72, y2: 72 });
+  });
+  for (const l of LANES) {
+    el('rect', { class: 'lane-box' + (l.ex ? ' ex' : ''), x: 40, y: l.y, width: 1290, height: l.h, rx: 12 });
+    const t = el('text', { class: 'lane-label' + (l.ex ? ' ex' : ''), x: 0, y: 0, transform: `translate(${30},${l.y + l.h / 2}) rotate(-90)`, 'text-anchor': 'middle' });
+    t.textContent = l.label;
+  }
+
+  // Rounded orthogonal path through points
+  const pathD = (pts) => {
+    const r = 8;
+    let d = `M${pts[0][0]},${pts[0][1]}`;
+    for (let i = 1; i < pts.length - 1; i++) {
+      const [px, py] = pts[i - 1], [x, y] = pts[i], [nx2, ny2] = pts[i + 1];
+      const d1 = Math.hypot(x - px, y - py), d2 = Math.hypot(nx2 - x, ny2 - y);
+      const r1 = Math.min(r, d1 / 2, d2 / 2);
+      const ax = x - ((x - px) / d1) * r1, ay = y - ((y - py) / d1) * r1;
+      const bx = x + ((nx2 - x) / d2) * r1, by = y + ((ny2 - y) / d2) * r1;
+      d += ` L${ax},${ay} Q${x},${y} ${bx},${by}`;
+    }
+    const last = pts[pts.length - 1];
+    return d + ` L${last[0]},${last[1]}`;
+  };
+
+  const edgeEls = [];
+  const edgeLayer = el('g');
+  E.forEach(([from, to, variant, pts, label, at], i) => {
+    const g = el('g', { class: 'edge ' + variant, 'data-from': from, 'data-to': to }, edgeLayer);
+    const d = pathD(pts);
+    el('path', { class: 'line', d, 'marker-end': `url(#m-${variant})` }, g);
+    el('path', { class: 'flow', d, stroke: edgeColour[variant] }, g);
+    if (label) {
+      // put the label on the longest segment
+      let best = 0, bi = 0;
+      for (let k = 0; k < pts.length - 1; k++) {
+        const len = Math.hypot(pts[k + 1][0] - pts[k][0], pts[k + 1][1] - pts[k][1]);
+        if (len > best) { best = len; bi = k; }
+      }
+      const [mx, my] = at || [(pts[bi][0] + pts[bi + 1][0]) / 2, (pts[bi][1] + pts[bi + 1][1]) / 2];
+      const w = label.length * 5.6 + 8;
+      el('rect', { class: 'lbl-bg', x: mx - w / 2, y: my - 7, width: w, height: 13, rx: 3 }, g);
+      el('text', { class: 'lbl', x: mx, y: my + 3, 'text-anchor': 'middle' }, g).textContent = label;
+    }
+    edgeEls.push({ from, to, g });
+  });
+
+  const nodeEls = {};
+  for (const [id, n] of Object.entries(N)) {
+    const x = nx(id) - W / 2, y = ny(id) - H / 2;
+    const g = el('g', { class: 'node ' + n.kind, tabindex: 0, role: 'button', 'aria-label': `${n.t}: ${n.s}`, 'data-id': id });
+    el('rect', { class: 'box', x, y, width: W, height: H, stroke: colour[n.kind], rx: 9 }, g);
+    el('rect', { class: 'ic', x: x + 7, y: y + 7, width: 7, height: 7, fill: colour[n.kind], opacity: .8 }, g);
+    el('text', { class: 't', x: nx(id), y: y + 20 }, g).textContent = n.t;
+    el('text', { class: 's', x: nx(id), y: y + 35 }, g).textContent = n.s;
+    if (n.star) el('text', { class: 'star', x: x + W - 15, y: y + 15 }, g).textContent = '★';
+    nodeEls[id] = g;
+  }
+
+  // Detail panel (built with textContent only)
+  const detail = document.getElementById('detail');
+  const show = (id) => {
+    const n = N[id], d = D[id];
+    detail.replaceChildren();
+    const add = (tag, text, cls) => { const e = document.createElement(tag); if (cls) e.className = cls; e.textContent = text; detail.appendChild(e); return e; };
+    add('h2', n.t);
+    add('div', d.kind, 'kind');
+    if (n.star) add('span', '★ one of the 4 files worth reading', 'read');
+    add('h3', 'What happens');
+    add('p', d.what);
+    if (d.asks.length) {
+      add('h3', 'Asks you');
+      const ul = add('ul', '');
+      d.asks.forEach((a) => { const li = document.createElement('li'); li.textContent = a; ul.appendChild(li); });
+    }
+    if (d.writes.length) {
+      add('h3', 'Writes');
+      const ul = add('ul', '');
+      d.writes.forEach((w) => { const li = document.createElement('li'); const c = document.createElement('code'); c.textContent = w; li.appendChild(c); ul.appendChild(li); });
+    }
+    if (d.read) { add('h3', n.kind === 'file' ? 'How to read it' : 'Good to know'); add('p', d.read); }
+  };
+
+  let pinned = null, view = 'all';
+  const neighbours = (id) => {
+    const set = new Set([id]);
+    edgeEls.forEach((e) => { if (e.from === id) set.add(e.to); if (e.to === id) set.add(e.from); });
+    return set;
+  };
+  const paint = (litNodes, litEdge) => {
+    for (const [id, g] of Object.entries(nodeEls)) {
+      g.classList.toggle('dim', litNodes ? !litNodes.has(id) : false);
+      g.classList.toggle('lit', litNodes ? litNodes.has(id) : false);
+    }
+    edgeEls.forEach((e) => {
+      const lit = litEdge ? litEdge(e) : true;
+      e.g.classList.toggle('dim', !lit);
+      e.g.classList.toggle('lit', litEdge ? lit : false);
+    });
+  };
+  const viewSet = () => ({ main: new Set(MAIN), read: new Set(READ), loops: new Set(LOOPS) })[view];
+  const focus = (id) => {
+    if (!id) {
+      const vs = viewSet();
+      if (vs) paint(vs, (e) => vs.has(e.from) && vs.has(e.to));
+      else paint(null, null);
+      return;
+    }
+    const nb = neighbours(id);
+    paint(nb, (e) => e.from === id || e.to === id);
+    show(id);
+  };
+
+  for (const [id, g] of Object.entries(nodeEls)) {
+    g.addEventListener('mouseenter', () => { if (!pinned) focus(id); });
+    g.addEventListener('mouseleave', () => { if (!pinned) focus(null); });
+    g.addEventListener('focus', () => { if (!pinned) focus(id); });
+    g.addEventListener('click', (ev) => { ev.stopPropagation(); stopTour(); pinned = pinned === id ? null : id; focus(pinned); if (pinned) show(pinned); });
+    g.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); g.dispatchEvent(new MouseEvent('click')); } });
+  }
+  svg.addEventListener('click', () => { pinned = null; focus(null); });
+
+  document.querySelectorAll('[data-view]').forEach((b) => b.addEventListener('click', () => {
+    stopTour();
+    view = b.dataset.view; pinned = null;
+    document.querySelectorAll('[data-view]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    focus(null);
+  }));
+
+  // Tour
+  let timer = null, step = 0;
+  const tourBtn = document.getElementById('tour');
+  const stopTour = () => { if (timer) { clearInterval(timer); timer = null; tourBtn.setAttribute('aria-pressed', 'false'); tourBtn.textContent = 'Tour'; } };
+  tourBtn.addEventListener('click', () => {
+    if (timer) { stopTour(); pinned = null; focus(null); return; }
+    pinned = null; step = 0;
+    tourBtn.setAttribute('aria-pressed', 'true'); tourBtn.textContent = 'Stop tour';
+    const tick = () => { const id = TOUR[step % TOUR.length]; focus(id); step++; };
+    tick();
+    timer = setInterval(tick, 4000);
+  });
+
+  // Motion and theme
+  const stage = document.getElementById('stage');
+  const motionBtn = document.getElementById('motion');
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const setMotion = (on) => { stage.classList.toggle('motion', on); motionBtn.textContent = on ? 'Flow' : 'Still'; motionBtn.setAttribute('aria-pressed', String(on)); };
+  setMotion(!reduce);
+  motionBtn.addEventListener('click', () => setMotion(!stage.classList.contains('motion')));
+  const themeBtn = document.getElementById('theme');
+  const setTheme = (t) => { document.documentElement.dataset.theme = t; themeBtn.textContent = t === 'dark' ? 'Light' : 'Dark'; };
+  setTheme(window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+  themeBtn.addEventListener('click', () => setTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'));
+
+  // Deep link: #focus=<id>
+  const m = location.hash.match(/focus=([a-z0-9]+)/);
+  if (m && N[m[1]]) { pinned = m[1]; focus(pinned); }
+  else focus(null);
+})();
+</script>
+</body>
+</html>
