@@ -86,8 +86,8 @@ on its own when you come back later, for example to rerun your evals after a pro
 | `evalbase-judge-check` | 8. Check AI judges against human labels | Label sheet, agreement |
 | `evalbase-run` | 9 to 11. Run, report, save the baseline | Results, report, regression set |
 
-Playbooks for test-automation AI, chatbots and RAG add pattern-specific failure types, edge cases and attack cases.
-Playbooks for agents, content generation, classification and search are coming soon. A regulated overlay adds
+Playbooks for test-automation AI, chatbots, RAG and agents add pattern-specific failure types, edge cases and attack cases.
+Playbooks for content generation, classification and search are coming soon. A regulated overlay adds
 stricter rules for money, health, insurance, personal data and legal decisions.
 
 The scripts use the Python standard library only, and every skill has a manual path for tools that cannot run code.

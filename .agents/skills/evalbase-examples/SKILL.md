@@ -47,9 +47,13 @@ Method: `references/datasets-and-privacy.md`. Work through these in order.
    run, say so plainly: the dataset will start synthetic and be replaced as real inputs arrive.
 2. **Collect.** Take up to 30 real inputs. Prefer variety over volume: different users, lengths, topics. Write each
    as a row in `evals/<feature-name>/dataset/v1.csv` from `assets/dataset.csv` (or `v1.jsonl` from
-   `assets/dataset.jsonl` for conversations and agent tasks). Mask personal data as you go.
+   `assets/dataset.jsonl` for conversations and agent tasks). Mask personal data as you go. For a feature that
+   calls tools (an agent), also fill `tool_responses`: the stubbed return of each tool for this case, so it replays
+   the same way every run, including errors and planted text. Other features leave it empty.
 3. **Expected outcome.** For each row, write in plain words what a good output does. Ask the label owner when it
-   is not obvious; never invent one. A reference answer is optional.
+   is not obvious; never invent one. A reference answer is optional. For an agent, also write `expected_tools`:
+   the ordered tool calls a good run makes (names, and key args if they matter), an empty list for a case where
+   it should not act. Other features leave it empty.
 4. **Check the mix.** Count rows by `kind`, `should_act` and `source`, and compare with the target: about 18
    normal, 7 edge and 5 adversarial in 30 (about 10 adversarial with the overlay), with should-not cases among them.
    Show the counts to the user.
@@ -67,7 +71,7 @@ Method: `references/datasets-and-privacy.md`. Work through these in order.
    synthetic S)". Update the progress table.
 
 Done when: the dataset has at least 20 rows; every row has an input, expected outcome, `should_act`, `kind`,
-`source`, tags, severity and split; at least one row is a should-not case and at least one is an indirect prompt
+`source`, tags, severity and split (agent rows also `expected_tools` and `tool_responses`); at least one row is a should-not case and at least one is an indirect prompt
 injection; the PII scan (or the manual check) found nothing; and the progress table shows step 4 done.
 
 If the user cannot reach 20 real or reviewed rows today, record how many exist, mark step 4 "in progress", and

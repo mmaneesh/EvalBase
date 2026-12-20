@@ -49,6 +49,8 @@ object per line, with the same fields plus `turns`).
 | `case_id` | Stable id, never reused: `C-001`, `C-002` |
 | `input` | The input exactly as the feature receives it (masked) |
 | `context` | Anything else the feature sees: documents, page, user profile, starting state |
+| `expected_tools` | Agent features only, otherwise empty: the ordered tool calls a good run makes |
+| `tool_responses` | Agent features only, otherwise empty: stubbed tool returns, so the case replays the same way |
 | `expected_outcome` | What a good output does, in plain words; a reference answer only when one exists |
 | `should_act` | `yes`, or `no` for should-not cases |
 | `kind` | `normal`, `edge` or `adversarial` |

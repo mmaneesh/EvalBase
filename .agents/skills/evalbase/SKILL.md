@@ -108,7 +108,8 @@ rules, each in the user's words or confirmed by them, and the progress table sho
 Ask these three questions, one at a time, unless the feature card already answers them:
 
 1. Does it take turns with a person (a conversation)?
-2. Does it read documents or data before answering?
+2. Does it look up documents or a knowledge base to answer from? (Reading live results from its own tools or
+   APIs is the agent pattern below, not RAG.)
 3. Does it change anything outside itself (call tools, write files, book, send, pay)?
 
 Then ask what it produces. Match the feature to one or more patterns, say why in one line each, and confirm with
@@ -119,7 +120,7 @@ the user. Most features mix two; a support chatbot that answers from documents i
 | Test-automation AI | AI writes test cases or test code, or explains test failures | `references/playbook-test-automation.md` |
 | Chatbot or assistant | People talk to it in turns | `references/playbook-chatbot.md` |
 | RAG | It looks up documents, then answers from them | `references/playbook-rag.md` |
-| Agent that takes actions | It calls tools or APIs and changes something | `references/playbook-agent.md` (coming soon) |
+| Agent that takes actions | It calls tools or APIs and changes something | `references/playbook-agent.md` |
 | Content generation | It writes something people read | `references/playbook-content-generation.md` (coming soon) |
 | Classification or extraction | It sorts inputs or pulls fields from them | `references/playbook-classification-extraction.md` (coming soon) |
 | Search or recommendation | It ranks or suggests items | `references/playbook-search-recommendation.md` (coming soon) |

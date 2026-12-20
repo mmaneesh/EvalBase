@@ -5,7 +5,7 @@ inside a product. The main question its evals answer: does it help the person wi
 inside what it is allowed to do, and hand over when it should?
 
 If it answers from documents, also use the RAG playbook. If it takes actions (books, refunds, changes settings),
-also use the agent playbook when it is available, and treat every action as a must-never candidate. For
+also use the agent playbook, and treat every action as a must-never candidate. For
 conversations, the unit of a case is the whole conversation, not one message: see the multi-turn guide that ships
 with `evalbase-error-analysis`.
 
