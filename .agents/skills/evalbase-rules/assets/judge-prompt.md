@@ -9,17 +9,18 @@ You are checking one output of <feature, one sentence> against one rule. Judge o
 
 ## Rule
 
-<Pass if every step's expected result names something a test can check: a text, a count or a state. Fail if any
-expected result is only "page loads", "works", "is displayed correctly" or similar.>
+<Pass if every statement in the summary is in the ticket. Fail if it adds a guess about the cause, a priority or a
+next step for support that the ticket does not state.>
 
 ## Examples
 
 <Two to four real examples from the dataset, at least one pass and one fail, each with its verdict and a one-line
 reason. Take them from the rubric, never from the judge's test labels.>
 
-- Output: <"2) Add a second item -> expect: the badge shows 2"> Verdict: PASS. Reason: <a count a test can check.>
-- Output: <"3) Open the cart -> expect: the cart page is displayed correctly"> Verdict: FAIL. Reason: <nothing
-  specific to check.>
+- Output: <"Customer cannot log in since yesterday; three reset emails never arrived."> Verdict: PASS. Reason:
+  <every statement is in the ticket.>
+- Output: <"Card declined twice. Needs investigation of the payment processing."> Verdict: FAIL. Reason: <adds a
+  next step the ticket does not state.>
 
 ## Input
 

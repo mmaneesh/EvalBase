@@ -11,7 +11,7 @@ version, in every run.
 
 - **One rule per judge.** A judge asked to check five things at once is hard to trust and hard to fix.
 - **Pass or fail only.** Not a 1-to-5 score: binary verdicts are easier to agree on, to check against humans and to
-  act on. Use another scale only with a written reason in the grader plan.
+  act on. Use another scale only with a written reason in the rubric.
 - **Reason, then verdict.** The judge quotes the part of the output that decides it, explains in two or three
   sentences, then gives the verdict on its own line in a fixed format the run can read (`VERDICT: PASS` or
   `VERDICT: FAIL`).
@@ -29,7 +29,7 @@ The judge prompt template ships with `evalbase-rules`.
 ## Checking a judge against humans
 
 Before its results are trusted, a judge is compared with at least 20 human labels on outputs it has not seen in
-its prompt. Until then the grader plan marks it `not trusted yet` and the report lists its results as unverified.
+its prompt. Until then the rubric marks it `not trusted yet` and the report lists its results as unverified.
 
 - **Blind labels.** The human labels each output before seeing the judge's verdict.
 - **Three parts.** About 15% of labels may go into the prompt as examples, about 40% are for tuning the prompt,

@@ -29,7 +29,7 @@ Part of EvalBase. To start from scratch, use `evalbase`, which runs the steps in
 
 Read `evals/README.md` and `evals/<feature-name>/`. If they do not exist, stop and run `evalbase` first.
 
-- The grader plan (`evals/<feature-name>/grader-plan.md`) must list each judge, its rule and its prompt file. If
+- The rubric (`evals/<feature-name>/rubric.md`) must list each judge, its rule and its prompt file. If
   it does not, stop and run `evalbase-rules`.
 - There must be real outputs to label: from the error-analysis sample or a first run. A judge checked on made-up
   outputs tells you nothing.
@@ -73,7 +73,7 @@ or when the tuning rates meet the target.
 `python scripts/judge_agreement.py score <labels.csv>`. Report the printed numbers as they are. Do not tune on test
 results; if the judge fails on test, go back to 8.5 with new labels for a new test set, not the same ones.
 
-**8.7 Record the result.** In the grader plan, set the judge's `Trusted` column to the printed verdict with the
+**8.7 Record the result.** In the rubric, set the judge's `Trusted` column to the printed verdict with the
 judge version, the rates and the date, for example `trusted (TPR 0.92, TNR 0.88, v3, 2026-12-15)`. If the verdict is
 NOT TRUSTED, write `not trusted` and choose with the user: the rule falls back to human review, or it is split into
 narrower rules, or the rule waits. Add a line to `evals/CHANGELOG.md`.
@@ -90,9 +90,9 @@ narrower rules, or the rule waits. Add a line to `evals/CHANGELOG.md`.
 
 ## Done check
 
-- Every judge in the grader plan has a label file with at least 20 human labels and a printed verdict.
+- Every judge in the rubric has a label file with at least 20 human labels and a printed verdict.
 - No row in `examples` was scored, and no row in `test` was used to edit the prompt.
-- The grader plan's `Trusted` column matches the last printed verdict for each judge.
+- The rubric's `Trusted` column matches the last printed verdict for each judge.
 - The progress table in `evals/README.md` shows step 8 done.
 
 ## Hand-off

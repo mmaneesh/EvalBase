@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- `evalbase-run` (steps 9 to 11) written in full, with `score_run.py` (run record with the dataset hash; must-never
+  results, pass rates with 95% ranges, flaky cases, change since a baseline; untrusted judges reported as
+  unverified) and a results report template.
+- One standard-library check template that writes `results.csv` replaces the draft's pytest and TypeScript
+  templates.
+- Finished sample: `examples/ticket-summarizer` run through all 11 steps, two prompt versions, 3 runs per case.
+- Template example values now use the ticket summarizer instead of a test-automation feature.
+- README rewritten as a walkthrough of the sample's real results.
 - Judge path: `evalbase-judge-check` (step 8) written in full, with a label template and `judge_agreement.py`
   (stratified split into examples, tuning and test; true positive and true negative rates; a judge below 0.80 or
   with fewer than 20 labels is marked not trusted). The judges guide now explains how a judge is checked.

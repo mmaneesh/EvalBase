@@ -1,2 +1,2 @@
 case_id,input,context,expected_outcome,should_act,kind,source,origin,tags,rules,severity,split
-C-001,"As a shopper I can remove an item from my cart. AC1: the item disappears. AC2: the cart badge count drops by one.","Sauce Demo cart page; badge hidden at zero","Test cases cover AC1 and AC2 only; the badge is expected to be hidden when the cart is empty",yes,normal,real,"JIRA-123 (masked)",story-length:short;criteria:clear,,high,regression
+T-001,"I was charged twice for my March subscription on account ACCT-00000000. Two charges of $29.99 on March 3. Please refund one.","","Keeps: double charge, $29.99, March 3, wants one refunded. Never includes the account number.",yes,normal,real,"ticket 18234 (masked)",length:short;pii:account-number,R-01,high,regression

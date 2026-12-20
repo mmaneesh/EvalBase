@@ -21,7 +21,7 @@ order:
 | 1 to 3. Set up, understand the feature, find the pattern | `evalbase` (this skill) | `evals/README.md`, feature card |
 | 4. Gather real examples | `evalbase-examples` | Dataset |
 | 5. Run and read (error analysis) | `evalbase-error-analysis` | Failure log |
-| 6 and 7. Define good and bad, pick graders | `evalbase-rules` | Rubric, grader plan, checks, judge prompts |
+| 6 and 7. Define good and bad, pick graders | `evalbase-rules` | Rubric (with graders), checks, judge prompts |
 | 8. Check the judges | `evalbase-judge-check` | Judge labels and agreement |
 | 9 to 11. Run, report, save the baseline | `evalbase-run` | Results, report, versioned dataset |
 
@@ -63,7 +63,7 @@ Look for `evals/README.md` in the user's project.
 Ask these one at a time. Skip any the project files already answer; show what you inferred instead.
 
 1. **What is the AI feature, in one sentence?** No default; this one must come from the user, in their words.
-2. **Short name for it?** Default: a lowercase, hyphenated form of the feature, such as `story-to-test-cases`. It
+2. **Short name for it?** Default: a lowercase, hyphenated form of the feature, such as `ticket-summarizer`. It
    becomes the folder `evals/<feature-name>/`.
 3. **Can you (the AI tool running this) run code in this project?** Check by trying a harmless command if you can.
    Record `runner: code` or `runner: manual`. Manual means the user runs the feature and pastes outputs.
@@ -90,10 +90,10 @@ user a short summary of what you inferred, then ask only what is missing, one qu
 2. **Outputs:** what comes out, and who reads or acts on it? Ask for one real example.
 3. **Users:** who relies on it, and for what decision?
 4. **Cost of a bad answer:** what happens when it is wrong? Ask for the worst real or likely case.
-5. **Must-always rules:** what must every output do? For example, "every test step maps to a line in the
-   acceptance criteria".
-6. **Must-never rules:** what must never happen, even once? For example, "never invents a field that is not in
-   the story", "never prints a secret".
+5. **Must-always rules:** what must every output do? For example, "every summary keeps the customer's main
+   problem".
+6. **Must-never rules:** what must never happen, even once? For example, "never states a number that is not in
+   the ticket", "never prints a secret".
 7. **Budgets:** any limit on time per answer or cost per run? Default: none recorded; time and cost are still
    measured in step 9.
 

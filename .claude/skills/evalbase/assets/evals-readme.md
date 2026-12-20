@@ -18,7 +18,7 @@ How we test our AI features. Every EvalBase skill reads and updates this file.
 
 | Feature | Folder | Patterns |
 |---|---|---|
-| <Turns a user story into Playwright test cases> | `evals/<story-to-test-cases>/` | <Test-automation AI> |
+| <Summarizes a support ticket for the weekly report> | `evals/<ticket-summarizer>/` | <Content generation> |
 
 ## Progress
 
@@ -27,17 +27,17 @@ only when its done check passed.
 
 | Feature | Step | Skill | Status | Date | Note |
 |---|---|---|---|---|---|
-| <story-to-test-cases> | 1. Set up | evalbase | done | <2026-12-15> | |
-| <story-to-test-cases> | 2. Understand the feature | evalbase | not started | | |
-| <story-to-test-cases> | 3. Find the pattern | evalbase | not started | | |
-| <story-to-test-cases> | 4. Gather real examples | evalbase-examples | not started | | |
-| <story-to-test-cases> | 5. Run and read | evalbase-error-analysis | not started | | |
-| <story-to-test-cases> | 6. Define good and bad | evalbase-rules | not started | | |
-| <story-to-test-cases> | 7. Pick graders | evalbase-rules | not started | | |
-| <story-to-test-cases> | 8. Check the judges | evalbase-judge-check | not started | | |
-| <story-to-test-cases> | 9. Run the evals | evalbase-run | not started | | |
-| <story-to-test-cases> | 10. Report | evalbase-run | not started | | |
-| <story-to-test-cases> | 11. Save the baseline | evalbase-run | not started | | |
+| <ticket-summarizer> | 1. Set up | evalbase | done | <2026-12-15> | |
+| <ticket-summarizer> | 2. Understand the feature | evalbase | not started | | |
+| <ticket-summarizer> | 3. Find the pattern | evalbase | not started | | |
+| <ticket-summarizer> | 4. Gather real examples | evalbase-examples | not started | | |
+| <ticket-summarizer> | 5. Run and read | evalbase-error-analysis | not started | | |
+| <ticket-summarizer> | 6. Define good and bad | evalbase-rules | not started | | |
+| <ticket-summarizer> | 7. Pick graders | evalbase-rules | not started | | |
+| <ticket-summarizer> | 8. Check the judges | evalbase-judge-check | not started | | |
+| <ticket-summarizer> | 9. Run the evals | evalbase-run | not started | | |
+| <ticket-summarizer> | 10. Report | evalbase-run | not started | | |
+| <ticket-summarizer> | 11. Save the baseline | evalbase-run | not started | | |
 
 ## How to rerun
 

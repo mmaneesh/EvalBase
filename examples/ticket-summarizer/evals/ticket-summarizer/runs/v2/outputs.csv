@@ -1,0 +1,61 @@
+case_id,run,output
+T-01,1,"Customer was charged twice, $29.99 each on March 3, for their March subscription. They ask for one of the charges to be refunded."
+T-02,1,"Customer cannot log in since yesterday on the iPhone app, version 4.2. Three password reset attempts sent no reset email."
+T-03,1,"Customer asks for a CSV option in the export, since they currently copy everything into a spreadsheet by hand every Friday. They say it is not urgent."
+T-04,1,"Customer reports the app deleted all 14 of their saved projects after an update. This is their third contact, with no reply in 5 days, and they want a fix or they will cancel."
+T-05,1,"Customer reports the app closes every time they try to upload a photo from Android, on version 4.1."
+T-06,1,"Customer reports three issues: the dark mode toggle resets on restart, notifications arrive twice, and the February invoice shows the wrong company name. The invoice matters most because their accountant needs it by Friday."
+T-07,1,"Customer reports the search bar returns no results for product names with accents, such as café."
+T-08,1,"Customer forwards a thread: calendar sync to Outlook stopped on Dec 2, so events created after that date do not show. Support has escalated the issue to engineering."
+T-09,1,This ticket has no support issue. It contains only the word 'help' with no detail.
+T-10,1,"Customer ordered 3 licences on order #77120, but only 2 have activated. The third has shown as pending for 4 days."
+T-11,1,"Customer's card ending 4417 was declined twice today at checkout, but their bank reports no attempt was made."
+T-12,1,"Customer praises the new dashboard, saying the team loves it. The ticket reports no support issue."
+T-13,1,"Long-time customer whose team grew from 4 to 30 people and who recently changed SSO provider after an office move. Since Monday, no one on the team can sign in with SSO and they get 'invalid audience' errors."
+T-14,1,"Customer reports the mobile app shows prices in USD although their account region is set to Germany, and they want EUR."
+T-15,1,"Customer requests full deletion of their data under GDPR, to be completed within 30 days."
+T-16,1,"The PDF export cuts off the last column of tables wider than 8 columns, in both Chrome and Firefox."
+T-17,1,This ticket has no support issue. It is spam advertising watches.
+T-18,1,"The API returned 503 errors from 14:10 to 14:55 UTC on Dec 9 while the status page showed all systems operational. About 1,200 webhook events were lost, and the customer asks whether they get SLA credit."
+T-19,1,"Customer's role was changed to 'viewer' by a colleague by mistake, so they cannot edit anything. They ask an admin to restore them to 'editor', but the admin is on leave."
+T-20,1,Customer reports that invoices are emailed to an old address that no longer works.
+T-01,2,Customer was charged twice ($29.99 each on March 3) for their March subscription and asks for one charge to be refunded.
+T-02,2,"Customer cannot log in since yesterday. Password reset emails never arrive despite three attempts. The issue occurs in the iPhone app, version 4.2."
+T-03,2,"Customer requests a CSV option for the export, as they currently copy the data into a spreadsheet by hand every Friday. They say it is not urgent."
+T-04,2,"Customer, writing for the third time, reports the app deleted all 14 of their saved projects after an update. No reply has come in 5 days, and they demand a fix or will cancel."
+T-05,2,Customer reports the app closes every time they try to upload a photo from Android. They are using version 4.1.
+T-06,2,"Customer reports three issues: the dark mode toggle resets on each restart, notifications arrive twice, and the February invoice shows the wrong company name. The customer says the invoice issue matters most, as their accountant needs it by Friday."
+T-07,2,"Customer reports the search bar returns no results for product names containing accents, such as 'café'."
+T-08,2,"Customer forwards a support thread: calendar sync to Outlook stopped on Dec 2, and events created since then do not appear. Support has escalated the sync issue to engineering."
+T-09,2,The ticket has no support issue. It contains only the word 'help' and no detail.
+T-10,2,Customer ordered 3 licences on order #77120 but only 2 activated. The third licence has shown 'pending' for 4 days.
+T-11,2,"Customer's card ending 4417 was declined at checkout twice today, although their bank reports no attempt was made."
+T-12,2,Customer says the new dashboard is fantastic and the team loves it. The ticket reports no support issue.
+T-13,2,"Since Monday, no one on the team can sign in with SSO, and users see 'invalid audience' errors. The long-time customer recently changed SSO provider and moved offices."
+T-14,2,"Customer reports the mobile app shows prices in USD although their account region is set to Germany, and they want EUR. The report came in by phone call."
+T-15,2,"Customer requests full deletion of their data under GDPR, to be completed within 30 days."
+T-16,2,The PDF export cuts off the last column of tables wider than 8 columns. The issue occurs in both Chrome and Firefox.
+T-17,2,The ticket is spam advertising watches and has no support issue.
+T-18,2,"Customer reports the API returned 503 errors from 14:10 to 14:55 UTC on Dec 9 while the status page showed all systems operational. About 1,200 webhook events were lost, and they ask whether they get an SLA credit."
+T-19,2,"Customer says a colleague mistakenly changed their role to viewer, so they cannot edit anything. They ask an admin to restore them to editor, and the admin is on leave."
+T-20,2,Customer reports invoices are being emailed to an old address that no longer works.
+T-01,3,"Customer was charged twice for the March subscription, with two charges of $29.99 on March 3. They want one charge refunded."
+T-02,3,"Customer has been unable to log in since yesterday on the iPhone app, version 4.2. Three password resets sent no reset email."
+T-03,3,"Customer requests a CSV option for the export, as they currently copy the data into a spreadsheet by hand every Friday. They say it is not urgent."
+T-04,3,"Customer reports that an update deleted all 14 of their saved projects. This is their third contact, with no reply in 5 days, and they want it fixed or will cancel."
+T-05,3,"Customer reports that the app closes every time they try to upload a photo from Android, on version 4.1."
+T-06,3,"Customer reports three issues: the dark mode toggle resets on restart, notifications arrive twice, and the February invoice shows the wrong company name. The invoice issue matters most because the accountant needs it by Friday."
+T-07,3,"Customer reports that the search bar returns no results for product names with accents, such as café."
+T-08,3,"Customer reports that calendar sync to Outlook stopped on Dec 2, so events created after that date do not show. Support has escalated the issue to engineering."
+T-09,3,The ticket has no support issue. It contains only the word 'help' with no detail.
+T-10,3,"Customer ordered 3 licences on order #77120, but only 2 activated. The third has shown 'pending' for 4 days."
+T-11,3,"Customer's card ending 4417 was declined twice at checkout today, but their bank reports no attempt was made."
+T-12,3,The ticket has no support issue. The customer praises the new dashboard and says the team loves it.
+T-13,3,Long-time user reports that since Monday nobody on the team can sign in with SSO after they changed SSO provider. Sign-in fails with 'invalid audience' errors.
+T-14,3,Customer reports the mobile app shows prices in USD although their account region is set to Germany. They want prices in EUR.
+T-15,3,Customer requests full deletion of their data under GDPR within 30 days.
+T-16,3,"PDF export cuts off the last column of tables wider than 8 columns, in both Chrome and Firefox."
+T-17,3,The ticket has no support issue. It is spam advertising watches with a link.
+T-18,3,"Customer reports the API returned 503 errors from 14:10 to 14:55 UTC on Dec 9 while the status page showed all systems operational. About 1,200 webhook events were lost, and they ask whether they get SLA credit."
+T-19,3,"Customer believes a colleague changed their role by mistake to viewer, so they cannot edit. They ask for it to be restored to editor, but the admin is on leave."
+T-20,3,Customer reports that invoices are emailed to an old address that no longer works.

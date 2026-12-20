@@ -46,9 +46,9 @@ Paths below are under `.agents/skills/` unless they start with `shared/`.
 
 ## Still to adapt or add
 
-- `assets/checks/` templates still read `dataset.split.jsonl` and write `results.jsonl`: move them to the CSV
-  dataset, 3 runs per case and `results.csv`.
-- New scripts still to write: `run_checks.py`, `judge_agreement.py`, `make_report.py`; a command-line entry for
-  `stats.py`. (`pii_scan.py` and `count_failures.py` are done.)
-- Every file marked STUB or SKELETON.
+- Done 2026-12-20: the check template now reads the CSV dataset and writes `results.csv`; the Python and TypeScript
+  draft templates were replaced by one standard-library template (checks can be written in any language that writes
+  the same columns). `judge_agreement.py` and `score_run.py` replace the planned `run_checks.py` and
+  `make_report.py`: the report is filled from `score_run.py` output.
+- Every file still marked STUB: the four "coming soon" playbooks, domain notes, the paste-in chat prompt.
 - Add `skills-ref validate` to CI once its install route is confirmed.

@@ -1,7 +1,5 @@
 # Metrics and reporting
 
-<!-- SKELETON: the honesty rules below are carried over from the draft. The metrics table and report layout are written in week 1. -->
-
 ## Rules for every report
 
 - **Numbers come from a script or a count of rows, never from you.** Report what was printed or counted; do not
@@ -29,11 +27,24 @@ same data, not just the same version label.
 
 ## Metrics
 
-To write in week 1: pass rate per rule, must-never count, pass^k, pass@k, flaky cases, precision and recall, hit
-rate at top k, faithfulness, judge agreement, latency (median and 95th percentile), cost.
+Start with the first four. Add others only when a rule needs them.
+
+| Metric | What it says | Where it comes from |
+|---|---|---|
+| Must-never failures | How many outputs broke a must-never rule, and which cases | `score_run.py score` |
+| Pass rate per rule, with range | Passed outputs over scored outputs, with the 95% range | `score_run.py score` |
+| Flaky cases | Cases that passed on one run and failed on another | `score_run.py score` |
+| Cases passing everything | Cases that passed every trusted rule on every run (pass^k: the share you can rely on every time) | `score_run.py score` |
+| Change since baseline | Passes per rule then and now | `score_run.py score --baseline` |
+| Judge agreement | True positive and true negative rates against human labels | `evalbase-judge-check` |
+| Retrieval hit rate at k | For RAG: share of cases whose answer passage is in the top k | a retrieval check writing rows like any other |
+| Time and cost | Median and slowest time per case, tokens or money per run | the tool's logs; `references/cost-and-latency.md` |
+
+pass@k (at least one of k runs passed) flatters a feature people use once per request; report it only with a
+reason.
 
 ## Report layout
 
-To write in week 1, in `assets/results-report.md`: verdict line, must-never results, pass rate per rule with change
-since last run, top failure types with two real examples each, flaky cases, cost and speed, what to fix first, what
-was not tested, run details.
+Use `assets/results-report.md`: verdict line, must-never results, pass rate per rule with change since the last
+run, top failure types with two real examples each, flaky cases, cost and speed, what to fix first, what was not
+tested, run details, baseline and regression set.

@@ -48,8 +48,8 @@ Write `evals/<feature-name>/rubric.md` from `assets/rubric.md`.
 1. Take every failure type with decision `eval` or `must-never`, plus every must-never rule in the feature card.
    Start with the agreed top three.
 2. For each, write one rule, one question at a time with the owner:
-   - **Pass if / fail if**, describing what is observed, not what is felt ("names a button that is not in the
-     story", not "hallucinates").
+   - **Pass if / fail if**, describing what is observed, not what is felt ("states a number that is not in the
+     ticket", not "hallucinates").
    - **One failure per rule.** "Wrong or rude" is two rules.
    - Written so two people would label the same case the same way. Test it: would the owner and a colleague agree
      on the failing example without discussion?
@@ -65,8 +65,9 @@ examples and a reason, the owner has read and agreed the rubric, and the progres
 
 ## Step 7: Pick graders
 
-Write `evals/<feature-name>/grader-plan.md` from `assets/grader-plan.md`. For each rule pick the cheapest grader
-that can decide it reliably, and say why in one line:
+Fill in the grader for each rule in the same `rubric.md`: the table's Grader, Self-test and Trusted columns, and a
+**Grader** line in each rule's section. One file holds what each rule means and how it is graded. For each rule pick
+the cheapest grader that can decide it reliably, and say why in one line:
 
 1. **Code check** when a rule, a pattern or an inspection of state can decide it: format, required fields, a
    forbidden string, what an action changed, which tool was called, a trace order. Patterns:
@@ -78,10 +79,11 @@ that can decide it reliably, and say why in one line:
 
 Must-never rules get code checks wherever possible: they must fail on a single counterexample.
 
-If you can run code, write the code checks from the templates in `assets/checks/` (pytest or a Playwright-style
-TypeScript runner) into `evals/<feature-name>/checks/`. Then **prove every check**: it must pass one known-good
-output and fail one known-bad output, taken from the rubric's examples. A check that has never failed is untested.
-Record the date the self-test passed in the grader plan. With no code, the grader is `human` or `judge`.
+If you can run code, write the code checks from the template in `assets/checks/` into
+`evals/<feature-name>/checks/` (or in the project's own test language, writing the same results columns). Then
+**prove every check**: it must pass one known-good output and fail one known-bad output, taken from the rubric's
+examples. A check that has never failed is untested. Record the date the self-test passed in the rubric's
+Self-test column. With no code, the grader is `human` or `judge`.
 
 With the regulated overlay on, read `references/overlay-regulated.md`: every must-never rule is a hard fail, and
 decisions must come with a checkable reason.

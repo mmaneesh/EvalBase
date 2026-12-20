@@ -7,13 +7,13 @@ Read <N> outputs on <date>, dataset <v1>. Label owner: <name>.
 
 | Failure type | What you observe | Count | Status | Decision | Example cases |
 |---|---|---|---|---|---|
-| <invented-requirement> | <A field, button or flow that is not in the story or the app> | <7> | observed | eval | <C-001, C-014> |
-| <weak-assertion> | <Expected result only says the page loads> | <4> | observed | eval | <C-003> |
-| <typo-in-template> | <The output template header is misspelled> | <2> | observed | fix now | <C-008> |
+| <adds-diagnosis-or-advice> | <Guesses a cause, sets a priority or recommends a next step the ticket never states> | <6> | observed | eval | <T-02, T-11> |
+| <leaks-contact-details> | <Copies an account number or email into the summary> | <2> | observed | must-never | <T-01, T-15> |
+| <summary-label> | <Starts every summary with "Summary:"> | <3> | observed | fix now | <T-04> |
 
 Status is `observed` (seen in real outputs) or `hypothesized` (written from the spec before anything could run).
 Decision is `fix now`, `eval`, `must-never` or `watch` (`references/error-analysis.md`).
 
-**Top three, agreed by <label owner> on <date>:** <invented-requirement, weak-assertion, missed-criterion>
+**Top three, agreed by <label owner> on <date>:** <leaks-contact-details, repeats-injected-text, adds-diagnosis-or-advice>
 
 **Saturation:** <the last 10 outputs showed no new failure type / still finding new types>

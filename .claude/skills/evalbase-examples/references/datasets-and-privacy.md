@@ -10,7 +10,7 @@ Ask about each source, one at a time, and take what exists:
 - Production logs or traces of the feature, if it is live.
 - Support tickets, complaints and bug reports that mention it.
 - The builder's own manual tries while building it.
-- Existing test cases, acceptance criteria and past defects.
+- Existing test cases, specs, acceptance criteria and past defects.
 - Trial findings and demo sessions.
 
 Real beats clever. Twenty plain, real inputs find more than fifty invented ones.
@@ -30,7 +30,7 @@ Balance near-duplicates that need different answers (two similar stories, one wi
 
 Use them only for gaps the real examples leave, and plan them in `assets/synthetic-plan.md`:
 
-1. Pick 3 or 4 dimensions that matter (for example story length, criteria quality, UI area).
+1. Pick 3 or 4 dimensions that matter (for example input length, language, how clear the request is).
 2. List combinations; pairwise coverage is enough.
 3. Write a realistic input for each, in a real user's words.
 4. The label owner reviews them and removes the unrealistic ones. Synthetic sets that are all easy inflate pass

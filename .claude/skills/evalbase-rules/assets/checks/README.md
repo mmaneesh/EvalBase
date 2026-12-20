@@ -1,11 +1,12 @@
-# Check templates
+# Check template
 
-<!-- CARRIED OVER from the draft as-is. To adapt in week 1: read dataset CSV, 3 runs per case, write results.csv. -->
+`checks_template.py`: standard-library Python. Copy it to `evals/<feature-name>/checks/checks.py`, replace the
+example checks with one function per code-graded rule, and give each a self-test (one output that must pass, one
+that must fail). The runner refuses to score anything while a self-test is missing or failing. It writes rows in
+the `results.csv` format that `evalbase-run` scores.
 
-Copy one into your project; do not edit it in place.
+You can write checks in your project's own test language instead (pytest, Jest, Playwright, anything). They only
+need to keep the self-test rule and write the same `results.csv` columns:
+`run_id,case_id,run,rule_id,kind,grader,trusted,result,detail`.
 
-- `test_checks_template.py`: pytest. Each check has a `SELFTESTS` entry (one output that must pass, one that must
-  fail) and the file refuses to load without it. Writes result rows and a run record with the dataset's SHA-256.
-- `checks.template.spec.ts`: the same, for a Playwright-style TypeScript runner.
-
-Run checks one at a time (not in parallel): parallel runners can race on the results file.
+A finished example: `examples/ticket-summarizer/evals/ticket-summarizer/checks/checks.py` in the EvalBase repo.

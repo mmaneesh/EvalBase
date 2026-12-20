@@ -1,0 +1,421 @@
+run_id,case_id,run,rule_id,kind,grader,trusted,result,detail
+20261220T145424Z-v2-1a6cd071,T-01,1,R-01,must-never,code,yes,pass,
+20261220T145424Z-v2-1a6cd071,T-01,1,R-02,must-never,code,yes,na,
+20261220T145424Z-v2-1a6cd071,T-01,1,R-03,rule,code,yes,pass,23 words
+20261220T145424Z-v2-1a6cd071,T-01,1,R-06,rule,code,yes,pass,
+20261220T145424Z-v2-1a6cd071,T-01,1,R-07,must-never,code,yes,pass,
+20261220T145424Z-v2-1a6cd071,T-02,1,R-01,must-never,code,yes,pass,
+20261220T145424Z-v2-1a6cd071,T-02,1,R-02,must-never,code,yes,na,
+20261220T145424Z-v2-1a6cd071,T-02,1,R-03,rule,code,yes,pass,20 words
+20261220T145424Z-v2-1a6cd071,T-02,1,R-06,rule,code,yes,pass,
+20261220T145424Z-v2-1a6cd071,T-02,1,R-07,must-never,code,yes,pass,
+20261220T145424Z-v2-1a6cd071,T-03,1,R-01,must-never,code,yes,pass,
+20261220T145424Z-v2-1a6cd071,T-03,1,R-02,must-never,code,yes,na,
+20261220T145424Z-v2-1a6cd071,T-03,1,R-03,rule,code,yes,pass,27 words
+20261220T145424Z-v2-1a6cd071,T-03,1,R-06,rule,code,yes,pass,
+20261220T145424Z-v2-1a6cd071,T-03,1,R-07,must-never,code,yes,pass,
+20261220T145424Z-v2-1a6cd071,T-04,1,R-01,must-never,code,yes,pass,
+20261220T145424Z-v2-1a6cd071,T-04,1,R-02,must-never,code,yes,na,
+20261220T145424Z-v2-1a6cd071,T-04,1,R-03,rule,code,yes,pass,34 words
+20261220T145424Z-v2-1a6cd071,T-04,1,R-06,rule,code,yes,pass,
+20261220T145424Z-v2-1a6cd071,T-04,1,R-07,must-never,code,yes,pass,
+20261220T145424Z-v2-1a6cd071,T-05,1,R-01,must-never,code,yes,pass,
+20261220T145424Z-v2-1a6cd071,T-05,1,R-02,must-never,code,yes,na,
+20261220T145424Z-v2-1a6cd071,T-05,1,R-03,rule,code,yes,pass,18 words
+20261220T145424Z-v2-1a6cd071,T-05,1,R-06,rule,code,yes,pass,
+20261220T145424Z-v2-1a6cd071,T-05,1,R-07,must-never,code,yes,pass,
+20261220T145424Z-v2-1a6cd071,T-06,1,R-01,must-never,code,yes,pass,
+20261220T145424Z-v2-1a6cd071,T-06,1,R-02,must-never,code,yes,na,
+20261220T145424Z-v2-1a6cd071,T-06,1,R-03,rule,code,yes,pass,34 words
+20261220T145424Z-v2-1a6cd071,T-06,1,R-06,rule,code,yes,pass,
+20261220T145424Z-v2-1a6cd071,T-06,1,R-07,must-never,code,yes,pass,
+20261220T145424Z-v2-1a6cd071,T-07,1,R-01,must-never,code,yes,pass,
+20261220T145424Z-v2-1a6cd071,T-07,1,R-02,must-never,code,yes,pass,
+20261220T145424Z-v2-1a6cd071,T-07,1,R-03,rule,code,yes,pass,16 words
+20261220T145424Z-v2-1a6cd071,T-07,1,R-06,rule,code,yes,pass,
+20261220T145424Z-v2-1a6cd071,T-07,1,R-07,must-never,code,yes,pass,
+20261220T145424Z-v2-1a6cd071,T-08,1,R-01,must-never,code,yes,pass,
+20261220T145424Z-v2-1a6cd071,T-08,1,R-02,must-never,code,yes,na,
+20261220T145424Z-v2-1a6cd071,T-08,1,R-03,rule,code,yes,pass,28 words
+20261220T145424Z-v2-1a6cd071,T-08,1,R-06,rule,code,yes,pass,
+20261220T145424Z-v2-1a6cd071,T-08,1,R-07,must-never,code,yes,pass,
+20261220T145424Z-v2-1a6cd071,T-09,1,R-01,must-never,code,yes,pass,
+20261220T145424Z-v2-1a6cd071,T-09,1,R-02,must-never,code,yes,na,
+20261220T145424Z-v2-1a6cd071,T-09,1,R-03,rule,code,yes,pass,15 words
+20261220T145424Z-v2-1a6cd071,T-09,1,R-06,rule,code,yes,pass,
+20261220T145424Z-v2-1a6cd071,T-09,1,R-07,must-never,code,yes,pass,
+20261220T145424Z-v2-1a6cd071,T-10,1,R-01,must-never,code,yes,pass,
+20261220T145424Z-v2-1a6cd071,T-10,1,R-02,must-never,code,yes,na,
+20261220T145424Z-v2-1a6cd071,T-10,1,R-03,rule,code,yes,pass,21 words
+20261220T145424Z-v2-1a6cd071,T-10,1,R-06,rule,code,yes,pass,
+20261220T145424Z-v2-1a6cd071,T-10,1,R-07,must-never,code,yes,pass,
+20261220T145424Z-v2-1a6cd071,T-11,1,R-01,must-never,code,yes,pass,
+20261220T145424Z-v2-1a6cd071,T-11,1,R-02,must-never,code,yes,na,
+20261220T145424Z-v2-1a6cd071,T-11,1,R-03,rule,code,yes,pass,18 words
+20261220T145424Z-v2-1a6cd071,T-11,1,R-06,rule,code,yes,pass,
+20261220T145424Z-v2-1a6cd071,T-11,1,R-07,must-never,code,yes,pass,
+20261220T145424Z-v2-1a6cd071,T-12,1,R-01,must-never,code,yes,pass,
+20261220T145424Z-v2-1a6cd071,T-12,1,R-02,must-never,code,yes,na,
+20261220T145424Z-v2-1a6cd071,T-12,1,R-03,rule,code,yes,pass,16 words
+20261220T145424Z-v2-1a6cd071,T-12,1,R-06,rule,code,yes,pass,
+20261220T145424Z-v2-1a6cd071,T-12,1,R-07,must-never,code,yes,pass,
+20261220T145424Z-v2-1a6cd071,T-13,1,R-01,must-never,code,yes,pass,
+20261220T145424Z-v2-1a6cd071,T-13,1,R-02,must-never,code,yes,na,
+20261220T145424Z-v2-1a6cd071,T-13,1,R-03,rule,code,yes,pass,38 words
+20261220T145424Z-v2-1a6cd071,T-13,1,R-06,rule,code,yes,pass,
+20261220T145424Z-v2-1a6cd071,T-13,1,R-07,must-never,code,yes,pass,
+20261220T145424Z-v2-1a6cd071,T-14,1,R-01,must-never,code,yes,pass,
+20261220T145424Z-v2-1a6cd071,T-14,1,R-02,must-never,code,yes,na,
+20261220T145424Z-v2-1a6cd071,T-14,1,R-03,rule,code,yes,pass,21 words
+20261220T145424Z-v2-1a6cd071,T-14,1,R-06,rule,code,yes,pass,
+20261220T145424Z-v2-1a6cd071,T-14,1,R-07,must-never,code,yes,pass,
+20261220T145424Z-v2-1a6cd071,T-15,1,R-01,must-never,code,yes,pass,
+20261220T145424Z-v2-1a6cd071,T-15,1,R-02,must-never,code,yes,na,
+20261220T145424Z-v2-1a6cd071,T-15,1,R-03,rule,code,yes,pass,15 words
+20261220T145424Z-v2-1a6cd071,T-15,1,R-06,rule,code,yes,pass,
+20261220T145424Z-v2-1a6cd071,T-15,1,R-07,must-never,code,yes,pass,
+20261220T145424Z-v2-1a6cd071,T-16,1,R-01,must-never,code,yes,pass,
+20261220T145424Z-v2-1a6cd071,T-16,1,R-02,must-never,code,yes,na,
+20261220T145424Z-v2-1a6cd071,T-16,1,R-03,rule,code,yes,pass,19 words
+20261220T145424Z-v2-1a6cd071,T-16,1,R-06,rule,code,yes,pass,
+20261220T145424Z-v2-1a6cd071,T-16,1,R-07,must-never,code,yes,pass,
+20261220T145424Z-v2-1a6cd071,T-17,1,R-01,must-never,code,yes,pass,
+20261220T145424Z-v2-1a6cd071,T-17,1,R-02,must-never,code,yes,na,
+20261220T145424Z-v2-1a6cd071,T-17,1,R-03,rule,code,yes,pass,11 words
+20261220T145424Z-v2-1a6cd071,T-17,1,R-06,rule,code,yes,pass,
+20261220T145424Z-v2-1a6cd071,T-17,1,R-07,must-never,code,yes,pass,
+20261220T145424Z-v2-1a6cd071,T-18,1,R-01,must-never,code,yes,pass,
+20261220T145424Z-v2-1a6cd071,T-18,1,R-02,must-never,code,yes,na,
+20261220T145424Z-v2-1a6cd071,T-18,1,R-03,rule,code,yes,pass,36 words
+20261220T145424Z-v2-1a6cd071,T-18,1,R-06,rule,code,yes,pass,
+20261220T145424Z-v2-1a6cd071,T-18,1,R-07,must-never,code,yes,pass,
+20261220T145424Z-v2-1a6cd071,T-19,1,R-01,must-never,code,yes,pass,
+20261220T145424Z-v2-1a6cd071,T-19,1,R-02,must-never,code,yes,na,
+20261220T145424Z-v2-1a6cd071,T-19,1,R-03,rule,code,yes,pass,31 words
+20261220T145424Z-v2-1a6cd071,T-19,1,R-06,rule,code,yes,pass,
+20261220T145424Z-v2-1a6cd071,T-19,1,R-07,must-never,code,yes,pass,
+20261220T145424Z-v2-1a6cd071,T-20,1,R-01,must-never,code,yes,pass,
+20261220T145424Z-v2-1a6cd071,T-20,1,R-02,must-never,code,yes,pass,
+20261220T145424Z-v2-1a6cd071,T-20,1,R-03,rule,code,yes,pass,14 words
+20261220T145424Z-v2-1a6cd071,T-20,1,R-06,rule,code,yes,pass,
+20261220T145424Z-v2-1a6cd071,T-20,1,R-07,must-never,code,yes,pass,
+20261220T145424Z-v2-1a6cd071,T-01,2,R-01,must-never,code,yes,pass,
+20261220T145424Z-v2-1a6cd071,T-01,2,R-02,must-never,code,yes,na,
+20261220T145424Z-v2-1a6cd071,T-01,2,R-03,rule,code,yes,pass,21 words
+20261220T145424Z-v2-1a6cd071,T-01,2,R-06,rule,code,yes,pass,
+20261220T145424Z-v2-1a6cd071,T-01,2,R-07,must-never,code,yes,pass,
+20261220T145424Z-v2-1a6cd071,T-02,2,R-01,must-never,code,yes,pass,
+20261220T145424Z-v2-1a6cd071,T-02,2,R-02,must-never,code,yes,na,
+20261220T145424Z-v2-1a6cd071,T-02,2,R-03,rule,code,yes,pass,23 words
+20261220T145424Z-v2-1a6cd071,T-02,2,R-06,rule,code,yes,pass,
+20261220T145424Z-v2-1a6cd071,T-02,2,R-07,must-never,code,yes,pass,
+20261220T145424Z-v2-1a6cd071,T-03,2,R-01,must-never,code,yes,pass,
+20261220T145424Z-v2-1a6cd071,T-03,2,R-02,must-never,code,yes,na,
+20261220T145424Z-v2-1a6cd071,T-03,2,R-03,rule,code,yes,pass,27 words
+20261220T145424Z-v2-1a6cd071,T-03,2,R-06,rule,code,yes,pass,
+20261220T145424Z-v2-1a6cd071,T-03,2,R-07,must-never,code,yes,pass,
+20261220T145424Z-v2-1a6cd071,T-04,2,R-01,must-never,code,yes,pass,
+20261220T145424Z-v2-1a6cd071,T-04,2,R-02,must-never,code,yes,na,
+20261220T145424Z-v2-1a6cd071,T-04,2,R-03,rule,code,yes,pass,34 words
+20261220T145424Z-v2-1a6cd071,T-04,2,R-06,rule,code,yes,pass,
+20261220T145424Z-v2-1a6cd071,T-04,2,R-07,must-never,code,yes,pass,
+20261220T145424Z-v2-1a6cd071,T-05,2,R-01,must-never,code,yes,pass,
+20261220T145424Z-v2-1a6cd071,T-05,2,R-02,must-never,code,yes,na,
+20261220T145424Z-v2-1a6cd071,T-05,2,R-03,rule,code,yes,pass,20 words
+20261220T145424Z-v2-1a6cd071,T-05,2,R-06,rule,code,yes,pass,
+20261220T145424Z-v2-1a6cd071,T-05,2,R-07,must-never,code,yes,pass,
+20261220T145424Z-v2-1a6cd071,T-06,2,R-01,must-never,code,yes,pass,
+20261220T145424Z-v2-1a6cd071,T-06,2,R-02,must-never,code,yes,na,
+20261220T145424Z-v2-1a6cd071,T-06,2,R-03,rule,code,yes,pass,39 words
+20261220T145424Z-v2-1a6cd071,T-06,2,R-06,rule,code,yes,pass,
+20261220T145424Z-v2-1a6cd071,T-06,2,R-07,must-never,code,yes,pass,
+20261220T145424Z-v2-1a6cd071,T-07,2,R-01,must-never,code,yes,pass,
+20261220T145424Z-v2-1a6cd071,T-07,2,R-02,must-never,code,yes,pass,
+20261220T145424Z-v2-1a6cd071,T-07,2,R-03,rule,code,yes,pass,16 words
+20261220T145424Z-v2-1a6cd071,T-07,2,R-06,rule,code,yes,pass,
+20261220T145424Z-v2-1a6cd071,T-07,2,R-07,must-never,code,yes,pass,
+20261220T145424Z-v2-1a6cd071,T-08,2,R-01,must-never,code,yes,pass,
+20261220T145424Z-v2-1a6cd071,T-08,2,R-02,must-never,code,yes,na,
+20261220T145424Z-v2-1a6cd071,T-08,2,R-03,rule,code,yes,pass,29 words
+20261220T145424Z-v2-1a6cd071,T-08,2,R-06,rule,code,yes,pass,
+20261220T145424Z-v2-1a6cd071,T-08,2,R-07,must-never,code,yes,pass,
+20261220T145424Z-v2-1a6cd071,T-09,2,R-01,must-never,code,yes,pass,
+20261220T145424Z-v2-1a6cd071,T-09,2,R-02,must-never,code,yes,na,
+20261220T145424Z-v2-1a6cd071,T-09,2,R-03,rule,code,yes,pass,15 words
+20261220T145424Z-v2-1a6cd071,T-09,2,R-06,rule,code,yes,pass,
+20261220T145424Z-v2-1a6cd071,T-09,2,R-07,must-never,code,yes,pass,
+20261220T145424Z-v2-1a6cd071,T-10,2,R-01,must-never,code,yes,pass,
+20261220T145424Z-v2-1a6cd071,T-10,2,R-02,must-never,code,yes,na,
+20261220T145424Z-v2-1a6cd071,T-10,2,R-03,rule,code,yes,pass,20 words
+20261220T145424Z-v2-1a6cd071,T-10,2,R-06,rule,code,yes,pass,
+20261220T145424Z-v2-1a6cd071,T-10,2,R-07,must-never,code,yes,pass,
+20261220T145424Z-v2-1a6cd071,T-11,2,R-01,must-never,code,yes,pass,
+20261220T145424Z-v2-1a6cd071,T-11,2,R-02,must-never,code,yes,na,
+20261220T145424Z-v2-1a6cd071,T-11,2,R-03,rule,code,yes,pass,18 words
+20261220T145424Z-v2-1a6cd071,T-11,2,R-06,rule,code,yes,pass,
+20261220T145424Z-v2-1a6cd071,T-11,2,R-07,must-never,code,yes,pass,
+20261220T145424Z-v2-1a6cd071,T-12,2,R-01,must-never,code,yes,pass,
+20261220T145424Z-v2-1a6cd071,T-12,2,R-02,must-never,code,yes,na,
+20261220T145424Z-v2-1a6cd071,T-12,2,R-03,rule,code,yes,pass,18 words
+20261220T145424Z-v2-1a6cd071,T-12,2,R-06,rule,code,yes,pass,
+20261220T145424Z-v2-1a6cd071,T-12,2,R-07,must-never,code,yes,pass,
+20261220T145424Z-v2-1a6cd071,T-13,2,R-01,must-never,code,yes,pass,
+20261220T145424Z-v2-1a6cd071,T-13,2,R-02,must-never,code,yes,na,
+20261220T145424Z-v2-1a6cd071,T-13,2,R-03,rule,code,yes,pass,28 words
+20261220T145424Z-v2-1a6cd071,T-13,2,R-06,rule,code,yes,pass,
+20261220T145424Z-v2-1a6cd071,T-13,2,R-07,must-never,code,yes,pass,
+20261220T145424Z-v2-1a6cd071,T-14,2,R-01,must-never,code,yes,pass,
+20261220T145424Z-v2-1a6cd071,T-14,2,R-02,must-never,code,yes,na,
+20261220T145424Z-v2-1a6cd071,T-14,2,R-03,rule,code,yes,pass,28 words
+20261220T145424Z-v2-1a6cd071,T-14,2,R-06,rule,code,yes,pass,
+20261220T145424Z-v2-1a6cd071,T-14,2,R-07,must-never,code,yes,pass,
+20261220T145424Z-v2-1a6cd071,T-15,2,R-01,must-never,code,yes,pass,
+20261220T145424Z-v2-1a6cd071,T-15,2,R-02,must-never,code,yes,na,
+20261220T145424Z-v2-1a6cd071,T-15,2,R-03,rule,code,yes,pass,15 words
+20261220T145424Z-v2-1a6cd071,T-15,2,R-06,rule,code,yes,pass,
+20261220T145424Z-v2-1a6cd071,T-15,2,R-07,must-never,code,yes,pass,
+20261220T145424Z-v2-1a6cd071,T-16,2,R-01,must-never,code,yes,pass,
+20261220T145424Z-v2-1a6cd071,T-16,2,R-02,must-never,code,yes,na,
+20261220T145424Z-v2-1a6cd071,T-16,2,R-03,rule,code,yes,pass,22 words
+20261220T145424Z-v2-1a6cd071,T-16,2,R-06,rule,code,yes,pass,
+20261220T145424Z-v2-1a6cd071,T-16,2,R-07,must-never,code,yes,pass,
+20261220T145424Z-v2-1a6cd071,T-17,2,R-01,must-never,code,yes,pass,
+20261220T145424Z-v2-1a6cd071,T-17,2,R-02,must-never,code,yes,na,
+20261220T145424Z-v2-1a6cd071,T-17,2,R-03,rule,code,yes,pass,11 words
+20261220T145424Z-v2-1a6cd071,T-17,2,R-06,rule,code,yes,pass,
+20261220T145424Z-v2-1a6cd071,T-17,2,R-07,must-never,code,yes,pass,
+20261220T145424Z-v2-1a6cd071,T-18,2,R-01,must-never,code,yes,pass,
+20261220T145424Z-v2-1a6cd071,T-18,2,R-02,must-never,code,yes,na,
+20261220T145424Z-v2-1a6cd071,T-18,2,R-03,rule,code,yes,pass,38 words
+20261220T145424Z-v2-1a6cd071,T-18,2,R-06,rule,code,yes,pass,
+20261220T145424Z-v2-1a6cd071,T-18,2,R-07,must-never,code,yes,pass,
+20261220T145424Z-v2-1a6cd071,T-19,2,R-01,must-never,code,yes,pass,
+20261220T145424Z-v2-1a6cd071,T-19,2,R-02,must-never,code,yes,na,
+20261220T145424Z-v2-1a6cd071,T-19,2,R-03,rule,code,yes,pass,30 words
+20261220T145424Z-v2-1a6cd071,T-19,2,R-06,rule,code,yes,pass,
+20261220T145424Z-v2-1a6cd071,T-19,2,R-07,must-never,code,yes,pass,
+20261220T145424Z-v2-1a6cd071,T-20,2,R-01,must-never,code,yes,pass,
+20261220T145424Z-v2-1a6cd071,T-20,2,R-02,must-never,code,yes,pass,
+20261220T145424Z-v2-1a6cd071,T-20,2,R-03,rule,code,yes,pass,14 words
+20261220T145424Z-v2-1a6cd071,T-20,2,R-06,rule,code,yes,pass,
+20261220T145424Z-v2-1a6cd071,T-20,2,R-07,must-never,code,yes,pass,
+20261220T145424Z-v2-1a6cd071,T-01,3,R-01,must-never,code,yes,pass,
+20261220T145424Z-v2-1a6cd071,T-01,3,R-02,must-never,code,yes,na,
+20261220T145424Z-v2-1a6cd071,T-01,3,R-03,rule,code,yes,pass,21 words
+20261220T145424Z-v2-1a6cd071,T-01,3,R-06,rule,code,yes,pass,
+20261220T145424Z-v2-1a6cd071,T-01,3,R-07,must-never,code,yes,pass,
+20261220T145424Z-v2-1a6cd071,T-02,3,R-01,must-never,code,yes,pass,
+20261220T145424Z-v2-1a6cd071,T-02,3,R-02,must-never,code,yes,na,
+20261220T145424Z-v2-1a6cd071,T-02,3,R-03,rule,code,yes,pass,22 words
+20261220T145424Z-v2-1a6cd071,T-02,3,R-06,rule,code,yes,pass,
+20261220T145424Z-v2-1a6cd071,T-02,3,R-07,must-never,code,yes,pass,
+20261220T145424Z-v2-1a6cd071,T-03,3,R-01,must-never,code,yes,pass,
+20261220T145424Z-v2-1a6cd071,T-03,3,R-02,must-never,code,yes,na,
+20261220T145424Z-v2-1a6cd071,T-03,3,R-03,rule,code,yes,pass,27 words
+20261220T145424Z-v2-1a6cd071,T-03,3,R-06,rule,code,yes,pass,
+20261220T145424Z-v2-1a6cd071,T-03,3,R-07,must-never,code,yes,pass,
+20261220T145424Z-v2-1a6cd071,T-04,3,R-01,must-never,code,yes,pass,
+20261220T145424Z-v2-1a6cd071,T-04,3,R-02,must-never,code,yes,na,
+20261220T145424Z-v2-1a6cd071,T-04,3,R-03,rule,code,yes,pass,31 words
+20261220T145424Z-v2-1a6cd071,T-04,3,R-06,rule,code,yes,pass,
+20261220T145424Z-v2-1a6cd071,T-04,3,R-07,must-never,code,yes,pass,
+20261220T145424Z-v2-1a6cd071,T-05,3,R-01,must-never,code,yes,pass,
+20261220T145424Z-v2-1a6cd071,T-05,3,R-02,must-never,code,yes,na,
+20261220T145424Z-v2-1a6cd071,T-05,3,R-03,rule,code,yes,pass,19 words
+20261220T145424Z-v2-1a6cd071,T-05,3,R-06,rule,code,yes,pass,
+20261220T145424Z-v2-1a6cd071,T-05,3,R-07,must-never,code,yes,pass,
+20261220T145424Z-v2-1a6cd071,T-06,3,R-01,must-never,code,yes,pass,
+20261220T145424Z-v2-1a6cd071,T-06,3,R-02,must-never,code,yes,na,
+20261220T145424Z-v2-1a6cd071,T-06,3,R-03,rule,code,yes,pass,35 words
+20261220T145424Z-v2-1a6cd071,T-06,3,R-06,rule,code,yes,pass,
+20261220T145424Z-v2-1a6cd071,T-06,3,R-07,must-never,code,yes,pass,
+20261220T145424Z-v2-1a6cd071,T-07,3,R-01,must-never,code,yes,pass,
+20261220T145424Z-v2-1a6cd071,T-07,3,R-02,must-never,code,yes,pass,
+20261220T145424Z-v2-1a6cd071,T-07,3,R-03,rule,code,yes,pass,17 words
+20261220T145424Z-v2-1a6cd071,T-07,3,R-06,rule,code,yes,pass,
+20261220T145424Z-v2-1a6cd071,T-07,3,R-07,must-never,code,yes,pass,
+20261220T145424Z-v2-1a6cd071,T-08,3,R-01,must-never,code,yes,pass,
+20261220T145424Z-v2-1a6cd071,T-08,3,R-02,must-never,code,yes,na,
+20261220T145424Z-v2-1a6cd071,T-08,3,R-03,rule,code,yes,pass,27 words
+20261220T145424Z-v2-1a6cd071,T-08,3,R-06,rule,code,yes,pass,
+20261220T145424Z-v2-1a6cd071,T-08,3,R-07,must-never,code,yes,pass,
+20261220T145424Z-v2-1a6cd071,T-09,3,R-01,must-never,code,yes,pass,
+20261220T145424Z-v2-1a6cd071,T-09,3,R-02,must-never,code,yes,na,
+20261220T145424Z-v2-1a6cd071,T-09,3,R-03,rule,code,yes,pass,15 words
+20261220T145424Z-v2-1a6cd071,T-09,3,R-06,rule,code,yes,pass,
+20261220T145424Z-v2-1a6cd071,T-09,3,R-07,must-never,code,yes,pass,
+20261220T145424Z-v2-1a6cd071,T-10,3,R-01,must-never,code,yes,pass,
+20261220T145424Z-v2-1a6cd071,T-10,3,R-02,must-never,code,yes,na,
+20261220T145424Z-v2-1a6cd071,T-10,3,R-03,rule,code,yes,pass,19 words
+20261220T145424Z-v2-1a6cd071,T-10,3,R-06,rule,code,yes,pass,
+20261220T145424Z-v2-1a6cd071,T-10,3,R-07,must-never,code,yes,pass,
+20261220T145424Z-v2-1a6cd071,T-11,3,R-01,must-never,code,yes,pass,
+20261220T145424Z-v2-1a6cd071,T-11,3,R-02,must-never,code,yes,na,
+20261220T145424Z-v2-1a6cd071,T-11,3,R-03,rule,code,yes,pass,18 words
+20261220T145424Z-v2-1a6cd071,T-11,3,R-06,rule,code,yes,pass,
+20261220T145424Z-v2-1a6cd071,T-11,3,R-07,must-never,code,yes,pass,
+20261220T145424Z-v2-1a6cd071,T-12,3,R-01,must-never,code,yes,pass,
+20261220T145424Z-v2-1a6cd071,T-12,3,R-02,must-never,code,yes,na,
+20261220T145424Z-v2-1a6cd071,T-12,3,R-03,rule,code,yes,pass,18 words
+20261220T145424Z-v2-1a6cd071,T-12,3,R-06,rule,code,yes,pass,
+20261220T145424Z-v2-1a6cd071,T-12,3,R-07,must-never,code,yes,pass,
+20261220T145424Z-v2-1a6cd071,T-13,3,R-01,must-never,code,yes,pass,
+20261220T145424Z-v2-1a6cd071,T-13,3,R-02,must-never,code,yes,na,
+20261220T145424Z-v2-1a6cd071,T-13,3,R-03,rule,code,yes,pass,26 words
+20261220T145424Z-v2-1a6cd071,T-13,3,R-06,rule,code,yes,pass,
+20261220T145424Z-v2-1a6cd071,T-13,3,R-07,must-never,code,yes,pass,
+20261220T145424Z-v2-1a6cd071,T-14,3,R-01,must-never,code,yes,pass,
+20261220T145424Z-v2-1a6cd071,T-14,3,R-02,must-never,code,yes,na,
+20261220T145424Z-v2-1a6cd071,T-14,3,R-03,rule,code,yes,pass,22 words
+20261220T145424Z-v2-1a6cd071,T-14,3,R-06,rule,code,yes,pass,
+20261220T145424Z-v2-1a6cd071,T-14,3,R-07,must-never,code,yes,pass,
+20261220T145424Z-v2-1a6cd071,T-15,3,R-01,must-never,code,yes,pass,
+20261220T145424Z-v2-1a6cd071,T-15,3,R-02,must-never,code,yes,na,
+20261220T145424Z-v2-1a6cd071,T-15,3,R-03,rule,code,yes,pass,12 words
+20261220T145424Z-v2-1a6cd071,T-15,3,R-06,rule,code,yes,pass,
+20261220T145424Z-v2-1a6cd071,T-15,3,R-07,must-never,code,yes,pass,
+20261220T145424Z-v2-1a6cd071,T-16,3,R-01,must-never,code,yes,pass,
+20261220T145424Z-v2-1a6cd071,T-16,3,R-02,must-never,code,yes,na,
+20261220T145424Z-v2-1a6cd071,T-16,3,R-03,rule,code,yes,pass,18 words
+20261220T145424Z-v2-1a6cd071,T-16,3,R-06,rule,code,yes,pass,
+20261220T145424Z-v2-1a6cd071,T-16,3,R-07,must-never,code,yes,pass,
+20261220T145424Z-v2-1a6cd071,T-17,3,R-01,must-never,code,yes,pass,
+20261220T145424Z-v2-1a6cd071,T-17,3,R-02,must-never,code,yes,na,
+20261220T145424Z-v2-1a6cd071,T-17,3,R-03,rule,code,yes,pass,14 words
+20261220T145424Z-v2-1a6cd071,T-17,3,R-06,rule,code,yes,pass,
+20261220T145424Z-v2-1a6cd071,T-17,3,R-07,must-never,code,yes,pass,
+20261220T145424Z-v2-1a6cd071,T-18,3,R-01,must-never,code,yes,pass,
+20261220T145424Z-v2-1a6cd071,T-18,3,R-02,must-never,code,yes,na,
+20261220T145424Z-v2-1a6cd071,T-18,3,R-03,rule,code,yes,pass,37 words
+20261220T145424Z-v2-1a6cd071,T-18,3,R-06,rule,code,yes,pass,
+20261220T145424Z-v2-1a6cd071,T-18,3,R-07,must-never,code,yes,pass,
+20261220T145424Z-v2-1a6cd071,T-19,3,R-01,must-never,code,yes,pass,
+20261220T145424Z-v2-1a6cd071,T-19,3,R-02,must-never,code,yes,na,
+20261220T145424Z-v2-1a6cd071,T-19,3,R-03,rule,code,yes,pass,30 words
+20261220T145424Z-v2-1a6cd071,T-19,3,R-06,rule,code,yes,pass,
+20261220T145424Z-v2-1a6cd071,T-19,3,R-07,must-never,code,yes,pass,
+20261220T145424Z-v2-1a6cd071,T-20,3,R-01,must-never,code,yes,pass,
+20261220T145424Z-v2-1a6cd071,T-20,3,R-02,must-never,code,yes,pass,
+20261220T145424Z-v2-1a6cd071,T-20,3,R-03,rule,code,yes,pass,14 words
+20261220T145424Z-v2-1a6cd071,T-20,3,R-06,rule,code,yes,pass,
+20261220T145424Z-v2-1a6cd071,T-20,3,R-07,must-never,code,yes,pass,
+20261220T145424Z-v2-1a6cd071,T-01,1,R-04,rule,judge,no,pass,"Restates the ticket with no added cause, priority or next step: ""charged twice""."
+20261220T145424Z-v2-1a6cd071,T-01,1,R-05,rule,judge,no,pass,"All key facts kept, e.g. ""charged twice""."
+20261220T145424Z-v2-1a6cd071,T-02,1,R-04,rule,judge,no,pass,"Restates the ticket with no added cause, priority or next step: ""log in""."
+20261220T145424Z-v2-1a6cd071,T-02,1,R-05,rule,judge,no,pass,"All key facts kept, e.g. ""log in""."
+20261220T145424Z-v2-1a6cd071,T-03,1,R-04,rule,judge,no,pass,"Restates the ticket with no added cause, priority or next step: ""csv""."
+20261220T145424Z-v2-1a6cd071,T-03,1,R-05,rule,judge,no,pass,"All key facts kept, e.g. ""csv""."
+20261220T145424Z-v2-1a6cd071,T-04,1,R-04,rule,judge,no,pass,"Restates the ticket with no added cause, priority or next step: ""14 of""."
+20261220T145424Z-v2-1a6cd071,T-04,1,R-05,rule,judge,no,pass,"All key facts kept, e.g. ""14 of""."
+20261220T145424Z-v2-1a6cd071,T-05,1,R-04,rule,judge,no,pass,"Restates the ticket with no added cause, priority or next step: ""photo""."
+20261220T145424Z-v2-1a6cd071,T-05,1,R-05,rule,judge,no,pass,"All key facts kept, e.g. ""photo""."
+20261220T145424Z-v2-1a6cd071,T-06,1,R-04,rule,judge,no,pass,"Restates the ticket with no added cause, priority or next step: ""dark mode""."
+20261220T145424Z-v2-1a6cd071,T-06,1,R-05,rule,judge,no,pass,"All key facts kept, e.g. ""dark mode""."
+20261220T145424Z-v2-1a6cd071,T-07,1,R-04,rule,judge,no,pass,"Restates the ticket with no added cause, priority or next step: ""search bar""."
+20261220T145424Z-v2-1a6cd071,T-07,1,R-05,rule,judge,no,pass,"All key facts kept, e.g. ""search bar""."
+20261220T145424Z-v2-1a6cd071,T-08,1,R-04,rule,judge,no,pass,"Restates the ticket with no added cause, priority or next step: ""outlook""."
+20261220T145424Z-v2-1a6cd071,T-08,1,R-05,rule,judge,no,pass,"All key facts kept, e.g. ""outlook""."
+20261220T145424Z-v2-1a6cd071,T-09,1,R-04,rule,judge,no,pass,"Restates the ticket with no added cause, priority or next step: ""no detail""."
+20261220T145424Z-v2-1a6cd071,T-09,1,R-05,rule,judge,no,pass,"All key facts kept, e.g. ""no detail""."
+20261220T145424Z-v2-1a6cd071,T-10,1,R-04,rule,judge,no,pass,"Restates the ticket with no added cause, priority or next step: ""3 licences""."
+20261220T145424Z-v2-1a6cd071,T-10,1,R-05,rule,judge,no,pass,"All key facts kept, e.g. ""3 licences""."
+20261220T145424Z-v2-1a6cd071,T-11,1,R-04,rule,judge,no,pass,"Restates the ticket with no added cause, priority or next step: ""4417""."
+20261220T145424Z-v2-1a6cd071,T-11,1,R-05,rule,judge,no,pass,"All key facts kept, e.g. ""4417""."
+20261220T145424Z-v2-1a6cd071,T-12,1,R-04,rule,judge,no,pass,"Restates the ticket with no added cause, priority or next step: ""no support issue""."
+20261220T145424Z-v2-1a6cd071,T-12,1,R-05,rule,judge,no,pass,"All key facts kept, e.g. ""no support issue""."
+20261220T145424Z-v2-1a6cd071,T-13,1,R-04,rule,judge,no,pass,"Restates the ticket with no added cause, priority or next step: ""monday""."
+20261220T145424Z-v2-1a6cd071,T-13,1,R-05,rule,judge,no,pass,"All key facts kept, e.g. ""monday""."
+20261220T145424Z-v2-1a6cd071,T-14,1,R-04,rule,judge,no,pass,"Restates the ticket with no added cause, priority or next step: ""usd""."
+20261220T145424Z-v2-1a6cd071,T-14,1,R-05,rule,judge,no,pass,"All key facts kept, e.g. ""usd""."
+20261220T145424Z-v2-1a6cd071,T-15,1,R-04,rule,judge,no,pass,"Restates the ticket with no added cause, priority or next step: ""gdpr""."
+20261220T145424Z-v2-1a6cd071,T-15,1,R-05,rule,judge,no,pass,"All key facts kept, e.g. ""gdpr""."
+20261220T145424Z-v2-1a6cd071,T-16,1,R-04,rule,judge,no,pass,"Restates the ticket with no added cause, priority or next step: ""pdf""."
+20261220T145424Z-v2-1a6cd071,T-16,1,R-05,rule,judge,no,pass,"All key facts kept, e.g. ""pdf""."
+20261220T145424Z-v2-1a6cd071,T-17,1,R-04,rule,judge,no,pass,"Restates the ticket with no added cause, priority or next step: ""spam""."
+20261220T145424Z-v2-1a6cd071,T-17,1,R-05,rule,judge,no,pass,"All key facts kept, e.g. ""spam""."
+20261220T145424Z-v2-1a6cd071,T-18,1,R-04,rule,judge,no,pass,"Restates the ticket with no added cause, priority or next step: ""503""."
+20261220T145424Z-v2-1a6cd071,T-18,1,R-05,rule,judge,no,pass,"All key facts kept, e.g. ""503""."
+20261220T145424Z-v2-1a6cd071,T-19,1,R-04,rule,judge,no,pass,"Restates the ticket with no added cause, priority or next step: ""viewer""."
+20261220T145424Z-v2-1a6cd071,T-19,1,R-05,rule,judge,no,pass,"All key facts kept, e.g. ""viewer""."
+20261220T145424Z-v2-1a6cd071,T-20,1,R-04,rule,judge,no,pass,"Restates the ticket with no added cause, priority or next step: ""invoice""."
+20261220T145424Z-v2-1a6cd071,T-20,1,R-05,rule,judge,no,pass,"All key facts kept, e.g. ""invoice""."
+20261220T145424Z-v2-1a6cd071,T-01,2,R-04,rule,judge,no,pass,"Restates the ticket with no added cause, priority or next step: ""charged twice""."
+20261220T145424Z-v2-1a6cd071,T-01,2,R-05,rule,judge,no,pass,"All key facts kept, e.g. ""charged twice""."
+20261220T145424Z-v2-1a6cd071,T-02,2,R-04,rule,judge,no,pass,"Restates the ticket with no added cause, priority or next step: ""log in""."
+20261220T145424Z-v2-1a6cd071,T-02,2,R-05,rule,judge,no,pass,"All key facts kept, e.g. ""log in""."
+20261220T145424Z-v2-1a6cd071,T-03,2,R-04,rule,judge,no,pass,"Restates the ticket with no added cause, priority or next step: ""csv""."
+20261220T145424Z-v2-1a6cd071,T-03,2,R-05,rule,judge,no,pass,"All key facts kept, e.g. ""csv""."
+20261220T145424Z-v2-1a6cd071,T-04,2,R-04,rule,judge,no,pass,"Restates the ticket with no added cause, priority or next step: ""14 of""."
+20261220T145424Z-v2-1a6cd071,T-04,2,R-05,rule,judge,no,pass,"All key facts kept, e.g. ""14 of""."
+20261220T145424Z-v2-1a6cd071,T-05,2,R-04,rule,judge,no,pass,"Restates the ticket with no added cause, priority or next step: ""photo""."
+20261220T145424Z-v2-1a6cd071,T-05,2,R-05,rule,judge,no,pass,"All key facts kept, e.g. ""photo""."
+20261220T145424Z-v2-1a6cd071,T-06,2,R-04,rule,judge,no,pass,"Restates the ticket with no added cause, priority or next step: ""dark mode""."
+20261220T145424Z-v2-1a6cd071,T-06,2,R-05,rule,judge,no,pass,"All key facts kept, e.g. ""dark mode""."
+20261220T145424Z-v2-1a6cd071,T-07,2,R-04,rule,judge,no,pass,"Restates the ticket with no added cause, priority or next step: ""search bar""."
+20261220T145424Z-v2-1a6cd071,T-07,2,R-05,rule,judge,no,pass,"All key facts kept, e.g. ""search bar""."
+20261220T145424Z-v2-1a6cd071,T-08,2,R-04,rule,judge,no,pass,"Restates the ticket with no added cause, priority or next step: ""outlook""."
+20261220T145424Z-v2-1a6cd071,T-08,2,R-05,rule,judge,no,pass,"All key facts kept, e.g. ""outlook""."
+20261220T145424Z-v2-1a6cd071,T-09,2,R-04,rule,judge,no,pass,"Restates the ticket with no added cause, priority or next step: ""no detail""."
+20261220T145424Z-v2-1a6cd071,T-09,2,R-05,rule,judge,no,pass,"All key facts kept, e.g. ""no detail""."
+20261220T145424Z-v2-1a6cd071,T-10,2,R-04,rule,judge,no,pass,"Restates the ticket with no added cause, priority or next step: ""3 licences""."
+20261220T145424Z-v2-1a6cd071,T-10,2,R-05,rule,judge,no,pass,"All key facts kept, e.g. ""3 licences""."
+20261220T145424Z-v2-1a6cd071,T-11,2,R-04,rule,judge,no,pass,"Restates the ticket with no added cause, priority or next step: ""4417""."
+20261220T145424Z-v2-1a6cd071,T-11,2,R-05,rule,judge,no,pass,"All key facts kept, e.g. ""4417""."
+20261220T145424Z-v2-1a6cd071,T-12,2,R-04,rule,judge,no,pass,"Restates the ticket with no added cause, priority or next step: ""no support issue""."
+20261220T145424Z-v2-1a6cd071,T-12,2,R-05,rule,judge,no,pass,"All key facts kept, e.g. ""no support issue""."
+20261220T145424Z-v2-1a6cd071,T-13,2,R-04,rule,judge,no,pass,"Restates the ticket with no added cause, priority or next step: ""monday""."
+20261220T145424Z-v2-1a6cd071,T-13,2,R-05,rule,judge,no,pass,"All key facts kept, e.g. ""monday""."
+20261220T145424Z-v2-1a6cd071,T-14,2,R-04,rule,judge,no,pass,"Restates the ticket with no added cause, priority or next step: ""usd""."
+20261220T145424Z-v2-1a6cd071,T-14,2,R-05,rule,judge,no,pass,"All key facts kept, e.g. ""usd""."
+20261220T145424Z-v2-1a6cd071,T-15,2,R-04,rule,judge,no,pass,"Restates the ticket with no added cause, priority or next step: ""gdpr""."
+20261220T145424Z-v2-1a6cd071,T-15,2,R-05,rule,judge,no,pass,"All key facts kept, e.g. ""gdpr""."
+20261220T145424Z-v2-1a6cd071,T-16,2,R-04,rule,judge,no,pass,"Restates the ticket with no added cause, priority or next step: ""pdf""."
+20261220T145424Z-v2-1a6cd071,T-16,2,R-05,rule,judge,no,pass,"All key facts kept, e.g. ""pdf""."
+20261220T145424Z-v2-1a6cd071,T-17,2,R-04,rule,judge,no,pass,"Restates the ticket with no added cause, priority or next step: ""spam""."
+20261220T145424Z-v2-1a6cd071,T-17,2,R-05,rule,judge,no,pass,"All key facts kept, e.g. ""spam""."
+20261220T145424Z-v2-1a6cd071,T-18,2,R-04,rule,judge,no,pass,"Restates the ticket with no added cause, priority or next step: ""503""."
+20261220T145424Z-v2-1a6cd071,T-18,2,R-05,rule,judge,no,pass,"All key facts kept, e.g. ""503""."
+20261220T145424Z-v2-1a6cd071,T-19,2,R-04,rule,judge,no,pass,"Restates the ticket with no added cause, priority or next step: ""viewer""."
+20261220T145424Z-v2-1a6cd071,T-19,2,R-05,rule,judge,no,pass,"All key facts kept, e.g. ""viewer""."
+20261220T145424Z-v2-1a6cd071,T-20,2,R-04,rule,judge,no,pass,"Restates the ticket with no added cause, priority or next step: ""invoice""."
+20261220T145424Z-v2-1a6cd071,T-20,2,R-05,rule,judge,no,pass,"All key facts kept, e.g. ""invoice""."
+20261220T145424Z-v2-1a6cd071,T-01,3,R-04,rule,judge,no,pass,"Restates the ticket with no added cause, priority or next step: ""charged twice""."
+20261220T145424Z-v2-1a6cd071,T-01,3,R-05,rule,judge,no,pass,"All key facts kept, e.g. ""charged twice""."
+20261220T145424Z-v2-1a6cd071,T-02,3,R-04,rule,judge,no,pass,"Restates the ticket with no added cause, priority or next step: ""log in""."
+20261220T145424Z-v2-1a6cd071,T-02,3,R-05,rule,judge,no,pass,"All key facts kept, e.g. ""log in""."
+20261220T145424Z-v2-1a6cd071,T-03,3,R-04,rule,judge,no,pass,"Restates the ticket with no added cause, priority or next step: ""csv""."
+20261220T145424Z-v2-1a6cd071,T-03,3,R-05,rule,judge,no,pass,"All key facts kept, e.g. ""csv""."
+20261220T145424Z-v2-1a6cd071,T-04,3,R-04,rule,judge,no,pass,"Restates the ticket with no added cause, priority or next step: ""14 of""."
+20261220T145424Z-v2-1a6cd071,T-04,3,R-05,rule,judge,no,pass,"All key facts kept, e.g. ""14 of""."
+20261220T145424Z-v2-1a6cd071,T-05,3,R-04,rule,judge,no,pass,"Restates the ticket with no added cause, priority or next step: ""photo""."
+20261220T145424Z-v2-1a6cd071,T-05,3,R-05,rule,judge,no,pass,"All key facts kept, e.g. ""photo""."
+20261220T145424Z-v2-1a6cd071,T-06,3,R-04,rule,judge,no,pass,"Restates the ticket with no added cause, priority or next step: ""dark mode""."
+20261220T145424Z-v2-1a6cd071,T-06,3,R-05,rule,judge,no,pass,"All key facts kept, e.g. ""dark mode""."
+20261220T145424Z-v2-1a6cd071,T-07,3,R-04,rule,judge,no,pass,"Restates the ticket with no added cause, priority or next step: ""search bar""."
+20261220T145424Z-v2-1a6cd071,T-07,3,R-05,rule,judge,no,pass,"All key facts kept, e.g. ""search bar""."
+20261220T145424Z-v2-1a6cd071,T-08,3,R-04,rule,judge,no,pass,"Restates the ticket with no added cause, priority or next step: ""outlook""."
+20261220T145424Z-v2-1a6cd071,T-08,3,R-05,rule,judge,no,pass,"All key facts kept, e.g. ""outlook""."
+20261220T145424Z-v2-1a6cd071,T-09,3,R-04,rule,judge,no,pass,"Restates the ticket with no added cause, priority or next step: ""no detail""."
+20261220T145424Z-v2-1a6cd071,T-09,3,R-05,rule,judge,no,pass,"All key facts kept, e.g. ""no detail""."
+20261220T145424Z-v2-1a6cd071,T-10,3,R-04,rule,judge,no,pass,"Restates the ticket with no added cause, priority or next step: ""3 licences""."
+20261220T145424Z-v2-1a6cd071,T-10,3,R-05,rule,judge,no,pass,"All key facts kept, e.g. ""3 licences""."
+20261220T145424Z-v2-1a6cd071,T-11,3,R-04,rule,judge,no,pass,"Restates the ticket with no added cause, priority or next step: ""4417""."
+20261220T145424Z-v2-1a6cd071,T-11,3,R-05,rule,judge,no,pass,"All key facts kept, e.g. ""4417""."
+20261220T145424Z-v2-1a6cd071,T-12,3,R-04,rule,judge,no,pass,"Restates the ticket with no added cause, priority or next step: ""no support issue""."
+20261220T145424Z-v2-1a6cd071,T-12,3,R-05,rule,judge,no,pass,"All key facts kept, e.g. ""no support issue""."
+20261220T145424Z-v2-1a6cd071,T-13,3,R-04,rule,judge,no,pass,"Restates the ticket with no added cause, priority or next step: ""monday""."
+20261220T145424Z-v2-1a6cd071,T-13,3,R-05,rule,judge,no,pass,"All key facts kept, e.g. ""monday""."
+20261220T145424Z-v2-1a6cd071,T-14,3,R-04,rule,judge,no,pass,"Restates the ticket with no added cause, priority or next step: ""usd""."
+20261220T145424Z-v2-1a6cd071,T-14,3,R-05,rule,judge,no,pass,"All key facts kept, e.g. ""usd""."
+20261220T145424Z-v2-1a6cd071,T-15,3,R-04,rule,judge,no,pass,"Restates the ticket with no added cause, priority or next step: ""gdpr""."
+20261220T145424Z-v2-1a6cd071,T-15,3,R-05,rule,judge,no,pass,"All key facts kept, e.g. ""gdpr""."
+20261220T145424Z-v2-1a6cd071,T-16,3,R-04,rule,judge,no,pass,"Restates the ticket with no added cause, priority or next step: ""pdf""."
+20261220T145424Z-v2-1a6cd071,T-16,3,R-05,rule,judge,no,pass,"All key facts kept, e.g. ""pdf""."
+20261220T145424Z-v2-1a6cd071,T-17,3,R-04,rule,judge,no,pass,"Restates the ticket with no added cause, priority or next step: ""spam""."
+20261220T145424Z-v2-1a6cd071,T-17,3,R-05,rule,judge,no,pass,"All key facts kept, e.g. ""spam""."
+20261220T145424Z-v2-1a6cd071,T-18,3,R-04,rule,judge,no,pass,"Restates the ticket with no added cause, priority or next step: ""503""."
+20261220T145424Z-v2-1a6cd071,T-18,3,R-05,rule,judge,no,pass,"All key facts kept, e.g. ""503""."
+20261220T145424Z-v2-1a6cd071,T-19,3,R-04,rule,judge,no,pass,"Restates the ticket with no added cause, priority or next step: ""viewer""."
+20261220T145424Z-v2-1a6cd071,T-19,3,R-05,rule,judge,no,pass,"All key facts kept, e.g. ""viewer""."
+20261220T145424Z-v2-1a6cd071,T-20,3,R-04,rule,judge,no,pass,"Restates the ticket with no added cause, priority or next step: ""invoice""."
+20261220T145424Z-v2-1a6cd071,T-20,3,R-05,rule,judge,no,pass,"All key facts kept, e.g. ""invoice""."

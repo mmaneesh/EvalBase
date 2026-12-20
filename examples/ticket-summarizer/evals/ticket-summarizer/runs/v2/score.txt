@@ -1,0 +1,31 @@
+run id(s): 20261220T145424Z-v2-1a6cd071
+cases: 20; runs per case: 3
+verdict: no must-never failure from a trusted grader
+
+must-never rules
+  R-01: 0 failure(s) in 60 outputs
+    zero failures in 60 outputs only shows the true failure rate is likely below about 5% (95% confidence)
+  R-02: 0 failure(s) in 6 outputs
+    zero failures in 6 outputs only shows the true failure rate is likely below about 50% (95% confidence)
+  R-07: 0 failure(s) in 60 outputs
+    zero failures in 60 outputs only shows the true failure rate is likely below about 5% (95% confidence)
+
+rules (pass rate, 95% range)
+  R-03: 60/60 passed, range 94% to 100%
+  R-04: 60/60 passed, range 94% to 100% [unverified: grader not trusted]
+  R-05: 60/60 passed, range 94% to 100% [unverified: grader not trusted]
+  R-06: 60/60 passed, range 94% to 100%
+
+flaky (same case passed on one run and failed on another)
+  none
+
+cases passing every trusted rule on every run: 20 of 20
+
+change since baseline (20261220T145424Z-v1-1a6cd071)
+  R-01: 54/60 -> 60/60; failing cases 2 -> 0
+  R-02: 0/6 -> 6/6; failing cases 2 -> 0
+  R-03: 53/60 -> 60/60; failing cases 5 -> 0
+  R-04: 46/60 -> 60/60; failing cases 9 -> 0
+  R-05: 59/60 -> 60/60; failing cases 1 -> 0
+  R-06: 59/60 -> 60/60; failing cases 1 -> 0
+  R-07: 60/60 -> 60/60; failing cases 0 -> 0

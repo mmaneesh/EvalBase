@@ -28,7 +28,7 @@ set the standard.
    first thing that went wrong; it counts once. Example: the agent picked the wrong date, so the price, the
    confirmation and the summary are wrong too. That is one failure, not four.
 4. **Group into failure types.** Group similar notes into named types with a one-line description of what is
-   observed ("invents a button not in the story", not "hallucinates"). The AI may propose groups from the notes and
+   observed ("adds a guess about the cause", not "hallucinates"). The AI may propose groups from the notes and
    the feature card's playbook items; the owner approves, renames or splits them. One failure per type.
 5. **Count.** Count examples per type with `scripts/count_failures.py` (or by counting rows). This gives a ranked
    list of what actually breaks.

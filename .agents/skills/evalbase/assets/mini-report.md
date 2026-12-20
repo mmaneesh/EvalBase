@@ -9,8 +9,8 @@
 
 | Case | Input (short) | Code check | First thing that went wrong |
 |---|---|---|---|
-| <Q-01> | <Remove the only item from the cart> | <pass> | <none> |
-| <Q-02> | <Story with no acceptance criteria> | <fail> | <invented a "Save" button that is not in the story> |
+| <Q-01> | <Charged twice for March> | <pass> | <none> |
+| <Q-02> | <GDPR deletion request> | <fail> | <copied the account number into the summary> |
 
 - **Code check (<rule, in one line>):** <n> of <10> outputs passed. Self-test passed on <date>.
 - **Outputs with a note of something wrong:** <n> of <10>.
@@ -19,7 +19,7 @@
 
 | Type | Cases | Example |
 |---|---|---|
-| <Invents UI elements> | <Q-02, Q-07> | <"click Save" when the story has no Save> |
+| <Adds advice> | <Q-04, Q-07> | <"needs investigation" when the ticket asks for nothing> |
 
 **Top problem:** <one sentence, from the table above>
 
