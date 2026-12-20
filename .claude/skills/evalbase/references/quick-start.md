@@ -23,7 +23,8 @@ Keep a rough clock and tell the user where you are ("move 2 of 5").
 
 1. What is the AI feature, in one sentence?
 2. Short name for it? It becomes `evals/<feature-name>/`.
-3. Does it touch money, health, insurance, personal data or legal decisions? (See above.)
+3. Does it decide or advise on money, health, insurance, legal matters, hiring or access to services, or use
+   sensitive personal data (financial, health, government ids)? Names and emails alone are not a yes. (See above.)
 4. What is the one thing it must never do? This becomes the code check, so push for something code can see:
    a banned phrase, a field that must exist, a number that must come from the input, a format.
 
@@ -39,8 +40,8 @@ columns empty). Do not paste real personal data into the file; replace names, em
 placeholders.
 
 **3. Run and read (10 minutes).** Run the feature once on each input, or ask the user to run it and paste the
-outputs. Save each output under `evals/<feature-name>/outputs/quick-v0/<case_id>.md`. Then read every output with
-the user and write one short note per output: what is good, and the first thing that goes wrong, if anything.
+outputs. Save the outputs as rows of `evals/<feature-name>/runs/quick-v0/outputs.csv` (`case_id,run,output`). Then read
+every output with the user and write one short note per output: what is good, and the first thing that goes wrong, if anything.
 Do not group or count yet; just read. This is the part that finds the problems nobody predicted.
 
 **4. One code check (7 minutes).** Write one check for the must-never rule from move 1, in the project's test

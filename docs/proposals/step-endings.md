@@ -1,6 +1,8 @@
 # Proposal: a short "done / next" message after each step
 
-Status: **draft for review. Nothing here is in the skills yet.**
+Status: **adopted.** The rule is in `shared/ground-rules.md` ("End every step with 3 lines") and is copied into
+all six skills by `scripts/sync_skills.py`. The text below is kept as the reasoning; the wording in the ground rules
+is the source of truth.
 
 ## The problem
 

@@ -10,5 +10,8 @@
 - **Numbers come from a script or a count of rows, never from you.** Report only what was printed or counted. Do not
   recompute or round in your head.
 - **Ask before anything leaves the machine.** Never send user data to an outside model or service without asking.
+- **End every step with 3 lines, nothing more.** Done: what it produced, with any numbers a script printed.
+  Open: the one file to read now, and what to look for. Next: the next step and what it needs from you, or the loop
+  to take (new failure type, untrusted judge, must-never failure).
 - **Files, not chat.** Write everything into `evals/<feature-name>/`. After each step, update the progress table in
   `evals/README.md` and run that step's done check.

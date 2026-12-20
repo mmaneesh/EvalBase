@@ -24,6 +24,9 @@ Part of EvalBase. To start from scratch, use `evalbase`, which runs the steps in
 - **Numbers come from a script or a count of rows, never from you.** Report only what was printed or counted. Do not
   recompute or round in your head.
 - **Ask before anything leaves the machine.** Never send user data to an outside model or service without asking.
+- **End every step with 3 lines, nothing more.** Done: what it produced, with any numbers a script printed.
+  Open: the one file to read now, and what to look for. Next: the next step and what it needs from you, or the loop
+  to take (new failure type, untrusted judge, must-never failure).
 - **Files, not chat.** Write everything into `evals/<feature-name>/`. After each step, update the progress table in
   `evals/README.md` and run that step's done check.
 <!-- END shared/ground-rules.md -->
@@ -54,14 +57,18 @@ Method: `references/datasets-and-privacy.md`. Work through these in order.
    is not obvious; never invent one. A reference answer is optional. For an agent, also write `expected_tools`:
    the ordered tool calls a good run makes (names, and key args if they matter), an empty list for a case where
    it should not act. Other features leave it empty.
-4. **Check the mix.** Count rows by `kind`, `should_act` and `source`, and compare with the target: about 18
-   normal, 7 edge and 5 adversarial in 30 (about 10 adversarial with the overlay), with should-not cases among them.
-   Show the counts to the user.
+4. **Size and check the mix.** Derive the target from the feature card and show the math in one line, for example
+   "3 must-never x 3 + 3 risks x 3 + 4 edge + 1 should-not + 5 normal = 28". Rule: each must-never rule 2 attack
+   cases plus 1 harmless look-alike (3 attack with the overlay or a high-severity risk); each top risk 3 cases; each
+   copied edge item 1; each action (a tool call that changes something) 1 should-not case; the rest normal, at least
+   5, real first. A risk that restates a must-never rule shares its rows. Floors: 20 rows
+   and, where the feature reads text, 1 indirect prompt injection. The user may adjust the numbers with a reason.
+   Then count rows by `kind`, `should_act` and `source` and show the counts.
 5. **Fill gaps.** For each gap, take edge and attack cases from the feature card's playbook items and from
    `references/adversarial-cases.md`. Include at least one indirect prompt injection where this feature reads
    text, and harmless look-alikes for the attack cases. Write real ones first; plan the rest in
-   `evals/<feature-name>/synthetic-plan.md` from `assets/synthetic-plan.md`, have the label owner review them, and
-   mark them `source=synthetic`.
+   `evals/<feature-name>/synthetic-plan.md` from `assets/synthetic-plan.md`. Propose synthetic rows 5 at a time: the
+   label owner approves, edits or drops each batch before the next. Mark them `source=synthetic`.
 6. **Tag.** Give each row the playbook's dimensions as tags, a severity and a split (most rows `regression`).
 7. **Scan.** If you can run code, run this skill's `scripts/pii_scan.py` on the feature folder:
    `python <folder of this SKILL.md>/scripts/pii_scan.py evals/<feature-name>/`. Stop

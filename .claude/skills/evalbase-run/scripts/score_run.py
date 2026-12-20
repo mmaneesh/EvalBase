@@ -31,7 +31,7 @@ no results. PASS only when none of those hold. A judge alone never grades a must
 unverified there. With --baseline, the verdict also says how many cases newly broke, and the lists name them.
 
 Exit codes: 0 no trusted rule below its bar and nothing newly broken, 1 a trusted rule below its bar (FAIL),
-2 REGRESSED, or the command could not run (that prints "error:" instead of a verdict).
+2 REGRESSED, 3 the command could not run (it prints "error:" instead of a verdict).
 """
 import csv
 import hashlib
@@ -177,8 +177,10 @@ def verdict_line(s, diff=None):
     broken = sorted({(rid, c) for rid, d in (diff or {}).items() for c in d["broken"]})
     note = f"; {len(broken)} case(s) newly broken since the baseline, listed below" if broken else ""
     if broken and not s["below_bar"]:
-        return (f"REGRESSED ({len(broken)} case(s) newly broken since the baseline: "
-                f"{', '.join(f'{rid} {c}' for rid, c in broken)})")
+        cases = ", ".join(f"{rid} {c}" for rid, c in broken)
+        if all(not s["rules"][rid]["trusted"] for rid, _ in broken):
+            return f"REGRESSED (unverified: {len(broken)} case(s) newly broken, grader not trusted: {cases})"
+        return f"REGRESSED ({len(broken)} case(s) newly broken since the baseline: {cases})"
     if s["below_bar"]:
         parts = [f"{rid} {s['rules'][rid]['passes']}/{s['rules'][rid]['n']}, bar {pct(s['rules'][rid]['bar'])}"
                  f"{' (must-never)' if s['rules'][rid]['kind'] == 'must-never' else ''}" for rid in s["below_bar"]]
@@ -292,14 +294,14 @@ def main(argv):
     args = argv[1:]
     if not args or args[0] not in ("record", "score"):
         print("error: usage: score_run.py record --dataset D --prompt-version V --model M | score <results.csv>")
-        return 2
+        return 3
     cmd, opts = args[0], args[1:]
     try:
         if cmd == "record":
             dataset, version, model = opt(opts, "--dataset"), opt(opts, "--prompt-version"), opt(opts, "--model")
             if not (dataset and version and model):
                 print("error: record needs --dataset, --prompt-version and --model")
-                return 2
+                return 3
             digest = sha256(dataset)
             now = datetime.now(timezone.utc)
             record = {
@@ -319,7 +321,7 @@ def main(argv):
             return 0
         if not opts:
             print("error: score needs a results file")
-            return 2
+            return 3
         rubric, run = opt(opts, "--rubric"), opt(opts, "--run")
         rubric_bars = parse_bars(rubric) if rubric else None
         recorded = json.loads(Path(run).read_text(encoding="utf-8")).get("bars") if run else None
@@ -328,7 +330,7 @@ def main(argv):
         base = summarize(read_results(baseline), rubric_bars) if baseline else None
     except (OSError, ValueError) as exc:
         print(f"error: {exc}")
-        return 2
+        return 3
     return print_summary(s, base)
 
 

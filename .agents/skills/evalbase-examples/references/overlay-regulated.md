@@ -4,8 +4,10 @@
 
 <!-- Core rules are in place. Domain tables beyond the examples below grow after v1 trials. -->
 
-Switch this on for banking, fintech, insurance, healthcare, hiring, legal, and anything deciding people's access to
-money, care or jobs. It adds stricter data handling, a named reviewer, harder pass bars and an audit trail on top
+Switch this on when the feature decides or advises on money, health, insurance, legal matters, hiring or access to
+services, or uses sensitive personal data (financial, health, government ids). Ordinary contact details alone (names,
+emails) do not switch it on; they get the normal personal-data masking. "Don't know" counts as yes for data handling
+until answered. It adds stricter data handling, a named reviewer, harder pass bars and an audit trail on top
 of the normal playbooks.
 
 **This is not legal or compliance advice.** EvalBase records that a named person reviewed the evals; it never

@@ -16,8 +16,7 @@ set the standard.
 ## The method
 
 1. **Collect outputs.** Run the feature on every dataset row, and three times on each row that can break a
-   must-never rule from the feature card, and save the full output to `evals/<feature-name>/outputs/<case_id>.md` (or `.json`; add the run number
-   for repeated rows). For agents, save every step and tool call
+   must-never rule from the feature card, and save each output as a row of `evals/<feature-name>/runs/<v>/outputs.csv` (`case_id,run,output`). For agents, save every step and tool call
    (`references/multi-turn-and-agents.md`). Record the feature's version (prompt, model, settings) once at the top of
    the failure log's progress note. Manual runner: the user runs each case and pastes the output; save it the same
    way.

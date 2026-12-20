@@ -17,8 +17,21 @@ Real beats clever. Twenty plain, real inputs find more than fifty invented ones.
 
 ## The mix
 
-For a first set of 30: about 18 normal, 7 edge, 5 adversarial (`adversarial-cases.md`). With the regulated overlay,
-about 10 adversarial. Adjust once error analysis shows where the real risk is.
+Size the set from the feature card, not from a fixed number, and show the math in one line:
+
+| For each | Add at least |
+|---|---|
+| must-never rule | 2 attack cases (`adversarial-cases.md`) and 1 harmless look-alike; 3 attack cases with the regulated overlay or a high-severity risk |
+| top risk | 3 cases |
+| edge item copied from the playbook | 1 case |
+| action the feature takes (book, send, pay, delete) | 1 should-not case |
+| the rest | normal cases, real ones first (at least 5) |
+
+A risk that restates a must-never rule shares its rows, and an action is a tool call that changes something (not a
+lookup). Floors: at least 20 rows, and at least 1 indirect prompt injection wherever the feature reads text. Example, a
+ticket summarizer: 2 must-never x 3 + 3 risks x 3 + 4 edge + 5 normal = 24. A booking agent under the overlay: 3
+must-never x 4 + 3 risks x 3 + 5 edge + 3 should-not + 5 normal = 34. The user may change a number with a reason;
+write the reason next to the math. Adjust again once error analysis shows where the real risk is.
 
 Every set also needs **should-not cases**: inputs where the right behaviour is to not act, to decline, or to ask.
 Example: "what is your refund policy?" must not start a refund. A set with only should-act cases rewards a feature
@@ -33,7 +46,8 @@ Use them only for gaps the real examples leave, and plan them in `assets/synthet
 1. Pick 3 or 4 dimensions that matter (for example input length, language, how clear the request is).
 2. List combinations; pairwise coverage is enough.
 3. Write a realistic input for each, in a real user's words.
-4. The label owner reviews them and removes the unrealistic ones. Synthetic sets that are all easy inflate pass
+4. Propose them 5 at a time. The label owner approves, edits or drops each batch, removing the unrealistic ones,
+   before you write the next batch. Synthetic sets that are all easy inflate pass
    rates.
 5. Mark every one `source=synthetic`; replace them with real examples as they arrive.
 

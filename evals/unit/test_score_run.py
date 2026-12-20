@@ -49,7 +49,7 @@ def test_rates_na_and_flaky():
 def test_bad_result_value_is_an_error(tmp_path):
     p = tmp_path / "r.csv"
     write(p, [row("C-1", 1, "R-01", "rule", "maybe")])
-    assert sr.main(["x", "score", str(p)]) == 2
+    assert sr.main(["x", "score", str(p)]) == 3
 
 
 def test_baseline_comparison(tmp_path, capsys):
@@ -72,7 +72,7 @@ def test_record_hashes_dataset(tmp_path, capsys):
 
 
 def test_record_needs_arguments():
-    assert sr.main(["x", "record", "--dataset", "d.csv"]) == 2
+    assert sr.main(["x", "record", "--dataset", "d.csv"]) == 3
 
 
 def test_sample_app_results_reproduce():
@@ -123,7 +123,7 @@ def test_rubric_bars_are_read_and_a_lowered_bar_needs_a_reason(tmp_path, capsys)
     out = capsys.readouterr().out
     assert "R-03: 6/10 passed" in out and "bar 60%" in out and "R-04" in out and "bar 95%" in out
     rub.write_text(RUBRIC.replace(" (changed from 90%: first prompt is a draft; revisit 2027-01-15)", ""), encoding="utf-8")
-    assert sr.main(["x", "score", str(p), "--rubric", str(rub)]) == 2  # 60% with no reason is refused
+    assert sr.main(["x", "score", str(p), "--rubric", str(rub)]) == 3  # 60% with no reason is refused
     assert "no reason" in capsys.readouterr().out
 
 
@@ -137,7 +137,7 @@ def test_bar_changed_after_the_run_was_recorded_is_refused(tmp_path, capsys):
     res = tmp_path / "r.csv"
     write(res, many("C", "R-03", "rule", 6, 10))
     rub.write_text("| Rule | Kind | Bar |\n|---|---|---|\n| R-03 | rule | 60% |\n", encoding="utf-8")
-    assert sr.main(["x", "score", str(res), "--rubric", str(rub), "--run", str(run)]) == 2
+    assert sr.main(["x", "score", str(res), "--rubric", str(rub), "--run", str(run)]) == 3
     assert "no reason" in capsys.readouterr().out
     rub.write_text("| Rule | Kind | Bar |\n|---|---|---|\n| R-03 | rule | 60% (changed from 90%: draft) |\n",
                    encoding="utf-8")
@@ -223,3 +223,35 @@ def test_must_never_failure_still_fails_with_exit_1_when_also_regressed(tmp_path
     write(new, [row("C-1", 1, "R-01", "must-never", "fail")])
     assert sr.main(["x", "score", str(new), "--baseline", str(base)]) == 1
     assert "verdict: FAIL" in capsys.readouterr().out
+
+
+# --- exit 3 is "could not run"; exit 2 is only REGRESSED; unverified regressions are labelled (P3) ---
+
+def test_could_not_run_exits_3_not_2(tmp_path, capsys):
+    assert sr.main(["x", "score", str(tmp_path / "missing.csv")]) == 3
+    assert "error:" in capsys.readouterr().out
+    assert sr.main(["x", "unknown-command"]) == 3
+    bad = tmp_path / "bad.csv"
+    bad.write_text("not,the,right,columns\n1,2,3,4\n", encoding="utf-8")
+    assert sr.main(["x", "score", str(bad)]) == 3
+
+
+def test_regression_on_an_untrusted_judge_rule_is_labelled_unverified(tmp_path, capsys):
+    base, new = tmp_path / "base.csv", tmp_path / "new.csv"
+    ok = [row(f"C-{i}", 1, "R-04", "rule", "pass", grader="judge", trusted="no") for i in range(10)]
+    write(base, ok)
+    write(new, [row("C-3", 1, "R-04", "rule", "fail", grader="judge", trusted="no") if r[1] == "C-3" else r
+                for r in ok])
+    assert sr.main(["x", "score", str(new), "--baseline", str(base)]) == 2
+    out = capsys.readouterr().out
+    assert "verdict: REGRESSED (unverified" in out and "R-04 C-3" in out
+
+
+def test_regression_on_a_trusted_rule_is_not_labelled_unverified(tmp_path, capsys):
+    base, new = tmp_path / "base.csv", tmp_path / "new.csv"
+    ok = [row(f"C-{i}", 1, "R-03", "rule", "pass") for i in range(10)]
+    write(base, ok)
+    write(new, [row("C-3", 1, "R-03", "rule", "fail") if r[1] == "C-3" else r for r in ok])
+    assert sr.main(["x", "score", str(new), "--baseline", str(base)]) == 2
+    out = capsys.readouterr().out
+    assert "verdict: REGRESSED (1 case(s)" in out and "unverified" not in out.split("\n")[2]

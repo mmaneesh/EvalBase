@@ -40,6 +40,9 @@ Steps 5 to 7 are a loop: if a run shows a new kind of failure, go back to error 
 - **Numbers come from a script or a count of rows, never from you.** Report only what was printed or counted. Do not
   recompute or round in your head.
 - **Ask before anything leaves the machine.** Never send user data to an outside model or service without asking.
+- **End every step with 3 lines, nothing more.** Done: what it produced, with any numbers a script printed.
+  Open: the one file to read now, and what to look for. Next: the next step and what it needs from you, or the loop
+  to take (new failure type, untrusted judge, must-never failure).
 - **Files, not chat.** Write everything into `evals/<feature-name>/`. After each step, update the progress table in
   `evals/README.md` and run that step's done check.
 <!-- END shared/ground-rules.md -->
@@ -69,9 +72,11 @@ Ask these one at a time. Skip any the project files already answer; show what yo
    Record `runner: code` or `runner: manual`. Manual means the user runs the feature and pastes outputs.
 4. **Where can the feature's outputs be collected?** For example: run it locally, production logs, saved
    transcripts, CI artifacts. Default: run it locally on each example.
-5. **Does this feature touch money, health, insurance, personal data or legal decisions?** Ask exactly this, on
-   its own. A yes switches on the regulated overlay: read `references/overlay-regulated.md` now and follow it in
-   every later step. "Don't know" is recorded as unknown; treat unknown as yes for data handling until answered.
+5. **Does this feature decide or advise on money, health, insurance, legal matters, hiring or access to services,
+   or use sensitive personal data (financial, health, government ids)?** Ask exactly this, on its own. A yes
+   switches on the regulated overlay: read `references/overlay-regulated.md` now and follow it in every later step.
+   Names and emails alone are not a yes: they get the normal personal-data masking only. "Don't know" is recorded
+   as unknown; treat unknown as yes for data handling until answered.
 6. **Who owns the labels?** The one person with domain knowledge who reads outputs and decides what is good.
    Default: the user. With the overlay on, also ask for the named reviewer.
 
@@ -89,7 +94,10 @@ user a short summary of what you inferred, then ask only what is missing, one qu
 1. **Inputs:** what goes in, and from whom? Ask for one real example.
 2. **Outputs:** what comes out, and who reads or acts on it? Ask for one real example.
 3. **Users:** who relies on it, and for what decision?
-4. **Cost of a bad answer:** what happens when it is wrong? Ask for the worst real or likely case.
+4. **Cost of a bad answer:** what happens when it is wrong? Ask for the worst real or likely case. If the answer is
+   vague, ask who is affected and what they lose, without asking when it happened (the feature may never have
+   run). Then offer 3 to 5 likely failures for this kind of feature (integration, wrong assumptions, unknowns), each
+   marked "suggested, please confirm". Only the ones the user confirms go into the feature card.
 5. **Must-always rules:** what must every output do? For example, "every summary keeps the customer's main
    problem".
 6. **Must-never rules:** what must never happen, even once? For example, "never states a number that is not in

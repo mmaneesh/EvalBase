@@ -24,6 +24,9 @@ Part of EvalBase. To start from scratch, use `evalbase`, which runs the steps in
 - **Numbers come from a script or a count of rows, never from you.** Report only what was printed or counted. Do not
   recompute or round in your head.
 - **Ask before anything leaves the machine.** Never send user data to an outside model or service without asking.
+- **End every step with 3 lines, nothing more.** Done: what it produced, with any numbers a script printed.
+  Open: the one file to read now, and what to look for. Next: the next step and what it needs from you, or the loop
+  to take (new failure type, untrusted judge, must-never failure).
 - **Files, not chat.** Write everything into `evals/<feature-name>/`. After each step, update the progress table in
   `evals/README.md` and run that step's done check.
 <!-- END shared/ground-rules.md -->
@@ -46,8 +49,8 @@ Method: `references/error-analysis.md`. Ask the label owner to take part: the no
 1. **Run.** Run the feature once on every dataset row, and three times on every row that can break a must-never
    rule from the feature card (the rules column is not filled until step 6, so judge by the card and the row's
    tags): one clean run can pass by luck, and a must-never failure that shows once in three is a finding. Save each
-   full output under `evals/<feature-name>/outputs/`, with the run number for repeated rows. For conversations and
-   agents, save every turn, step and tool call (`references/multi-turn-and-agents.md`, trace format
+   output as a row of `evals/<feature-name>/runs/<v>/outputs.csv` (`case_id,run,output`). For conversations and
+   agents, save every turn, step and tool call under `runs/<v>/traces/` (`references/multi-turn-and-agents.md`, trace format
    `assets/trace-event.schema.json`). Manual runner: give the user the inputs one at a time and save what they
    paste back.
 2. **Notes.** Create `evals/<feature-name>/failure-log.csv` from `assets/failure-log.csv`. For each output, the

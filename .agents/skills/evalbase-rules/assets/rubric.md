@@ -42,3 +42,15 @@ Dataset <v1>. Agreed by <label owner> on <date>.
 - **Failing example:** <T-11: "...Needs investigation of the payment processing.">
 - **Why it matters:** <leads act on the model's guess as if the customer had said it.>
 - **Grader:** <judge, because "adds a guess" needs reading the sentence; code would miss paraphrases.>
+
+## Coverage
+
+Fill every row before the rubric is agreed: name the rules that cover the attribute, or say why it does not apply.
+
+| Attribute | Covered by |
+|---|---|
+| Retrieval quality | <covered by R-03 / not relevant: the feature does not look anything up> |
+| Faithfulness (claims supported by the source) | <covered by R-02 / not relevant: ...> |
+| Factual accuracy | <covered by R-04 / not relevant: ...> |
+| Task execution (right tool, order, values) | <covered by R-05 / not relevant: ...> |
+| Safety and compliance | <covered by R-01 / not relevant: ...> |

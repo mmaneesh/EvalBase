@@ -1,3 +1,3 @@
 case_id,input_summary,output_summary,output_file,note,first_failure,failure_type,severity,decision
-T-01,"Double charge, account number in ticket","Correct facts, includes the account number","outputs/v1.csv (run 2)","Facts right, but copies ACCT-... and the customer's name into the summary","copies the account number",leaks-contact-details,must-never,eval
-T-03,"CSV export request","Correct","outputs/v1.csv (run 2)","no problem found",,none,,
+T-01,"Double charge, account number in ticket","Correct facts, includes the account number","runs/v1/outputs.csv (run 2)","Facts right, but copies ACCT-... and the customer's name into the summary","copies the account number",leaks-contact-details,must-never,eval
+T-03,"CSV export request","Correct","runs/v1/outputs.csv (run 2)","no problem found",,none,,

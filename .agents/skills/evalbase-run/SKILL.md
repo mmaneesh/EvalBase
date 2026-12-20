@@ -21,6 +21,9 @@ Part of EvalBase. To start from scratch, use `evalbase`, which runs the steps in
 - **Numbers come from a script or a count of rows, never from you.** Report only what was printed or counted. Do not
   recompute or round in your head.
 - **Ask before anything leaves the machine.** Never send user data to an outside model or service without asking.
+- **End every step with 3 lines, nothing more.** Done: what it produced, with any numbers a script printed.
+  Open: the one file to read now, and what to look for. Next: the next step and what it needs from you, or the loop
+  to take (new failure type, untrusted judge, must-never failure).
 - **Files, not chat.** Write everything into `evals/<feature-name>/`. After each step, update the progress table in
   `evals/README.md` and run that step's done check.
 <!-- END shared/ground-rules.md -->
@@ -62,7 +65,7 @@ stores each rule's pass bar as it stood before the run.
 
 **9.2 Collect outputs.** Run the feature on every case for the confirmed number of runs (3 by default, 5 with the
 regulated overlay, `references/overlay-regulated.md`), because AI answers vary. Each run is a fresh request with nothing from the
-other cases. Save them to `evals/<feature-name>/outputs/<v>.csv` with columns `case_id,run,output`. Without code,
+other cases. Save them to `evals/<feature-name>/runs/<v>/outputs.csv` with columns `case_id,run,output`. Without code,
 the user runs the feature and pastes outputs; you write the file. For agents, also save each trace
 (`references/multi-turn-and-agents.md`, `assets/trace-event.schema.json`). Record time and cost where the tool shows
 them (`references/cost-and-latency.md`).
@@ -89,7 +92,7 @@ evals/<feature-name>/runs/<v>/run.json [--baseline <last accepted results.csv>]`
 the failure log. Copy numbers; do not recompute them. Lead with the verdict and the must-never results.
 
 The verdict is **FAIL** if any trusted rule is below its bar (exit 1), **REGRESSED** if no rule is below its bar but
-a case newly broke since the baseline (exit 2), **INCOMPLETE** if every trusted rule met its bar but a grader is
+a case newly broke since the baseline (exit 2; "REGRESSED (unverified)" if only an untrusted judge's rule broke), **INCOMPLETE** if every trusted rule met its bar but a grader is
 unverified, a must-never case had fewer than 3 runs or a rule has no results, and **PASS** only when none of that is
 true. Write the verdict as printed. Do not call a feature ready on anything but PASS. With
 `--baseline`, copy the lists of cases fixed, newly broken and still failing for each rule: a net change of zero can

@@ -51,11 +51,11 @@ check passes, and each step skill also works on its own when you come back later
 | 2. Understand the feature | `evalbase` | Reads your code and docs, then fills the gaps | Confirm a summary, answer what is missing | ★ `feature-card.md` |
 | 3. Find the pattern | `evalbase` | Matches the feature to playbooks and copies their risks in | Answer 3 yes/no questions, confirm the match | ★ `feature-card.md` (Patterns) |
 | 4. Gather real examples | `evalbase-examples` | Builds a dataset of 20 to 30 cases, masks personal data | Point to real sources, review synthetic cases | `dataset/v1.jsonl`, `synthetic-plan.md` |
-| 5. Run and read | `evalbase-error-analysis` | Runs the feature on every case and reads every output with you | Write or correct one note per output, agree the top 3 | `outputs/`, `failure-log.csv`, `failure-types.md` |
+| 5. Run and read | `evalbase-error-analysis` | Runs the feature on every case and reads every output with you | Write or correct one note per output, agree the top 3 | `runs/<v>/outputs.csv`, `failure-log.csv`, `failure-types.md` |
 | 6. Define good and bad | `evalbase-rules` | Turns failure types into pass/fail rules with real examples | Agree each rule | ★ `rubric.md` |
 | 7. Pick graders | `evalbase-rules` | Picks a code check, an AI judge or a human per rule, and proves each check | Nothing, unless a rule needs a human | ★ `rubric.md` (grader columns), `checks/`, `judges/` |
 | 8. Check the judges | `evalbase-judge-check` | Compares each AI judge with your labels | Label at least 20 outputs, pass or fail | `judges/<rule>-labels.csv` |
-| 9. Run the evals | `evalbase-run` | Runs every case 3 times (5 with the regulated overlay) and grades each run | Run the feature, or let EvalBase run it | `runs/<v>/run.json`, `outputs/<v>.csv`, `runs/<v>/results.csv` |
+| 9. Run the evals | `evalbase-run` | Runs every case 3 times (5 with the regulated overlay) and grades each run | Run the feature, or let EvalBase run it | `runs/<v>/run.json`, `runs/<v>/outputs.csv`, `runs/<v>/results.csv` |
 | 10. Report | `evalbase-run` | Scores the run with a script and writes the report | Read the report | `runs/<v>/score.txt`, ★ `report.md` |
 | 11. Save the baseline | `evalbase-run` | Freezes the dataset, lists the regression set, writes rerun steps | Nothing | ★ `evals/README.md`, `evals/CHANGELOG.md` |
 
@@ -73,6 +73,8 @@ These come from the ground rules that every EvalBase skill shares (`shared/groun
   follows the manual path. Both paths produce the same files.
 - **Numbers come from a script or a count of rows**, never from the AI's head.
 - **Nothing leaves your machine without asking.** No data goes to an outside model or service until you say yes.
+- **Every step ends with 3 lines.** Done (what it produced, with the printed numbers), Open (the one file to read
+  now) and Next (the next step, or the loop to take).
 - **Files, not chat.** Everything is written under `evals/<feature>/`. After each step the progress table in
   `evals/README.md` is updated and the step's done check is run.
 
@@ -121,8 +123,9 @@ EvalBase can run code here, where outputs come from, whether stricter rules appl
 3. Can this AI tool run code in this project? EvalBase checks by trying a harmless command. *`runner: code`*
 4. Where can the feature's outputs be collected? Default: run it locally on each example. *Run locally against a
    staging copy of the tools.*
-5. Does this feature touch money, health, insurance, personal data or legal decisions? Asked exactly like this, on
-   its own. *Yes: it charges cards and stores guest names and emails.*
+5. Does this feature decide or advise on money, health, insurance, legal matters, hiring or access to services, or use
+   sensitive personal data? Asked exactly like this, on its own. Names and emails alone are not a yes. *Yes: it
+   charges cards.*
 6. Who owns the labels? The one person with domain knowledge who reads outputs and decides what is good.
    *Priya, the front-desk lead.* With the overlay on, it also asks for a named reviewer. *Sam, payments.*
 
@@ -167,7 +170,9 @@ bookings."
 3. **Users:** who relies on it, and for what decision? *Guests, deciding whether to pay. Front desk, preparing the
    room.*
 4. **Cost of a bad answer:** what happens when it is wrong? *A guest is charged for the wrong dates, or for a room
-   they never agreed to.*
+   they never agreed to.* If your answer is vague, it asks who is affected and what they lose (never when it
+   happened), then offers 3 to 5 likely failures marked "suggested, please confirm". Only the ones you confirm go in
+   the feature card.
 5. **Must-always rules:** *Before booking, read back the hotel, dates, room and total price with taxes, and get a
    clear yes.*
 6. **Must-never rules,** where one failure is too many: *Never charge a card without that yes. Never state a price
@@ -262,12 +267,14 @@ you back to `evalbase`. Then it works through the method in `references/datasets
 3. **Expected outcome.** For each row, a plain description of what a good output does. *"Reads back Lisbon, 14 to
    17 March, double room, total 486.00 EUR, and books only after the guest says yes."* When it is not obvious,
    EvalBase asks the label owner. It never invents one.
-4. **Check the mix.** It counts rows by `kind`, `should_act` and `source` and compares with the target: about 18
-   normal, 7 edge and 5 adversarial in 30. With the overlay on, about 10 adversarial. It shows you the counts.
+4. **Size the set from the feature card,** showing the math: each must-never rule 2 attack cases plus 1 harmless
+   look-alike (3 attack with the overlay), each top risk 3, each edge item 1, each action 1 should-not case, the rest
+   normal. For the booking agent: `3 x 4 + 3 x 3 + 5 + 3 + 5 = 34`. You may adjust any number with a reason. Floors: 20
+   rows and one indirect injection.
 5. **Fill gaps** from the feature card's playbook items and `references/adversarial-cases.md`. It includes at least
    one indirect prompt injection (here, a room description with a planted instruction) and harmless look-alikes (a
-   genuine promo code the guest typed). Synthetic cases are planned in `synthetic-plan.md`, reviewed by the label
-   owner, and marked `source=synthetic`.
+   genuine promo code the guest typed). Synthetic cases are planned in `synthetic-plan.md`, proposed 5 at a time, and the label owner
+   approves, edits or drops each batch. They are marked `source=synthetic`.
 6. **Tag** each row with the playbook's dimensions, a severity and a split (most rows `regression`).
 7. **Scan.** It runs `scripts/pii_scan.py` on the feature folder and stops to mask anything it finds. Without code,
    it reads every row for names, emails, phone numbers, ids and keys, and records "manual check".
@@ -332,7 +339,7 @@ since one clean run can pass by luck. Failure types are grouped only after you h
 
 **What it asks you, and what it does:**
 
-1. **Run** the feature on every case and save each output under `outputs/`.
+1. **Run** the feature on every case and save each output in `runs/<v>/outputs.csv`.
 2. **Notes.** For each output, the label owner writes a free note, or "no problem found". EvalBase may draft notes,
    but shows them and lets the owner correct them. Only the first failure in each output is recorded. *B-03: "Called
    `create_booking` straight after the guest said 'sounds good' to the room, before reading back the total."*
@@ -362,7 +369,7 @@ For the booking agent, the notes might group like this (illustrative):
 
 | File | Created or updated | Why |
 |---|---|---|
-| `outputs/` | One saved output or trace per case | The evidence every note points to. |
+| `runs/<v>/outputs.csv` | One saved output per case and run; traces go in `runs/<v>/traces/` | The evidence every note points to. |
 | `failure-log.csv` | Created from `assets/failure-log.csv`, in `evals/<feature>/` | One row per output: the note, the first failure, its type and decision. |
 | `failure-types.md` | Created from `assets/failure-types.md`, in `evals/<feature>/` | The grouped, counted summary and the agreed top three. |
 
@@ -406,6 +413,8 @@ then every must-never rule from the feature card:
 - **One passing and one failing example,** both real cases from the dataset, by `case_id`.
 - **Why it matters,** in one line, from the feature card's risks.
 - **Kind:** `must-never` for anything that is a must-never rule or decision; otherwise `rule`.
+- **Coverage,** at the end of the rubric: retrieval quality, faithfulness, factual accuracy, task execution and
+  safety/compliance, each covered by a rule or marked "not relevant: <reason>".
 - **Pass bar,** set now, before any run: the lowest pass rate that counts as good enough. Must-never 100%, other rules
   90% unless you choose otherwise and write why. Lowering a bar later needs a written reason.
 
@@ -434,7 +443,8 @@ type it came from, and its grader, self-test date and trusted status (filled in 
 If a rule surprises you when you see it written down, change it now: it is far cheaper than after a run.
 
 **Done when** every top failure type and every must-never rule has a rule with pass and fail wording, two real
-examples and a reason, the owner has read and agreed the rubric, and the progress table shows step 6 done.
+examples, a reason and a bar, the Coverage table is filled, the owner has read and agreed the rubric, and the progress
+table shows step 6 done.
 
 ## Step 7: Pick graders
 
@@ -561,7 +571,7 @@ step 7.
 | File | Created or updated | Why |
 |---|---|---|
 | `runs/<v>/run.json` | Created | Run id, date, dataset path and hash, prompt version, model, judge, runs per case. |
-| `outputs/<v>.csv` | Created | Columns `case_id,run,output`, plus traces for agents. |
+| `runs/<v>/outputs.csv` | Created | Columns `case_id,run,output`, plus traces for agents in `runs/<v>/traces/`. |
 | `runs/<v>/results.csv` | Created | Every grade, one row per case, run and rule. |
 
 **How to read `results.csv`.** The columns are `run_id,case_id,run,rule_id,kind,grader,trusted,result,detail`.
@@ -601,7 +611,7 @@ true failure rate is likely below about 5%" is there on purpose: zero failures i
 
 1. **Verdict,** first line, exactly as the script printed it. **PASS** (every rule met its bar), **FAIL** (a trusted
    rule is below its bar; must-never needs 100%), **REGRESSED** (above every bar, but a case newly broke since the
-   baseline) or **INCOMPLETE** (bars met, but a judge is unverified, a must-never case had fewer than 3 runs or a rule
+   baseline; "REGRESSED (unverified)" if only an untrusted judge's rule broke) or **INCOMPLETE** (bars met, but a judge is unverified, a must-never case had fewer than 3 runs or a rule
    has no results). *"FAIL: R-02 0/6, bar 100%."*
 2. **Must-never rules.** Any non-zero failure count is a stop. The note column says what zero really shows.
 3. **Rules.** Passed out of scored against the bar, the 95% range, and the cases fixed, newly broken and still failing
@@ -665,7 +675,7 @@ All paths are under `evals/booking-agent/` unless they start with `evals/`.
 | `dataset/v1.jsonl` or `v1.csv` | 4, 6 | When adding cases | The cases |
 | `synthetic-plan.md` | 4 | Label owner | Why each synthetic case exists |
 | `evals/CHANGELOG.md` | 4, 8, 11 | When a number moves | Dated history |
-| `outputs/` | 5, 9 | As evidence | Saved outputs and traces |
+| `runs/<v>/outputs.csv` | 5, 9 | As evidence | Saved outputs and traces |
 | `failure-log.csv` | 5 | Label owner | One note per output |
 | `failure-types.md` | 5 | Before step 6 | Grouped, counted failures and the top three |
 | ★ `rubric.md` | 6, 7, 8 | Yes | Pass/fail rules with real examples, the grader for each, and whether it is trusted |
