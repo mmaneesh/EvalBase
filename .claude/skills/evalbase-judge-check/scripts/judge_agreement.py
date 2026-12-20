@@ -13,13 +13,19 @@ Bars: both rates at least 0.90 is the target; both at least 0.80 is the minimum 
 with fewer than 20 labels in total, or with no human passes or no human fails in the scored split, the judge is
 NOT TRUSTED and its rule falls back to human review.
 
-Exit codes: 0 trusted, 1 not trusted (or rows still missing a label), 2 the command could not run.
+Too few fails: a true negative rate from fewer than 5 human fails in the scored split is a coin flip (one label
+moves it by 20 points or more). If the rates would otherwise qualify, the verdict is PROVISIONAL, not TRUSTED, and
+says how many human fails the split had. Add labelled fails (from the failure log) and score again; treat a
+provisional judge as not trusted until then.
+
+Exit codes: 0 trusted, 1 not trusted or provisional (or rows still missing a label), 2 the command could not run.
 """
 import csv
 import random
 import sys
 
 MIN_LABELS = 20
+MIN_FAILS = 5
 TARGET, MINIMUM = 0.90, 0.80
 LABELS = {"pass", "fail"}
 SHARES = (("examples", 0.15), ("tuning", 0.40))
@@ -76,14 +82,21 @@ def score(rows, split="test"):
         problems.append("no human fails in this split, so the true negative rate cannot be measured")
     if missing_judge:
         problems.append(f"{len(missing_judge)} row(s) have no judge label yet: {', '.join(missing_judge)}")
+    human_fails = tn + fp
+    few_fails = tnr is not None and human_fails < MIN_FAILS
     if problems or tpr < MINIMUM or tnr < MINIMUM:
         verdict = "NOT TRUSTED"
+    elif few_fails:
+        verdict = f"PROVISIONAL ({human_fails} human fail(s), need {MIN_FAILS}; not trusted yet)"
     elif tpr >= TARGET and tnr >= TARGET:
         verdict = "TRUSTED (meets the 0.90 target)"
     else:
         verdict = "TRUSTED (meets the 0.80 minimum, below the 0.90 target)"
+    if few_fails:
+        problems.append(f"only {human_fails} human fail(s) in this split; at least {MIN_FAILS} are needed before "
+                        f"the true negative rate means anything")
     return {"labels": len(labelled), "scored": len(pairs), "tp": tp, "fn": fn, "tn": tn, "fp": fp,
-            "tpr": tpr, "tnr": tnr, "problems": problems, "verdict": verdict}
+            "human_fails": human_fails, "tpr": tpr, "tnr": tnr, "problems": problems, "verdict": verdict}
 
 
 def fmt(rate):

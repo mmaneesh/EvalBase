@@ -15,15 +15,15 @@ set the standard.
 
 ## The method
 
-1. **Collect outputs.** Run the feature on every dataset row and save the full output to
-   `evals/<feature-name>/outputs/<case_id>.md` (or `.json`). For agents, save every step and tool call
+1. **Collect outputs.** Run the feature on every dataset row, and three times on each row that can break a
+   must-never rule from the feature card, and save the full output to `evals/<feature-name>/outputs/<case_id>.md` (or `.json`; add the run number
+   for repeated rows). For agents, save every step and tool call
    (`references/multi-turn-and-agents.md`). Record the feature's version (prompt, model, settings) once at the top of
    the failure log's progress note. Manual runner: the user runs each case and pastes the output; save it the same
    way.
 2. **Open notes.** The label owner reads each output and writes a short free note in their own words: what is wrong,
-   or "no problem found". No categories yet. The AI may draft a note per output for the owner to correct, but at
-   least the first 30 notes (or all of them, if fewer) must be read and confirmed by the owner before the AI
-   suggests any categories, so the human sets the vocabulary.
+   or "no problem found". No categories yet. The AI may draft a note per output for the owner to correct, but
+   every note must be read and confirmed by the owner before the AI suggests any categories, so the human sets the vocabulary.
 3. **Note the first failure.** In a multi-step output, later errors are often caused by the first one. Record the
    first thing that went wrong; it counts once. Example: the agent picked the wrong date, so the price, the
    confirmation and the summary are wrong too. That is one failure, not four.

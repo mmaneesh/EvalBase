@@ -25,6 +25,16 @@ Part of EvalBase. To start from scratch, use `evalbase`, which runs the steps in
   `evals/README.md` and run that step's done check.
 <!-- END shared/ground-rules.md -->
 
+## What a judge costs
+
+Each judge costs about 20 or more human labels, of which at least 5 must be fails, and the label owner's time to
+make them: roughly 10 minutes per 20 outputs. Say this before starting, and check whether a code check would do
+instead. Do not build a judge for a rule code can decide.
+
+A must-never rule is never graded by a judge alone. Its grader is code or a human; a judge may only add a second
+opinion, recorded as a separate `rule`. If the user wants a judge to gate a must-never rule, say no and offer a
+code check or a human review.
+
 ## Before you start
 
 Read `evals/README.md` and `evals/<feature-name>/`. If they do not exist, stop and run `evalbase` first.
@@ -40,7 +50,8 @@ Check one judge at a time. Each judge gets its own label file: `evals/<feature-n
 ## Step 8: Check the judges
 
 **8.1 Pick the outputs.** Choose at least 20 outputs for the judge's rule, plus 5 to 10 spare. Aim for a mix of
-clear passes, clear fails and borderline cases, with at least 5 human fails. If the outputs are almost all passes,
+clear passes, clear fails and borderline cases. The test split must hold at least 5 human fails, and the split
+sends only about 45% of the fails to test, so plan for at least 11 human fails in total. If the outputs are almost all passes,
 add outputs from the failing cases in the failure log; a judge that never sees a fail cannot be measured on fails.
 Copy `assets/judge-labels.csv` and fill `case_id`, `rule_id` and `output_file`. Leave every label empty.
 
@@ -75,6 +86,7 @@ results; if the judge fails on test, go back to 8.5 with new labels for a new te
 
 **8.7 Record the result.** In the rubric, set the judge's `Trusted` column to the printed verdict with the
 judge version, the rates and the date, for example `trusted (TPR 0.92, TNR 0.88, v3, 2026-12-15)`. If the verdict is
+PROVISIONAL, write `provisional (N fails, need 5)`; the run scores it as not trusted. If the verdict is
 NOT TRUSTED, write `not trusted` and choose with the user: the rule falls back to human review, or it is split into
 narrower rules, or the rule waits. Add a line to `evals/CHANGELOG.md`.
 
@@ -87,10 +99,15 @@ narrower rules, or the rule waits. Add a line to `evals/CHANGELOG.md`.
 - **Bar:** both at least 0.80 to use the judge; 0.90 is the target. These are the script's defaults; a stricter
   bar for a must-never rule is fine, a looser one is not.
 - With a small test set the rates move a lot from one label. Say how many labels each rate is based on.
+- **Provisional:** if the test split has fewer than 5 human fails, the script prints PROVISIONAL, not TRUSTED, and
+  says how many fails it had. With 2 fails, one label moves the true negative rate by 50 points. Record the judge
+  as `provisional` in the rubric (its results stay unverified), add labelled fails from the failure log or new
+  outputs as a new test set, and score again.
 
 ## Done check
 
-- Every judge in the rubric has a label file with at least 20 human labels and a printed verdict.
+- Every judge in the rubric has a label file with at least 20 human labels and a printed verdict (TRUSTED,
+  PROVISIONAL or NOT TRUSTED; only TRUSTED lets its results count).
 - No row in `examples` was scored, and no row in `test` was used to edit the prompt.
 - The rubric's `Trusted` column matches the last printed verdict for each judge.
 - The progress table in `evals/README.md` shows step 8 done.

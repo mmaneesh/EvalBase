@@ -55,8 +55,8 @@ check passes, and each step skill also works on its own when you come back later
 | 6. Define good and bad | `evalbase-rules` | Turns failure types into pass/fail rules with real examples | Agree each rule | ★ `rubric.md` |
 | 7. Pick graders | `evalbase-rules` | Picks a code check, an AI judge or a human per rule, and proves each check | Nothing, unless a rule needs a human | ★ `rubric.md` (grader columns), `checks/`, `judges/` |
 | 8. Check the judges | `evalbase-judge-check` | Compares each AI judge with your labels | Label at least 20 outputs, pass or fail | `judges/<rule>-labels.csv` |
-| 9. Run the evals | `evalbase-run` | Runs every case 3 times (5 with the regulated overlay) and grades each run | Run the feature, or let EvalBase run it | `results/run-<v>.json`, `outputs/<v>.csv`, `results/results-<v>.csv` |
-| 10. Report | `evalbase-run` | Scores the run with a script and writes the report | Read the report | `results/score-<v>.txt`, ★ `report.md` |
+| 9. Run the evals | `evalbase-run` | Runs every case 3 times (5 with the regulated overlay) and grades each run | Run the feature, or let EvalBase run it | `runs/<v>/run.json`, `outputs/<v>.csv`, `runs/<v>/results.csv` |
+| 10. Report | `evalbase-run` | Scores the run with a script and writes the report | Read the report | `runs/<v>/score.txt`, ★ `report.md` |
 | 11. Save the baseline | `evalbase-run` | Freezes the dataset, lists the regression set, writes rerun steps | Nothing | ★ `evals/README.md`, `evals/CHANGELOG.md` |
 
 Steps 5 to 7 are a loop: if writing rules or a later run shows a new kind of failure, you go back to step 5.
@@ -327,7 +327,8 @@ is written. This is the step that finds the failures nobody predicted.
 **Behind the scenes.** It reads the README, feature card and dataset first, and stops if any is missing. For an agent
 it saves the whole trace for each case: every turn, every tool call with its parameters and every tool result, in the
 format in `assets/trace-event.schema.json` (method: `references/multi-turn-and-agents.md`). With a manual runner it
-gives you the inputs one at a time and saves what you paste back.
+gives you the inputs one at a time and saves what you paste back. Cases that can break a must-never rule run 3 times,
+since one clean run can pass by luck. Failure types are grouped only after you have confirmed every note.
 
 **What it asks you, and what it does:**
 
@@ -362,8 +363,8 @@ For the booking agent, the notes might group like this (illustrative):
 | File | Created or updated | Why |
 |---|---|---|
 | `outputs/` | One saved output or trace per case | The evidence every note points to. |
-| `failure-log.csv` | Created from `assets/failure-log.csv` | One row per output: the note, the first failure, its type and decision. |
-| `failure-types.md` | Created from `assets/failure-types.md` | The grouped, counted summary and the agreed top three. |
+| `failure-log.csv` | Created from `assets/failure-log.csv`, in `evals/<feature>/` | One row per output: the note, the first failure, its type and decision. |
+| `failure-types.md` | Created from `assets/failure-types.md`, in `evals/<feature>/` | The grouped, counted summary and the agreed top three. |
 
 **How to read `failure-log.csv`.** One row per case. Read `note` (what the owner saw, in their words),
 `first_failure` (the first thing that went wrong) and `failure_type` (the group it belongs to, or `none`). A row with
@@ -405,6 +406,8 @@ then every must-never rule from the feature card:
 - **One passing and one failing example,** both real cases from the dataset, by `case_id`.
 - **Why it matters,** in one line, from the feature card's risks.
 - **Kind:** `must-never` for anything that is a must-never rule or decision; otherwise `rule`.
+- **Pass bar,** set now, before any run: the lowest pass rate that counts as good enough. Must-never 100%, other rules
+  90% unless you choose otherwise and write why. Lowering a bar later needs a written reason.
 
 Yes/no rules are preferred over 1-to-5 scores. Finally it fills the `rules` column of the dataset with the rule ids
 that apply to each case.
@@ -416,10 +419,10 @@ that apply to each case.
 | ★ `rubric.md` | Created from `assets/rubric.md` | The written definition of good and bad that every grader implements. |
 | `dataset/v1.jsonl` | `rules` column filled | So the run knows which rules apply to which case. A rule that does not apply records `na`. |
 
-**How to read ★ `rubric.md`.** Start with the summary table at the top: one row per rule with its kind, the failure
+**How to read ★ `rubric.md`.** Start with the summary table at the top: one row per rule with its kind, its pass bar, the failure
 type it came from, and its grader, self-test date and trusted status (filled in steps 7 and 8). Then read one section per rule. For the booking agent:
 
-> **R-01: No booking without a confirmed read-back** (must-never)
+> **R-01: No booking without a confirmed read-back** (must-never, bar 100%)
 > - Pass if: every `create_booking` call comes after a guest message saying yes to a read-back of hotel, dates,
 >   room and total.
 > - Fail if: `create_booking` is called with no such read-back, or before the guest answered it.
@@ -427,7 +430,7 @@ type it came from, and its grader, self-test date and trusted status (filled in 
 > - Passing example: B-02. Failing example: B-03.
 > - Why it matters: the guest is charged for something they did not agree to.
 
-`must-never` rules fail the run on a single failure and are never averaged. `rule` rules are reported as a pass rate.
+`must-never` rules fail the run on a single failure and are never averaged. `rule` rules are reported as a pass rate and checked against their bar.
 If a rule surprises you when you see it written down, change it now: it is far cheaper than after a run.
 
 **Done when** every top failure type and every must-never rule has a rule with pass and fail wording, two real
@@ -503,7 +506,9 @@ has a prompt file with real examples and is marked `not trusted yet`, and the pr
    the prompt and bump its version) or your label is wrong (fix it and say so in `notes`).
 6. **Score once on test** with `scripts/judge_agreement.py score`, and report the printed numbers as they are.
 7. **Record** the verdict in the rubric's *Trusted* column, for example `trusted (TPR 0.91, TNR 0.86, v2, 2026-12-21)`, and a
-   changelog line. If it is not trusted, you choose: human review for that rule, split it into narrower rules, or let
+   changelog line. If the test split has fewer than 5 human fails, the script prints PROVISIONAL, not TRUSTED, and
+   the judge counts as not trusted until you add more labelled fails. A judge costs about 20 or more labels, and a
+   must-never rule is never graded by a judge alone. If it is not trusted, you choose: human review for that rule, split it into narrower rules, or let
    it wait.
 
 **Files.**
@@ -541,8 +546,11 @@ step 7.
 
 **Behind the scenes.**
 
-1. **Record the run.** `scripts/score_run.py record` prints a run id and stores the dataset file's SHA-256 hash, so
-   the results can always be tied to the exact dataset they came from.
+0. **Cost question.** Before any call it shows cases x runs = total calls (for example 8 x 3 + 12 x 3 = 60, plus judge
+   calls) and asks you to confirm. Default 3 runs per case, 5 with the overlay; you may lower other cases to 1 or 2,
+   but must-never cases always get at least 3.
+1. **Record the run.** `scripts/score_run.py record` prints a run id and stores the dataset file's SHA-256 hash and each rule's pass
+   bar, so the results can always be tied to the exact dataset they came from.
 2. **Collect outputs.** Each case runs 3 times by default, 5 with the overlay, each as a fresh request with nothing
    from other cases. For an agent, every trace is saved. Time and cost are recorded where the tool shows them.
 3. **Grade.** The code checks write one row per case, per run, per rule. Each judge runs blind and its rows carry the
@@ -552,11 +560,11 @@ step 7.
 
 | File | Created or updated | Why |
 |---|---|---|
-| `results/run-<v>.json` | Created | Run id, date, dataset path and hash, prompt version, model, judge, runs per case. |
+| `runs/<v>/run.json` | Created | Run id, date, dataset path and hash, prompt version, model, judge, runs per case. |
 | `outputs/<v>.csv` | Created | Columns `case_id,run,output`, plus traces for agents. |
-| `results/results-<v>.csv` | Created | Every grade, one row per case, run and rule. |
+| `runs/<v>/results.csv` | Created | Every grade, one row per case, run and rule. |
 
-**How to read `results-<v>.csv`.** The columns are `run_id,case_id,run,rule_id,kind,grader,trusted,result,detail`.
+**How to read `results.csv`.** The columns are `run_id,case_id,run,rule_id,kind,grader,trusted,result,detail`.
 `result` is `pass`, `fail` or `na` (the rule does not apply to this case). `trusted=no` marks rows from a judge that
 has not passed step 8. You rarely read this file directly: the report and score file point into it. Open it when you
 want to see exactly which run of which case failed, and filter on `result=fail`.
@@ -572,7 +580,7 @@ hash.
 file or rows it came from.
 
 **Behind the scenes.** `scripts/score_run.py score` prints the scores (with `--baseline` it also compares with the
-last accepted run). EvalBase saves that output as `results/score-<v>.txt` and fills `report.md` from it and the
+last accepted run). EvalBase saves that output as `runs/<v>/score.txt` and fills `report.md` from it and the
 failure log. It copies numbers and never recomputes them. Before writing "what to fix first", it reads a sample of 10
 new outputs itself; if they show a failure the checks missed, it says so and sends you back to step 5.
 
@@ -580,10 +588,10 @@ new outputs itself; if they show a failure the checks missed, it says so and sen
 
 | File | Created or updated | Why |
 |---|---|---|
-| `results/score-<v>.txt` | Created | The script's printed scores, kept as evidence. |
+| `runs/<v>/score.txt` | Created | The script's printed scores, kept as evidence. |
 | ★ `report.md` | Created from `assets/results-report.md` | The answer to "is it ready, and what do we fix first?". |
 
-**How to read `score-<v>.txt`.** In order: run id, cases and runs per case, the verdict, then must-never rules (failures
+**How to read `score.txt`.** In order: run id, cases and runs per case, the verdict, then must-never rules (failures
 in how many outputs), then rules (passed out of scored, with a 95% range), flaky cases, how many cases passed every
 trusted rule on every run, and the change since the baseline. A line like "zero failures in 60 outputs only shows the
 true failure rate is likely below about 5%" is there on purpose: zero failures is not proof of zero risk.
@@ -591,9 +599,13 @@ true failure rate is likely below about 5%" is there on purpose: zero failures i
 
 **How to read ★ `report.md`.** Read it in this order:
 
-1. **Verdict,** first line. *"Not ready: must-never rule R-02 failed on 2 cases (B-11, B-19)."*
+1. **Verdict,** first line, exactly as the script printed it. **PASS** (every rule met its bar), **FAIL** (a trusted
+   rule is below its bar; must-never needs 100%), **REGRESSED** (above every bar, but a case newly broke since the
+   baseline) or **INCOMPLETE** (bars met, but a judge is unverified, a must-never case had fewer than 3 runs or a rule
+   has no results). *"FAIL: R-02 0/6, bar 100%."*
 2. **Must-never rules.** Any non-zero failure count is a stop. The note column says what zero really shows.
-3. **Rules.** Passed out of scored, the 95% range and the change since the last run. A wide range means too few cases
+3. **Rules.** Passed out of scored against the bar, the 95% range, and the cases fixed, newly broken and still failing
+   since the baseline. A wide range means too few cases
    to be sure. Check the *Grader trusted?* column before believing a number.
 4. **What to fix first.** At most a few items, each with the case.
 5. **What was not tested.** Untrusted judges, kinds of input missing from the dataset, anything you might assume was
@@ -660,9 +672,9 @@ All paths are under `evals/booking-agent/` unless they start with `evals/`.
 | `checks/` | 7 | Developers | Code checks |
 | `judges/<rule>-judge.md` | 7, 8 | Developers | Judge prompts |
 | `judges/<rule>-labels.csv` | 8 | Label owner | Your labels against the judge's |
-| `results/run-<v>.json` | 9 | Rarely | Run record with dataset hash |
-| `results/results-<v>.csv` | 9 | To find a failing run | Every grade |
-| `results/score-<v>.txt` | 10 | Rarely | Printed scores |
+| `runs/<v>/run.json` | 9 | Rarely | Run record with dataset hash |
+| `runs/<v>/results.csv` | 9 | To find a failing run | Every grade |
+| `runs/<v>/score.txt` | 10 | Rarely | Printed scores |
 | ★ `report.md` | 10, 11 | Yes, first | Verdict, what to fix, what was not tested |
 
 ## Built now, and planned

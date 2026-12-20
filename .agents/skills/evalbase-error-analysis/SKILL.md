@@ -43,15 +43,18 @@ Read `evals/README.md`, `evals/<feature-name>/feature-card.md` and the dataset. 
 
 Method: `references/error-analysis.md`. Ask the label owner to take part: the notes are theirs.
 
-1. **Run.** Run the feature once on every dataset row and save each full output under
-   `evals/<feature-name>/outputs/`. For conversations and agents, save every turn, step and tool call
-   (`references/multi-turn-and-agents.md`, trace format `assets/trace-event.schema.json`). Manual runner: give the
-   user the inputs one at a time and save what they paste back.
+1. **Run.** Run the feature once on every dataset row, and three times on every row that can break a must-never
+   rule from the feature card (the rules column is not filled until step 6, so judge by the card and the row's
+   tags): one clean run can pass by luck, and a must-never failure that shows once in three is a finding. Save each
+   full output under `evals/<feature-name>/outputs/`, with the run number for repeated rows. For conversations and
+   agents, save every turn, step and tool call (`references/multi-turn-and-agents.md`, trace format
+   `assets/trace-event.schema.json`). Manual runner: give the user the inputs one at a time and save what they
+   paste back.
 2. **Notes.** Create `evals/<feature-name>/failure-log.csv` from `assets/failure-log.csv`. For each output, the
    owner writes a free note, or "no problem found" with `failure_type` `none`. You may draft notes, but show them
    and let the owner correct them. Record the first failure only.
-3. **Group.** After at least 30 confirmed notes (or all of them, if fewer), propose failure types, starting from the
-   feature card's playbook items. The owner approves, renames or splits them. Fill `failure_type` on every row.
+3. **Group.** Only after the owner has confirmed every note, propose failure types, starting from the feature
+   card's playbook items. The owner approves, renames or splits them. Fill `failure_type` on every row.
 4. **Count.** Run this skill's `scripts/count_failures.py` on the failure log, or count rows by hand, and show the
    printed counts as they are.
 5. **Saturation.** Say whether the last 10 outputs added a new type. If they did, suggest more examples.

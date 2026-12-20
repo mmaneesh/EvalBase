@@ -8,7 +8,7 @@ passed, what failed and what was not tested.
 | `ticket-summarizer/feature-card.md` | What the feature does, who reads it, its top risks and must-never rules |
 | `ticket-summarizer/rubric.md` | The 7 rules: what passes, what fails, and who grades each one |
 | `ticket-summarizer/dataset/` | The 20 test tickets |
-| `ticket-summarizer/error-analysis/` | Notes on 20 outputs of the first prompt, and the failure types they showed |
+| `ticket-summarizer/failure-log.csv`, `failure-types.md` | Notes on 20 outputs of the first prompt, and the failure types they showed |
 | `ticket-summarizer/checks/` | The code checks, each proven on a good and a bad example |
 | `ticket-summarizer/judges/` | The two AI judge prompts, and the label sheet for checking them |
 | `ticket-summarizer/runs/` | Raw evidence per prompt version: outputs, results rows, run record, printed scores |

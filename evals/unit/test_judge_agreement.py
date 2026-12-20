@@ -113,3 +113,30 @@ def test_shipped_template_scores_not_trusted():
     root = Path(__file__).resolve().parents[2]
     tpl = root / ".agents" / "skills" / "evalbase-judge-check" / "assets" / "judge-labels.csv"
     assert ja.main(["x", "score", str(tpl)]) == 1
+
+
+# --- a test split with too few human fails is provisional, not trusted (P2) ---
+
+def test_fewer_than_five_test_fails_is_provisional_not_trusted():
+    s = ja.score(rows([("pass", "pass")] * 20 + [("fail", "fail")] * 4))
+    assert s["tpr"] == 1.0 and s["tnr"] == 1.0
+    assert s["verdict"].startswith("PROVISIONAL")
+    assert any("4 human fail" in p and "at least 5" in p for p in s["problems"])
+
+
+def test_five_test_fails_can_be_trusted():
+    s = ja.score(rows([("pass", "pass")] * 20 + [("fail", "fail")] * 5))
+    assert s["verdict"].startswith("TRUSTED")
+
+
+def test_provisional_still_fails_a_judge_below_the_minimum():
+    s = ja.score(rows([("pass", "pass")] * 20 + [("fail", "pass")] * 3 + [("fail", "fail")]))
+    assert s["verdict"] == "NOT TRUSTED"
+
+
+def test_provisional_exit_code_and_message(tmp_path, capsys):
+    p = tmp_path / "labels.csv"
+    write(p, rows([("pass", "pass")] * 20 + [("fail", "fail")] * 3))
+    assert ja.main(["x", "score", str(p)]) == 1
+    out = capsys.readouterr().out
+    assert "verdict: PROVISIONAL" in out and "3 human fail" in out

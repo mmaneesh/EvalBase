@@ -57,11 +57,16 @@ Write `evals/<feature-name>/rubric.md` from `assets/rubric.md`.
    - **One passing and one failing example**, both real cases from the dataset, by `case_id`.
    - **Why it matters**, in one line, from the feature card's risks.
    - **Kind:** `must-never` for anything that is a must-never rule or decision; otherwise `rule`.
+   - **Bar:** the lowest pass rate that counts as good enough, written in the rubric's Bar column now, before any
+     graded run. Must-never is 100%. Every other rule defaults to 90%; the owner may choose another number, with a
+     one-line reason written in the same cell. A rule at 60% must not read as fine, so ask: "what pass rate would
+     you accept for this rule?" for each one. Once a run has been recorded, a bar can be raised but never lowered
+     without a written reason and a changelog line.
 3. Prefer yes/no rules over 1-to-5 scores.
 4. Fill the `rules` column of the dataset with the rule ids that apply to each case.
 
 Done when: every top failure type and every must-never rule has a rule with pass and fail wording, two real
-examples and a reason, the owner has read and agreed the rubric, and the progress table shows step 6 done.
+examples, a reason and a bar, the owner has read and agreed the rubric, and the progress table shows step 6 done.
 
 ## Step 7: Pick graders
 
@@ -72,12 +77,15 @@ the cheapest grader that can decide it reliably, and say why in one line:
 1. **Code check** when a rule, a pattern or an inspection of state can decide it: format, required fields, a
    forbidden string, what an action changed, which tool was called, a trace order. Patterns:
    `references/code-checks.md`. For agents and conversations, also `references/multi-turn-and-agents.md`.
-2. **AI judge** only when deciding needs an understanding of meaning. Write one judge per rule from
-   `assets/judge-prompt.md` into `evals/<feature-name>/judges/<rule>-judge.md`. Method: `references/judges.md`.
+2. **AI judge** only when deciding needs an understanding of meaning. Each judge costs about 20 or more human
+   labels to check in step 8 (at least 5 of them fails), so use one only where a code check cannot decide.
+   Write one judge per rule from `assets/judge-prompt.md` into `evals/<feature-name>/judges/<rule>-judge.md`. Method: `references/judges.md`.
    Mark it `not trusted yet`.
 3. **Human** for the hardest calls, or when the user has no way to run code or a judge.
 
-Must-never rules get code checks wherever possible: they must fail on a single counterexample.
+Must-never rules get code checks wherever possible: they must fail on a single counterexample. A must-never
+rule is never graded by a judge alone: the grader is code or a human, and a judge may only add a second opinion,
+recorded as its own `rule`. If the rule needs meaning and no code can decide it, the grader is `human`.
 
 If you can run code, write the code checks from the template in `assets/checks/` into
 `evals/<feature-name>/checks/` (or in the project's own test language, writing the same results columns). Then

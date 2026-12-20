@@ -7,8 +7,12 @@
 - **Not tested is not passed.** A rule with no results is a gap, listed under "what was not tested". The fix is to
   run it, not to drop it.
 - **Must-never failures come first**, with the failing examples, and are never averaged away.
-- **Never lower a bar silently.** If a bar looks wrong, say why. Any exception is written down with a reason and a
-  date to revisit it.
+- **Bars are set before the run and never lowered silently.** Every rule has a pass bar in the rubric (must-never
+  100%, others 90% unless the owner chose otherwise with a reason). The verdict is FAIL if any trusted rule is below
+  its bar. Lowering a bar after a run is allowed only with a reason and a date to revisit it, written in the
+  rubric; the scorer refuses a lowered bar with no reason and says when a bar differs from the one recorded.
+- **A net zero can hide a regression.** With a baseline, list the cases fixed, newly broken and still failing, per
+  rule, not just the totals.
 - **Hypothesized failure types are flagged** until real outputs confirm them.
 
 ## Small-sample honesty
@@ -35,7 +39,7 @@ Start with the first four. Add others only when a rule needs them.
 | Pass rate per rule, with range | Passed outputs over scored outputs, with the 95% range | `score_run.py score` |
 | Flaky cases | Cases that passed on one run and failed on another | `score_run.py score` |
 | Cases passing everything | Cases that passed every trusted rule on every run (pass^k: the share you can rely on every time) | `score_run.py score` |
-| Change since baseline | Passes per rule then and now | `score_run.py score --baseline` |
+| Change since baseline | Passes per rule then and now, and the cases fixed, newly broken and still failing | `score_run.py score --baseline` |
 | Judge agreement | True positive and true negative rates against human labels | `evalbase-judge-check` |
 | Retrieval hit rate at k | For RAG: share of cases whose answer passage is in the top k | a retrieval check writing rows like any other |
 | Time and cost | Median and slowest time per case, tokens or money per run | the tool's logs; `references/cost-and-latency.md` |
@@ -45,6 +49,6 @@ reason.
 
 ## Report layout
 
-Use `assets/results-report.md`: verdict line, must-never results, pass rate per rule with change since the last
-run, top failure types with two real examples each, flaky cases, cost and speed, what to fix first, what was not
+Use `assets/results-report.md`: verdict line, must-never results, pass rate per rule against its bar, the cases
+fixed and newly broken since the baseline, top failure types with two real examples each, flaky cases, cost and speed, what to fix first, what was not
 tested, run details, baseline and regression set.

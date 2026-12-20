@@ -29,26 +29,46 @@ Part of EvalBase. To start from scratch, use `evalbase`, which runs the steps in
 
 Read `evals/README.md` and `evals/<feature-name>/`. If they do not exist, stop and run `evalbase` first.
 
-- The rubric must give every rule a grader, and every code check must have passed its self-test. A rule with
-  no grader is reported under "what was not tested", never as passed.
+- The rubric must give every rule a grader and a pass bar, and every code check must have passed its self-test. A
+  rule with no grader is reported under "what was not tested", never as passed. Bars are set in step 6, before any
+  graded run; if one is missing, ask the owner for it now, before seeing any result, and write it in the rubric.
+- A must-never rule must have a code or human grader. A judge alone never grades one.
 - A judge marked not trusted can run, but its rows carry `trusted=no` and its results are reported as unverified.
 - Method and honesty rules: `references/metrics-and-reporting.md`.
 
 ## Step 9: Run the evals
 
-**9.1 Record the run.** Run `python scripts/score_run.py record --dataset <dataset.csv> --prompt-version <v>
---model "<model>" [--judge "<judge and version>"] --out evals/<feature-name>/results/run-<v>.json`. It prints the
-run id and stores the dataset file's SHA-256 hash.
+**9.0 Show the cost, then ask.** Before any call, count and show the user the math, from the dataset's rows:
 
-**9.2 Collect outputs.** Run the feature on every case, 3 times by default (5 with the regulated overlay,
-`references/overlay-regulated.md`), because AI answers vary. Each run is a fresh request with nothing from the
+```
+runs per case: 3 (default; 5 with the regulated overlay)
+must-never cases: 8, at least 3 runs each          8 x 3 = 24 calls
+other cases:     12, at the chosen runs each       12 x 3 = 36 calls
+feature calls: 60
+judge calls:   one per judged rule per output = 2 rules x 60 = 120
+```
+
+A must-never case is a row that can break a must-never rule (the `rules` column from step 6). Then ask one
+question: "This is 60 feature calls plus 120 judge calls. Run it like this, or use fewer runs for the other cases?"
+Default 3 runs per case (5 with the overlay). The user may lower non-must-never cases to 1 or 2 to save cost;
+must-never cases always get at least 3, whatever the user says: if they refuse, say the result will be reported as
+incomplete. Do not start until the user
+confirms. Record the confirmed numbers in the report's run details.
+
+**9.1 Record the run.** Run `python scripts/score_run.py record --dataset <dataset.csv> --prompt-version <v>
+--model "<model>" --rubric evals/<feature-name>/rubric.md [--judge "<judge and version>"]
+--out evals/<feature-name>/runs/<v>/run.json`. It prints the run id, stores the dataset file's SHA-256 hash and
+stores each rule's pass bar as it stood before the run.
+
+**9.2 Collect outputs.** Run the feature on every case for the confirmed number of runs (3 by default, 5 with the
+regulated overlay, `references/overlay-regulated.md`), because AI answers vary. Each run is a fresh request with nothing from the
 other cases. Save them to `evals/<feature-name>/outputs/<v>.csv` with columns `case_id,run,output`. Without code,
 the user runs the feature and pastes outputs; you write the file. For agents, also save each trace
 (`references/multi-turn-and-agents.md`, `assets/trace-event.schema.json`). Record time and cost where the tool shows
 them (`references/cost-and-latency.md`).
 
 **9.3 Grade.** Run the code checks; each writes one row per case, per run, per rule to
-`evals/<feature-name>/results/results-<v>.csv`:
+`evals/<feature-name>/runs/<v>/results.csv`:
 
 ```
 run_id,case_id,run,rule_id,kind,grader,trusted,result,detail
@@ -63,16 +83,25 @@ hash.
 
 ## Step 10: Report
 
-Run `python scripts/score_run.py score <results.csv> [--baseline <last accepted results.csv>]` and save what it
-prints as `results/score-<v>.txt`. Fill `assets/results-report.md` as `evals/<feature-name>/report.md` from that
-output and the failure log. Copy numbers; do not recompute them. Lead with the verdict and the must-never results.
+Run `python scripts/score_run.py score <results.csv> --rubric evals/<feature-name>/rubric.md --run
+evals/<feature-name>/runs/<v>/run.json [--baseline <last accepted results.csv>]` and save what it prints as
+`runs/<v>/score.txt`. Fill `assets/results-report.md` as `evals/<feature-name>/report.md` from that output and
+the failure log. Copy numbers; do not recompute them. Lead with the verdict and the must-never results.
+
+The verdict is **FAIL** if any trusted rule is below its bar (exit 1), **REGRESSED** if no rule is below its bar but
+a case newly broke since the baseline (exit 2), **INCOMPLETE** if every trusted rule met its bar but a grader is
+unverified, a must-never case had fewer than 3 runs or a rule has no results, and **PASS** only when none of that is
+true. Write the verdict as printed. Do not call a feature ready on anything but PASS. With
+`--baseline`, copy the lists of cases fixed, newly broken and still failing for each rule: a net change of zero can
+hide a regression, and a newly broken case is the first thing to read. If the script says a bar was lowered, put the
+reason in the report.
 Put every untrusted judge, every missing kind of input and every unmeasured thing under "what was not tested".
 
 Read a sample of the new outputs yourself (10 is enough) before writing "what to fix first". If they show a
 failure the checks missed, say so and go back to `evalbase-error-analysis`.
 
-Done when: every claim in the report points to a results file, a score file or a failure log row, and the report
-lists what was not tested.
+Done when: every claim in the report points to a results file, a score file or a failure log row, the verdict is the
+one the script printed, every rule shows its bar, and the report lists what was not tested.
 
 ## Step 11: Save the baseline and plan the next run
 

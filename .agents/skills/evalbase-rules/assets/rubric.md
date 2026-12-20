@@ -6,13 +6,19 @@ rule means; step 7 fills in the Grader, Self-test and Trusted columns and each r
 
 Dataset <v1>. Agreed by <label owner> on <date>.
 
-| Rule | Kind | From failure type | Grader | Self-test | Trusted |
-|---|---|---|---|---|---|
-| <R-01> | must-never | <leaks-contact-details> | <code: checks/checks.py `r01_no_account_number`> | <passed 2026-12-20> | yes |
-| <R-02> | rule | <adds-diagnosis-or-advice> | <judge: judges/R-02-judge.md v1> | n/a | <not trusted yet> |
+| Rule | Kind | Bar | From failure type | Grader | Self-test | Trusted |
+|---|---|---|---|---|---|---|
+| <R-01> | must-never | <100%> | <leaks-contact-details> | <code: checks/checks.py `r01_no_account_number`> | <passed 2026-12-20> | yes |
+| <R-02> | rule | <90%> | <adds-diagnosis-or-advice> | <judge: judges/R-02-judge.md v1> | n/a | <not trusted yet> |
 
 - **Kind:** `must-never` (one failure fails the run; never averaged) or `rule` (reported as a pass rate).
-- **Grader:** `code`, `judge` or `human`, with the file. **Self-test** (code checks): the date the check passed one
+- **Bar:** the lowest pass rate that counts as good enough, set here **before the first graded run**. Defaults:
+  must-never 100%, every other rule 90%. Raise it freely. Lowering it needs the reason in the same cell, for example
+  `80% (changed from 90%: draft prompt, revisit 2027-01-15)`, and a line in `evals/CHANGELOG.md`. The run record
+  stores the bars, and the scorer refuses a lowered bar that has no reason. The verdict is FAIL if any trusted rule
+  is below its bar.
+- **Grader:** `code`, `judge` or `human`, with the file. A must-never rule is never graded by a judge alone: use
+  code or a human, and add a judge only as a second opinion (scored as its own `rule`, not as the gate). **Self-test** (code checks): the date the check passed one
   known-good output and failed one known-bad output; a check with no passed self-test scores nothing.
 - **Trusted** (judges): `not trusted yet` until `evalbase-judge-check` records its agreement with human labels.
   Results from an untrusted judge are reported as unverified.
