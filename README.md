@@ -65,11 +65,20 @@ The report (`report.md`) is honest about what this does not show. Zero failures 
 little, so more injection cases come next. All 20 tickets are synthetic. The model knew it was being tested. Cost
 and speed were not measured. v2 is the baseline, and seven cases form the regression set.
 
+## Choose your path
+
+| Path | Best for | Where to start |
+| :--- | :--- | :--- |
+| **30-minute quick start** | First look at a feature (including regulated prototypes as *exploration only, not for release*) | Ask your AI tool for an EvalBase quick start |
+| **Skills + scripts (recommended)** | Devs & QA engineers building **tool-calling agents, QA bots, and RAG** | Install `.agents/skills/` and see [examples/agent-runner-starter/](examples/agent-runner-starter/README.md) |
+| **Chat-only prompt** | Single-turn text/RAG or designing your card/dataset in ChatGPT, Gemini, or Claude | Paste [prompts/evalbase-chat.md](prompts/evalbase-chat.md) (for 100+ agent/regulated runs, export to scripts) |
+
 ## Try it in 30 minutes
 
 Ask your AI tool for an EvalBase quick start. It takes 10 real examples, runs your feature once on each, reads the
 outputs with you, writes one code check for the thing your feature must never do, and gives you a one-page report.
-Everything it makes is reused when you run the full workflow.
+Everything it makes is reused when you run the full workflow. For regulated features, this quick start is **exploration
+only (not for release)**; a release verdict still requires the full regulated path.
 
 ## How it works
 
@@ -99,7 +108,10 @@ The scripts use the Python standard library only, and every skill has a manual p
 .claude/skills/     an exact copy of .agents/skills for Claude Code. Generated; do not edit.
 shared/             text used by several skills (playbooks, ground rules, judge guide), written once here and
                     copied into each skill that needs it by scripts/sync_skills.py
-examples/           sample AI features. ticket-summarizer has a finished eval set; the others have planted bugs only.
+examples/           sample AI features:
+                    - primary examples: ticket-summarizer (full walkthrough) and agent-runner-starter (runnable tool-calling starter)
+                    - more runnable examples: qa-playwright-agent, product-docs-rag, resume-screener, booking-agent
+                    - draft scenarios: policy-rag-bot, scheduling-agent, test-case-generator
 evals/unit/         tests for EvalBase's own scripts
 scripts/            repo tooling: the copy step and a structure check, both run in CI
 docs/               why the repo is shaped this way

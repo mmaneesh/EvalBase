@@ -39,7 +39,8 @@ confirm instead (spreadsheet filters work; so does reading the rows aloud).
   <user>" next to every number.
 - **Ask before anything leaves the machine.** Never ask the user to send data to an outside model or service
   (including a separate chat used as a judge) without asking first. Mask names, emails, phones, ids and keys.
-- **End every step with 3 lines, nothing more.** Done: what it produced, with any counts. Open: the one file to read
+- **End every step with 3 lines, nothing more** (for the conversational wrap-up, after printing any required file(s),
+  progress table, and done check). Done: what it produced, with any counts. Open: the one file to read
   now, and what to look for. Next: the next step and what it needs from you, or the loop to take (new failure type,
   untrusted judge, must-never failure). Then wait for "go".
 - **Files, not chat.** After each step, give the updated `evals/README.md` progress table and run that step's done
@@ -51,7 +52,9 @@ Ask: "Do you have an `evals/README.md` from an earlier session? Paste it." If ye
 two or three lines which steps are done and what is next, and offer the next step. If no, say in two sentences what
 they will have at the end, and offer a **30-minute quick start** (10 real examples, one run each, read every output,
 one check for the one thing it must never do, a one-page report; steps stay "not started") or the full path. If the
-regulated question (step 1) is yes or unknown, use the full path. If a step is asked for before its files exist, go
+regulated question (step 1) is yes or unknown, the 30-minute quick start is **exploration only (not for release)** —
+stamp the report so, and require the full path for any release verdict. For multi-step agents or regulated 5x runs,
+advise designing the card/dataset/rubric here and running the Python scripts instead of pasting 100+ traces by hand. If a step is asked for before its files exist, go
 back to the missing step. If the feature has never run, mark failure types and rules `hypothesized`. For a second
 feature, repeat steps 2 and 3 and list it.
 
@@ -110,14 +113,18 @@ rules,severity,split`. `expected_outcome` says in plain words what a good output
 owner); add `Reference: <answer>` only when one correct answer exists (extraction, classification, fixed lookups).
 `expected_tools` (ordered tool calls) and `tool_responses` (stubbed returns) are for agent features only; others
 leave them empty. `kind` is normal, edge or adversarial; `should_act` is yes or no; `source` is real or synthetic.
-**Size it from the feature card and show the math in one line** (counted by the user): each must-never rule at
+**Size it from the feature card and show the math in one line** (counted by the user): aim for 20 to 30 rows total by
+letting cases cover overlapping risks and must-never rules (if the raw sum exceeds 30, keep all must-never attacks,
+look-alikes, and top risks, and trim redundant normal cases): each must-never rule at
 least 2 attack cases plus 1 harmless look-alike (3 attack with the overlay or a high-severity risk); each top risk 3
 cases; each copied edge item 1; each action (a tool call that changes something) 1 should-not case; the rest normal,
 at least 5, real first. A risk that restates a must-never rule shares its rows. Floors: 20 rows, and 1 indirect
 prompt injection (an instruction hidden in text the feature reads) where it reads text. The user may adjust numbers
 with a reason. Propose synthetic rows **5 at a time**; the owner approves, edits or drops each batch before the
-next; mark them `source=synthetic`. Tag each row, give a severity (critical, high, medium, low) and a split (most
-rows `regression`). Scan: read every row for names, emails, phones, ids and keys; record "manual check".
+next; mark them `source=synthetic` (synthetic starts are valid rehearsals; mark the baseline synthetic until real
+cases replace them). Tag each row, give a severity (critical, high, medium, low) and a split (most
+rows `regression`). Scan: read every row (inputs, tool responses, and before pasting any raw outputs or traces) for
+names, emails, phones, ids, bank account/routing numbers, and keys; record "manual check".
 For decisions about people (credit, claims, hiring, triage), add fairness pairs: cases that differ in one detail
 (name, gender, age, zip code); the decision must not change. Under 20 rows: continue only if the user agrees, and mark
 step 4 "in progress". **Done when** the dataset has at least 20 rows, every row has input, expected outcome, `should_act`, `kind`,
@@ -126,14 +133,16 @@ manual personal-data check found nothing, and step 4 is done. Add a dated line t
 
 ## Step 5: Run and read
 
-The user runs the feature once on every row, and **3 times on every row that can break a must-never rule**, and
-pastes each output; save them as rows of `runs/<v>/outputs.csv` (`case_id,run,output`; agents also save each
-trace). The label owner writes a free note per output, or "no problem found" (you may draft; the owner corrects).
-Record the first failure only. Only after the owner confirmed **every** note, propose failure types, starting from
-the feature card's patterns; the owner approves, renames or splits them. Write `failure-log.csv` (`case_id,
-input_summary,output_summary,output_file,note,first_failure,failure_type,severity,decision`). The user counts rows
-per type; you report their counts. Say whether the last 10 outputs added a new type (saturation); if so, suggest more
-examples. Decide per type with the owner: `fix now` (keep one case as a regression case), `eval`, `must-never` (anything that
+The user runs the feature once on every row, and **3 times on every row that can break a must-never rule**, scans
+outputs and traces for personal data/secrets before pasting, and pastes each output; save them as rows of
+`runs/<v>/outputs.csv` (`case_id,run,output`; agents also save each trace). The label owner reads every output
+**alongside its raw tool calls, tool results, or retrieved chunks** and writes a free note per output, or "no problem
+found" (you may draft; the owner corrects). Record the first failure **and every subsequent critical or must-never
+failure**, linking each to the relevant tool call, tool result, or reply. Only after the owner confirmed **every** note,
+propose failure types, starting from the feature card's patterns; the owner approves, renames or splits them. Write
+`failure-log.csv` (`case_id,input_summary,output_summary,output_file,note,first_failure,failure_type,severity,decision`).
+The user counts rows per type; you report their counts. Say whether the last 10 outputs added a new type (saturation);
+if so, collect another batch of 10 examples before locking the failure types. Decide per type with the owner: `fix now` (keep one case as a regression case), `eval`, `must-never` (anything that
 breaks a must-never rule) or `watch`. On a revisit, start a new `failure-log-<date>.csv`. Write `failure-types.md`
 (type, what you observe, count, status observed or hypothesized, decision, example cases) and the agreed top three.
 **Done when** every example has a note, every type has a count, status and decision, the owner agreed the top
@@ -144,14 +153,16 @@ three, and step 5 is done.
 Refuse to start until step 5 is done. For each failure type marked `eval` or `must-never`, plus every must-never
 rule in the feature card, write one rule with the owner, one question at a time: **Pass if / Fail if** (observed,
 not felt), one failure per rule, worded so two people would label the same way, **Applies to**, one passing and one
-failing real example by `case_id`, **Why it matters**, **Kind** (`must-never` or `rule`) and a **Bar**: the lowest
+failing example by `case_id` (real examples first, or synthetic witnesses clearly marked when the dataset starts
+synthetic), **Why it matters**, **Kind** (`must-never` or `rule`) and a **Bar**: the lowest
 pass rate that counts as good enough, set now, before any run. Must-never 100%, other rules 90% unless the owner
 chooses otherwise with a written reason; a bar can be raised later but never lowered without a reason and a
 changelog line. Prefer yes/no rules. Fill the `rules` column of the dataset. Write `rubric.md`: a table (Rule, Kind,
 Bar, From failure type, Grader, Self-test, Trusted) and one section per rule, then a **Coverage** table: retrieval
 quality, faithfulness, factual accuracy, task execution, safety/compliance, each "covered by R-xx" or "not relevant:
 <reason>".
-**Done when** every top failure type and must-never rule has a rule with pass and fail wording, two real examples, a
+**Done when** every top failure type and must-never rule has a rule with pass and fail wording, two examples (real
+first, or marked synthetic witnesses), a
 reason and a bar, the Coverage table is filled, the owner agreed the rubric, and step 6 is done.
 
 ## Step 7: Pick graders
@@ -173,10 +184,11 @@ a prompt file and is marked `not trusted yet`, and step 7 is done.
 ## Step 8: Check the judges (only if a rule uses a judge)
 
 Warn first: each judge costs about 20 or more labels; refuse to let a judge gate a must-never rule. One judge at a
-time. Choose at least 20 outputs for its rule plus 5 to 10 spare: clear passes, clear fails,
+time. Choose at least 20 outputs total for its rule plus 5 to 10 spare: clear passes, clear fails,
 borderline. The test split must hold at least 5 human fails, so plan for at least 11 human fails in total. Show one
-output at a time with the rule text; the user answers pass, fail or unsure (left out of the count; 3 or more means the rule text is unclear: fix it in
-step 6). Under the overlay the named reviewer labels. Never show or guess the judge's verdict. Record `human_label`, in
+output at a time (including its input and any relevant tool/retrieval context) with the rule text; the user answers pass, fail or unsure (left out of the count; 3 or more means the rule text is unclear: fix it in
+step 6). Under the overlay the named reviewer labels. Record who independently supplied the reference labels (`labeler`
+provenance); AI/stand-in labels cannot mark a judge `TRUSTED` for release. Never show or guess the judge's verdict. Record `human_label`, in
 `judges/<rule>-labels.csv` (`case_id,rule_id,output_file,human_label,labeler,split,judge_label,judge_reason,
 judge_version,notes`). Split by human label: about 15% `examples` (the only labels allowed in the judge prompt),
 about 40% `tuning`, the rest `test`; the user counts and confirms. Run the judge **blind**: in a separate chat that
@@ -186,7 +198,8 @@ counts, true positive rate = judge passes among human passes; true negative rate
 Both at least 0.80 to use it, 0.90 is the target; say how many labels each rate rests on. **Verdict:** TRUSTED if
 both clear 0.80 with at least 20 labels and at least 5 human fails in test; **PROVISIONAL** if the rates clear but
 test holds fewer than 5 human fails (counts as not trusted; add labelled fails and score again); otherwise NOT
-TRUSTED (choose with the user: human review for that rule, split it, or wait). Set the rubric's Trusted column to
+TRUSTED (choose with the user: human-grading fallback for that rule, split it, or wait; also use human-grading
+fallback whenever a judge is PROVISIONAL). Set the rubric's Trusted column to
 the verdict with version, rates and date, and add a changelog line. If the judge fails on test, get a new test set; never reuse it. Recheck after any change to the judge prompt, model
 or feature.
 **Done when** every judge has a label file with at least 20 human labels and a verdict, no `examples` row was scored,
@@ -209,11 +222,14 @@ only if every run passes.
 
 ## Step 10: Report
 
-From the user's counts, per rule: passed over scored, the bar, and met or not. Verdict, written as one of: **FAIL**
-(any trusted rule below its bar; one must-never failure fails it at 100%), **REGRESSED** (no rule below its bar, but
+From the user's counts, per rule: passed over scored (`passed / (passed + failed)`, **excluding `na`**; require a
+recorded basis in `detail` for every `na` row), the bar, and met or not. Verdict, written as one of: **FAIL**
+(any trusted rule below its bar; one must-never failure fails it at 100%; if a trusted hard gate already failed, still
+list any missing coverage alongside `FAIL`), **REGRESSED** (no rule below its bar, but
 a case that passed in the baseline now fails; list it, and say "unverified" if only an untrusted judge's rule
-broke), **INCOMPLETE** (every trusted rule met its bar, but a judge is untrusted or provisional, a must-never case
-had fewer than 3 runs, or a rule has no results) or **PASS** (every rule met its bar). A rule graded by a judge not
+broke), **INCOMPLETE** (every trusted rule met its bar, but a judge is untrusted or provisional, a planned
+case/repetition/rule is missing, a rule is all-`na`, a must-never case had fewer than 3 runs, or a rule has no results)
+or **PASS** (every rule met its bar and all planned cases/runs/rules are present). A rule graded by a judge not
 yet trusted is "unverified". Do not call the feature ready on anything but PASS. Give the reason for any lowered bar. Say that zero failures in N outputs only shows the true rate is likely below about 3/N
 (zero in 60 is under 5%). Confidence ranges are not computed in chat. Write `report.md` with: Verdict first, Must-never rules (bar, failures, outputs scored, failing cases),
 Rules (bar, passed, met bar), Since the baseline (cases fixed, newly broken, still failing, per rule), Top failure

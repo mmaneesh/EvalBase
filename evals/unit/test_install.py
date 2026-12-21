@@ -97,4 +97,4 @@ def test_imports_are_standard_library_only():
     import re
     text = (ROOT / "scripts" / "install.py").read_text(encoding="utf-8")
     mods = set(re.findall(r"^(?:import|from) (\w+)", text, re.M))
-    assert mods <= {"re", "shutil", "sys", "zipfile", "pathlib"}, mods
+    assert mods <= {"re", "shutil", "sys", "tempfile", "zipfile", "pathlib"}, mods

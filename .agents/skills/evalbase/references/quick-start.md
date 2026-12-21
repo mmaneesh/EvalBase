@@ -12,8 +12,9 @@ the machine.
 - Only 10 examples, one run each. AI answers vary, so a single run can pass by luck. The full path runs each case
   3 times.
 - No AI judge. Rules that need reading for meaning are noted, not graded.
-- No regulated overlay. If the user answers yes or unknown to question 3 below, stop the quick start and run the
-  full path from step 1: regulated features need a named reviewer and must-never rules before any result is shown.
+- Regulated prototypes: if the user answers yes or unknown to question 3 below, mark the quick start **exploration only
+  (not for release)**, use masked or synthetic inputs only, and require the full regulated path from step 1 before any
+  release verdict.
 
 ## The five moves
 

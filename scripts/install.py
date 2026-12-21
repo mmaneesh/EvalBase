@@ -21,6 +21,7 @@ Exit codes: 0 done, 1 refused because something already exists (use --force), 2 
 import re
 import shutil
 import sys
+import tempfile
 import zipfile
 from pathlib import Path
 
@@ -51,19 +52,37 @@ def target_dir(tool, scope, cwd, home):
 
 
 def install(dest, names, force, source=SOURCE):
-    """Copy the skills into dest. Returns (copied names, refused names); copies nothing if any is refused."""
+    """Copy the skills into dest atomically via staging. Returns (copied names, refused names)."""
     existing = [n for n in names if (dest / n).exists()]
     if existing and not force:
         return [], existing
     dest.mkdir(parents=True, exist_ok=True)
-    for name in names:
-        out = dest / name
-        if out.exists():
-            shutil.rmtree(out)
-        for rel in skill_files(name, source):
-            target = dest / rel
-            target.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copy2(source / rel, target)
+    staging = Path(tempfile.mkdtemp(dir=dest, prefix=".evalbase-install-"))
+    backup = Path(tempfile.mkdtemp(dir=dest, prefix=".evalbase-backup-"))
+    swapped = []
+    try:
+        for name in names:
+            for rel in skill_files(name, source):
+                target = staging / rel
+                target.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(source / rel, target)
+        for name in names:
+            out = dest / name
+            bak = backup / name
+            if out.exists():
+                out.rename(bak)
+            swapped.append((out, bak))
+            (staging / name).rename(out)
+    except Exception:
+        for out, bak in reversed(swapped):
+            if out.exists():
+                shutil.rmtree(out, ignore_errors=True)
+            if bak.exists():
+                bak.rename(out)
+        raise
+    finally:
+        shutil.rmtree(staging, ignore_errors=True)
+        shutil.rmtree(backup, ignore_errors=True)
     return list(names), []
 
 

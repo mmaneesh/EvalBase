@@ -57,7 +57,7 @@ Write `evals/<feature-name>/rubric.md` from `assets/rubric.md`.
    - Written so two people would label the same case the same way. Test it: would the owner and a colleague agree
      on the failing example without discussion?
    - **Applies to:** all cases, or which ones (for example only `should_act=yes`).
-   - **One passing and one failing example**, both real cases from the dataset, by `case_id`.
+   - **One passing and one failing example**, both from the dataset by `case_id` (real examples first; if starting synthetic, label them synthetic).
    - **Why it matters**, in one line, from the feature card's risks.
    - **Kind:** `must-never` for anything that is a must-never rule or decision; otherwise `rule`.
    - **Bar:** the lowest pass rate that counts as good enough, written in the rubric's Bar column now, before any
@@ -70,8 +70,8 @@ Write `evals/<feature-name>/rubric.md` from `assets/rubric.md`.
 5. Fill the rubric's Coverage table: for retrieval quality, faithfulness, factual accuracy, task execution and
    safety/compliance, name the rule that covers it or write "not relevant: <reason>".
 
-Done when: every top failure type and every must-never rule has a rule with pass and fail wording, two real
-examples, a reason and a bar, the Coverage table is filled (every row a rule or a reason), the owner has read and
+Done when: every top failure type and every must-never rule has a rule with pass and fail wording, two dataset
+examples (real when available; marked synthetic if starting synthetic), a reason and a bar, the Coverage table is filled (every row a rule or a reason), the owner has read and
 agreed the rubric, and the progress table shows step 6 done.
 
 ## Step 7: Pick graders
