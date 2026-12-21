@@ -44,8 +44,7 @@ Read `evals/README.md` and `evals/<feature-name>/`. If they do not exist, stop a
 
 - The rubric (`evals/<feature-name>/rubric.md`) must list each judge, its rule and its prompt file. If
   it does not, stop and run `evalbase-rules`.
-- There must be real outputs to label: from the error-analysis sample or a first run. A judge checked on made-up
-  outputs tells you nothing.
+- There must be outputs to label: real ones from the error-analysis sample or a first run (or clearly marked synthetic outputs if starting synthetic; stand-in AI labels cannot establish release trust).
 - Method and the rules for writing a judge: `references/judges.md`.
 
 Check one judge at a time. Each judge gets its own label file: `evals/<feature-name>/judges/<rule>-labels.csv`.
@@ -66,7 +65,7 @@ the named reviewer does the labelling.
 
 **8.3 Split the labels.** Run `python scripts/judge_agreement.py split <labels.csv>`. About 15% become `examples`
 (the only labels allowed into the judge prompt), about 40% `tuning` (for improving the prompt) and the rest
-`test`. Never move a row out of `test` after you have looked at its judge result.
+`test`. Splits are assigned at the `case_id` level so all repetitions of a case stay in one split with no split leakage, and `test` requires at least 5 distinct failing `case_id`s and unique evaluated outputs. Never move a row out of `test` after you have looked at its judge result.
 
 **8.4 Run the judge blind.** The judge must not see the human labels or this conversation. Use one of:
 

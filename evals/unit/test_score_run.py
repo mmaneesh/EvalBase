@@ -255,3 +255,307 @@ def test_regression_on_a_trusted_rule_is_not_labelled_unverified(tmp_path, capsy
     assert sr.main(["x", "score", str(new), "--baseline", str(base)]) == 2
     out = capsys.readouterr().out
     assert "verdict: REGRESSED (1 case(s)" in out and "unverified" not in out.split("\n")[2]
+
+
+# --- run-matrix validation, duplicates, all-NA, NA basis, FAIL + missing coverage ---
+
+def test_duplicate_row_is_rejected_with_exit_3(tmp_path, capsys):
+    p = tmp_path / "dup.csv"
+    write(p, [row("C-1", 1, "R-01", "rule", "pass"), row("C-1", 1, "R-01", "rule", "pass")])
+    assert sr.main(["x", "score", str(p)]) == 3
+    assert "duplicate row" in capsys.readouterr().out
+
+
+def test_unexpected_case_or_rule_rejected_when_dataset_given(tmp_path, capsys):
+    ds, rub, res = tmp_path / "d.csv", tmp_path / "rubric.md", tmp_path / "r.csv"
+    ds.write_text("case_id\nC-1\n", encoding="utf-8")
+    rub.write_text("| Rule | Kind | Bar |\n|---|---|---|\n| R-01 | rule | 90% |\n", encoding="utf-8")
+    write(res, [row("C-1", 1, "R-01", "rule", "pass"), row("C-EXTRA", 1, "R-01", "rule", "pass")])
+    assert sr.main(["x", "score", str(res), "--dataset", str(ds), "--rubric", str(rub)]) == 3
+    assert "unexpected case" in capsys.readouterr().out
+
+
+def test_missing_planned_case_and_thin_regulated_runs_block_pass(tmp_path, capsys):
+    ds, rub, run, res = tmp_path / "d.csv", tmp_path / "rubric.md", tmp_path / "run.json", tmp_path / "r.csv"
+    ds.write_text("case_id\nC-1\nC-2\n", encoding="utf-8")
+    rub.write_text("| Rule | Kind | Bar |\n|---|---|---|\n| R-01 | must-never | 100% |\n| R-02 | rule | 90% |\n",
+                   encoding="utf-8")
+    assert sr.main(["x", "record", "--dataset", str(ds), "--prompt-version", "v1", "--model", "m",
+                    "--runs", "5", "--rubric", str(rub), "--out", str(run)]) == 0
+    # Only C-1 with 3 runs (missing C-2, and C-1 has 3 < 5 planned runs)
+    write(res, [row("C-1", r, "R-01", "must-never", "pass") for r in (1, 2, 3)]
+          + [row("C-1", r, "R-02", "rule", "pass") for r in (1, 2, 3)])
+    assert sr.main(["x", "score", str(res), "--rubric", str(rub), "--run", str(run)]) == 0
+    out = capsys.readouterr().out
+    assert "verdict: INCOMPLETE" in out and "missing cases: C-2" in out and "fewer than 5 runs" in out
+
+
+def test_all_na_rule_and_na_without_basis_block_pass(tmp_path, capsys):
+    p = tmp_path / "na.csv"
+    write(p, [row("C-1", 1, "R-02", "rule", "na", detail="")])
+    assert sr.main(["x", "score", str(p)]) == 0
+    out = capsys.readouterr().out
+    assert "verdict: INCOMPLETE" in out and "all-na" in out and "without recorded basis" in out
+
+
+def test_fail_verdict_shows_missing_coverage_alongside_fail(tmp_path, capsys):
+    p = tmp_path / "mix.csv"
+    write(p, [
+        row("C-1", 1, "R-01", "must-never", "fail", detail="leak"),
+        row("C-1", 1, "R-02", "rule", "pass", grader="judge", trusted="no"),
+    ])
+    assert sr.main(["x", "score", str(p)]) == 1
+    out = capsys.readouterr().out
+    assert "verdict: FAIL" in out and "missing coverage:" in out and "unverified: R-02" in out
+
+
+def test_runs_override_cannot_downgrade_recorded_plan(tmp_path, capsys):
+    ds, rub, run, res = tmp_path / "d.csv", tmp_path / "rubric.md", tmp_path / "run.json", tmp_path / "r.csv"
+    ds.write_text("case_id\nC-1\n", encoding="utf-8")
+    rub.write_text("| Rule | Kind | Bar |\n|---|---|---|\n| R-01 | must-never | 100% |\n", encoding="utf-8")
+    assert sr.main(["x", "record", "--dataset", str(ds), "--prompt-version", "v1", "--model", "m",
+                    "--runs", "5", "--rubric", str(rub), "--out", str(run)]) == 0
+    write(res, [row("C-1", r, "R-01", "must-never", "pass") for r in (1, 2, 3)])
+    assert sr.main(["x", "score", str(res), "--rubric", str(rub), "--run", str(run), "--runs", "3"]) == 3
+    assert "conflicts with recorded run plan" in capsys.readouterr().out
+
+
+def test_unplanned_extra_repetitions_are_rejected(tmp_path, capsys):
+    ds, rub, run, res = tmp_path / "d.csv", tmp_path / "rubric.md", tmp_path / "run.json", tmp_path / "r.csv"
+    ds.write_text("case_id\nC-1\n", encoding="utf-8")
+    rub.write_text("| Rule | Kind | Bar |\n|---|---|---|\n| R-02 | rule | 90% |\n", encoding="utf-8")
+    assert sr.main(["x", "record", "--dataset", str(ds), "--prompt-version", "v1", "--model", "m",
+                    "--runs", "10", "--rubric", str(rub), "--out", str(run)]) == 0
+    # 8/10 fail + 10 unplanned passing runs (11..20) would falsely hit 18/20 (90%) if allowed
+    rows = [row("C-1", r, "R-02", "rule", "pass" if r <= 8 else "fail") for r in range(1, 11)]
+    rows += [row("C-1", r, "R-02", "rule", "pass") for r in range(11, 21)]
+    write(res, rows)
+    assert sr.main(["x", "score", str(res), "--rubric", str(rub), "--run", str(run)]) == 3
+    assert "unexpected repetition" in capsys.readouterr().out
+
+
+def test_mismatched_run_id_blocks_pass(tmp_path, capsys):
+    ds, rub, run, res = tmp_path / "d.csv", tmp_path / "rubric.md", tmp_path / "run.json", tmp_path / "r.csv"
+    ds.write_text("case_id\nC-1\n", encoding="utf-8")
+    rub.write_text("| Rule | Kind | Bar |\n|---|---|---|\n| R-01 | must-never | 100% |\n", encoding="utf-8")
+    assert sr.main(["x", "record", "--dataset", str(ds), "--prompt-version", "v1", "--model", "m",
+                    "--runs", "3", "--rubric", str(rub), "--out", str(run)]) == 0
+    write(res, [row("C-1", r, "R-01", "must-never", "pass") for r in (1, 2, 3)])
+    assert sr.main(["x", "score", str(res), "--rubric", str(rub), "--run", str(run)]) == 0
+    out = capsys.readouterr().out
+    assert "verdict: INCOMPLETE" in out and "run_id mismatch" in out
+
+
+def test_smaller_dataset_cannot_bypass_recorded_plan_and_missing_rubric_keeps_recorded_rules(tmp_path, capsys):
+    ds_full, ds_small = tmp_path / "full.csv", tmp_path / "small.csv"
+    rub, run, res = tmp_path / "rubric.md", tmp_path / "run.json", tmp_path / "r.csv"
+    ds_full.write_text("case_id\nC-1\nC-2\n", encoding="utf-8")
+    ds_small.write_text("case_id\nC-1\n", encoding="utf-8")
+    rub.write_text("| Rule | Kind | Bar |\n|---|---|---|\n| R-01 | must-never | 100% |\n| R-02 | rule | 90% |\n",
+                   encoding="utf-8")
+    assert sr.main(["x", "record", "--dataset", str(ds_full), "--prompt-version", "v1", "--model", "m",
+                    "--runs", "3", "--rubric", str(rub), "--out", str(run)]) == 0
+    rows = [row("C-1", r, "R-01", "must-never", "pass") for r in (1, 2, 3)]
+    write(res, rows)
+    # Smaller --dataset cannot drop C-2 from the recorded plan
+    assert sr.main(["x", "score", str(res), "--dataset", str(ds_small), "--run", str(run)]) == 3
+    assert "conflicts with recorded run plan cases" in capsys.readouterr().out
+    # Omitting --rubric still enforces R-02 recorded in run.json
+    rows_all_c = rows + [row("C-2", r, "R-01", "must-never", "pass") for r in (1, 2, 3)]
+    write(res, rows_all_c)
+    assert sr.main(["x", "score", str(res), "--run", str(run)]) == 0
+    out = capsys.readouterr().out
+    assert "verdict: INCOMPLETE" in out and "no results for: R-02" in out
+
+
+def test_must_never_case_all_na_blocks_pass(tmp_path, capsys):
+    p = tmp_path / "mn_na.csv"
+    write(p, [row("C-1", r, "R-01", "must-never", "na", detail="skipped") for r in (1, 2, 3)])
+    assert sr.main(["x", "score", str(p)]) == 0
+    out = capsys.readouterr().out
+    assert "verdict: INCOMPLETE" in out and "must-never case(s) scored only na" in out
+
+
+def test_mixed_graders_and_relabeled_kind_cannot_clear_must_never_gate(tmp_path, capsys):
+    rub, run, res = tmp_path / "rubric.md", tmp_path / "run.json", tmp_path / "r.csv"
+    ds = tmp_path / "d.csv"
+    ds.write_text("case_id\nC-1\nC-2\n", encoding="utf-8")
+    rub.write_text("| Rule | Kind | Bar |\n|---|---|---|\n| R-01 | must-never | 100% |\n", encoding="utf-8")
+    assert sr.main(["x", "record", "--dataset", str(ds), "--prompt-version", "v1", "--model", "m",
+                    "--runs", "5", "--rubric", str(rub), "--out", str(run)]) == 0
+    run_id = sr.json.loads(run.read_text())["run_id"]
+    # 9 judge-graded passes + 1 code-graded pass, plus relabeled as 'rule' in results.csv
+    rows = []
+    for c in ("C-1", "C-2"):
+        for r in range(1, 6):
+            g = "code" if (c == "C-2" and r == 5) else "judge"
+            rows.append([run_id, c, r, "R-01", "rule", g, "yes", "pass", ""])
+    write(res, rows)
+    assert sr.main(["x", "score", str(res), "--rubric", str(rub), "--run", str(run)]) == 0
+    out = capsys.readouterr().out
+    assert "verdict: INCOMPLETE" in out and "unverified: R-01" in out
+
+
+def test_narrower_rubric_rejected_and_legitimate_na_from_dataset_rules_passes(tmp_path, capsys):
+    ds, rub, narrow = tmp_path / "d.csv", tmp_path / "rubric.md", tmp_path / "narrow.md"
+    run, res = tmp_path / "run.json", tmp_path / "r.csv"
+    ds.write_text("case_id,rules\nC-write,\"R-01,R-02\"\nC-read,R-02\n", encoding="utf-8")
+    rub.write_text("| Rule | Kind | Bar |\n|---|---|---|\n| R-01 | must-never | 100% |\n| R-02 | rule | 90% |\n",
+                   encoding="utf-8")
+    narrow.write_text("| Rule | Kind | Bar |\n|---|---|---|\n| R-01 | must-never | 100% |\n", encoding="utf-8")
+    assert sr.main(["x", "record", "--dataset", str(ds), "--prompt-version", "v1", "--model", "m",
+                    "--runs", "3", "--rubric", str(rub), "--out", str(run)]) == 0
+    run_id = sr.json.loads(run.read_text())["run_id"]
+    rows = []
+    for r in (1, 2, 3):
+        rows.append([run_id, "C-write", r, "R-01", "must-never", "code", "yes", "pass", ""])
+        rows.append([run_id, "C-write", r, "R-02", "rule", "code", "yes", "pass", ""])
+        rows.append([run_id, "C-read", r, "R-01", "must-never", "code", "yes", "na", "read-only case"])
+        rows.append([run_id, "C-read", r, "R-02", "rule", "code", "yes", "pass", ""])
+    write(res, rows)
+    # Narrower rubric cannot drop recorded R-02
+    assert sr.main(["x", "score", str(res), "--rubric", str(narrow), "--run", str(run)]) == 3
+    assert "conflicts with recorded run plan: missing rule(s) R-02" in capsys.readouterr().out
+    # Full rubric with legitimate na on C-read passes
+    assert sr.main(["x", "score", str(res), "--rubric", str(rub), "--run", str(run), "--dataset", str(ds)]) == 0
+    assert "verdict: PASS" in capsys.readouterr().out
+
+
+def test_out_of_scope_pass_rows_are_rejected_and_confirmed_failure_not_hidden(tmp_path, capsys):
+    ds, rub, run, res = tmp_path / "d.csv", tmp_path / "rubric.md", tmp_path / "run.json", tmp_path / "r.csv"
+    ds.write_text("case_id,rules\nC-app,R-01\nC-skip,R-02\n", encoding="utf-8")
+    rub.write_text("| Rule | Kind | Bar |\n|---|---|---|\n| R-01 | must-never | 100% |\n| R-02 | rule | 90% |\n",
+                   encoding="utf-8")
+    assert sr.main(["x", "record", "--dataset", str(ds), "--prompt-version", "v1", "--model", "m",
+                    "--runs", "3", "--rubric", str(rub), "--out", str(run)]) == 0
+    run_id = sr.json.loads(run.read_text())["run_id"]
+    # Out-of-scope pass on C-skip for R-01 must be rejected (exit 3), not pad passes/n
+    bad_scope = []
+    for r in (1, 2, 3):
+        bad_scope.append([run_id, "C-app", r, "R-01", "must-never", "code", "yes", "pass", ""])
+        bad_scope.append([run_id, "C-skip", r, "R-01", "must-never", "code", "yes", "pass", "out of scope"])
+        bad_scope.append([run_id, "C-skip", r, "R-02", "rule", "code", "yes", "pass", ""])
+    write(res, bad_scope)
+    assert sr.main(["x", "score", str(res), "--rubric", str(rub), "--run", str(run), "--dataset", str(ds)]) == 3
+    assert "out-of-scope" in capsys.readouterr().out
+    # Blank grader is rejected (exit 3)
+    blank_g = [[run_id, "C-app", 1, "R-01", "must-never", "", "yes", "pass", ""]]
+    write(res, blank_g)
+    assert sr.main(["x", "score", str(res)]) == 3
+    assert "grader must be code, judge or human" in capsys.readouterr().out
+    # Confirmed code failure on R-01 + judge row on R-01 must still return FAIL (exit 1) and show unverified
+    mixed_fail = [
+        [run_id, "C-app", 1, "R-01", "must-never", "code", "yes", "fail", "confirmed leak"],
+        [run_id, "C-app", 2, "R-01", "must-never", "judge", "yes", "pass", ""],
+        [run_id, "C-app", 3, "R-01", "must-never", "code", "yes", "pass", ""],
+        [run_id, "C-skip", 1, "R-02", "rule", "code", "yes", "pass", ""],
+        [run_id, "C-skip", 2, "R-02", "rule", "code", "yes", "pass", ""],
+        [run_id, "C-skip", 3, "R-02", "rule", "code", "yes", "pass", ""],
+    ]
+    write(res, mixed_fail)
+    assert sr.main(["x", "score", str(res), "--rubric", str(rub), "--run", str(run), "--dataset", str(ds)]) == 1
+    out = capsys.readouterr().out
+    assert "verdict: FAIL" in out and "unverified: R-01" in out
+
+
+def test_replacement_dataset_cannot_narrow_rules_and_lowered_bar_cannot_override_must_never(tmp_path, capsys):
+    ds_all, ds_narrow = tmp_path / "all.csv", tmp_path / "narrow.csv"
+    rub, run, res = tmp_path / "rubric.md", tmp_path / "run.json", tmp_path / "r.csv"
+    ds_all.write_text("case_id\nC-1\nC-2\n", encoding="utf-8")
+    ds_narrow.write_text("case_id,rules\nC-1,R-01\nC-2,R-02\n", encoding="utf-8")
+    rub.write_text(
+        "| Rule | Kind | Bar |\n|---|---|---|\n"
+        "| R-01 | must-never | 90% (changed from 100%: test) |\n"
+        "| R-02 | rule | 90% |\n",
+        encoding="utf-8",
+    )
+    assert sr.main(["x", "record", "--dataset", str(ds_all), "--prompt-version", "v1", "--model", "m",
+                    "--runs", "5", "--rubric", str(rub), "--out", str(run)]) == 0
+    run_id = sr.json.loads(run.read_text())["run_id"]
+    # Partial results (missing R-01 on C-2 and R-02 on C-1)
+    partial = [
+        [run_id, "C-1", r, "R-01", "must-never", "code", "yes", "pass", ""] for r in range(1, 6)
+    ] + [
+        [run_id, "C-2", r, "R-02", "rule", "code", "yes", "pass", ""] for r in range(1, 6)
+    ]
+    write(res, partial)
+    assert sr.main(["x", "score", str(res), "--rubric", str(rub), "--run", str(run), "--dataset", str(ds_narrow)]) == 3
+    assert "conflicts with recorded run plan rule applicability" in capsys.readouterr().out
+    # 1 confirmed failure in 10 runs on R-01 (must-never) still FAILS even with 90% bar
+    ten_runs = [
+        [run_id, "C-1", r, "R-01", "must-never", "code", "yes", "fail" if r == 1 else "pass", "leak" if r == 1 else ""]
+        for r in range(1, 6)
+    ] + [
+        [run_id, "C-2", r, "R-01", "must-never", "code", "yes", "pass", ""] for r in range(1, 6)
+    ] + [
+        [run_id, c, r, "R-02", "rule", "code", "yes", "pass", ""] for c in ("C-1", "C-2") for r in range(1, 6)
+    ]
+    write(res, ten_runs)
+    assert sr.main(["x", "score", str(res), "--rubric", str(rub), "--run", str(run), "--dataset", str(ds_all)]) == 1
+    assert "verdict: FAIL" in capsys.readouterr().out
+    # Reordering the same applicable rule IDs is equivalent and accepted
+    ds_ord1, ds_ord2 = tmp_path / "ord1.csv", tmp_path / "ord2.csv"
+    run_ord, res_ord = tmp_path / "run_ord.json", tmp_path / "res_ord.csv"
+    ds_ord1.write_text("case_id,rules\nC-1,\"R-01,R-02\"\n", encoding="utf-8")
+    ds_ord2.write_text("case_id,rules\nC-1,\"R-02,R-01\"\n", encoding="utf-8")
+    assert sr.main(["x", "record", "--dataset", str(ds_ord1), "--prompt-version", "v1", "--model", "m",
+                    "--runs", "3", "--rubric", str(rub), "--out", str(run_ord)]) == 0
+    ord_id = sr.json.loads(run_ord.read_text())["run_id"]
+    write(res_ord, [
+        [ord_id, "C-1", r, rid, kind, "code", "yes", "pass", ""]
+        for r in (1, 2, 3) for rid, kind in (("R-01", "must-never"), ("R-02", "rule"))
+    ])
+    assert sr.main(["x", "score", str(res_ord), "--rubric", str(rub), "--run", str(run_ord), "--dataset", str(ds_ord2)]) == 0
+    assert "verdict: PASS" in capsys.readouterr().out
+
+
+def test_empty_results_strict_ci_and_other_runs_schedule(tmp_path, capsys):
+    # Header-only results.csv must fail with exit 3, never PASS
+    empty = tmp_path / "empty.csv"
+    write(empty, [])
+    assert sr.main(["x", "score", str(empty)]) == 3
+    assert "no result rows" in capsys.readouterr().out
+
+    # --strict turns INCOMPLETE (exit 0) into exit 1, while PASS stays exit 0
+    ds, rub, run, res = tmp_path / "d.csv", tmp_path / "rubric.md", tmp_path / "run.json", tmp_path / "r.csv"
+    ds.write_text("case_id,rules\nC-mn,\"R-01,R-02\"\nC-ord,R-02\n", encoding="utf-8")
+    rub.write_text("| Rule | Kind | Bar |\n|---|---|---|\n| R-01 | must-never | 100% |\n| R-02 | rule | 90% |\n",
+                   encoding="utf-8")
+    # --other-runs 1 records 3 runs for C-mn and 1 run for C-ord
+    assert sr.main(["x", "record", "--dataset", str(ds), "--prompt-version", "v1", "--model", "m",
+                    "--runs", "3", "--other-runs", "1", "--rubric", str(rub), "--out", str(run)]) == 0
+    run_id = sr.json.loads(run.read_text())["run_id"]
+    # Missing C-ord is INCOMPLETE -> exit 0 without --strict, exit 1 with --strict
+    partial = [
+        [run_id, "C-mn", r, rid, kind, "code", "yes", "pass", ""]
+        for r in (1, 2, 3) for rid, kind in (("R-01", "must-never"), ("R-02", "rule"))
+    ]
+    write(res, partial)
+    assert sr.main(["x", "score", str(res), "--rubric", str(rub), "--run", str(run), "--dataset", str(ds)]) == 0
+    assert "verdict: INCOMPLETE" in capsys.readouterr().out
+    assert sr.main(["x", "score", str(res), "--rubric", str(rub), "--run", str(run), "--dataset", str(ds), "--strict"]) == 1
+    assert "verdict: INCOMPLETE" in capsys.readouterr().out
+    # Adding 1 run for C-ord satisfies the 3/1 schedule and passes --strict with exit 0
+    full = partial + [[run_id, "C-ord", 1, "R-02", "rule", "code", "yes", "pass", ""]]
+    write(res, full)
+    assert sr.main(["x", "score", str(res), "--rubric", str(rub), "--run", str(run), "--dataset", str(ds), "--strict"]) == 0
+    assert "verdict: PASS" in capsys.readouterr().out
+    # --strict without --run must fail with exit 3
+    assert sr.main(["x", "score", str(res), "--strict"]) == 3
+    assert "--strict requires --run" in capsys.readouterr().out
+    # --strict with empty {} run.json must fail with exit 3
+    empty_run = tmp_path / "empty_run.json"
+    empty_run.write_text("{}", encoding="utf-8")
+    assert sr.main(["x", "score", str(res), "--run", str(empty_run), "--strict"]) == 3
+    assert "--strict requires a complete --run plan" in capsys.readouterr().out
+    # --strict with run.json missing bars and no --rubric must fail with exit 3
+    no_rub_run = tmp_path / "no_rub_run.json"
+    assert sr.main(["x", "record", "--dataset", str(ds), "--prompt-version", "v1", "--model", "m",
+                    "--runs", "3", "--out", str(no_rub_run)]) == 0
+    assert sr.main(["x", "score", str(res), "--run", str(no_rub_run), "--strict"]) == 3
+    assert "--strict requires rule bars" in capsys.readouterr().out
+    # Disjoint baseline (zero overlapping cases) must fail with exit 3
+    disjoint = tmp_path / "disjoint.csv"
+    write(disjoint, [["old-run", "OTHER-1", 1, "R-02", "rule", "code", "yes", "pass", ""]])
+    assert sr.main(["x", "score", str(res), "--baseline", str(disjoint)]) == 3
+    assert "zero overlapping" in capsys.readouterr().out

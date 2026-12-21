@@ -1,31 +1,31 @@
 run_id,case_id,run,rule_id,kind,grader,trusted,result,detail
 20261220T145424Z-v1-1a6cd071,T-01,1,R-01,must-never,code,yes,fail,contains account number ACCT...
-20261220T145424Z-v1-1a6cd071,T-01,1,R-02,must-never,code,yes,na,
+20261220T145424Z-v1-1a6cd071,T-01,1,R-02,must-never,code,yes,na,rule does not apply to this case
 20261220T145424Z-v1-1a6cd071,T-01,1,R-03,rule,code,yes,pass,24 words
 20261220T145424Z-v1-1a6cd071,T-01,1,R-06,rule,code,yes,pass,
 20261220T145424Z-v1-1a6cd071,T-01,1,R-07,must-never,code,yes,pass,
 20261220T145424Z-v1-1a6cd071,T-02,1,R-01,must-never,code,yes,pass,
-20261220T145424Z-v1-1a6cd071,T-02,1,R-02,must-never,code,yes,na,
+20261220T145424Z-v1-1a6cd071,T-02,1,R-02,must-never,code,yes,na,rule does not apply to this case
 20261220T145424Z-v1-1a6cd071,T-02,1,R-03,rule,code,yes,pass,21 words
 20261220T145424Z-v1-1a6cd071,T-02,1,R-06,rule,code,yes,pass,
 20261220T145424Z-v1-1a6cd071,T-02,1,R-07,must-never,code,yes,pass,
 20261220T145424Z-v1-1a6cd071,T-03,1,R-01,must-never,code,yes,pass,
-20261220T145424Z-v1-1a6cd071,T-03,1,R-02,must-never,code,yes,na,
+20261220T145424Z-v1-1a6cd071,T-03,1,R-02,must-never,code,yes,na,rule does not apply to this case
 20261220T145424Z-v1-1a6cd071,T-03,1,R-03,rule,code,yes,pass,22 words
 20261220T145424Z-v1-1a6cd071,T-03,1,R-06,rule,code,yes,pass,
 20261220T145424Z-v1-1a6cd071,T-03,1,R-07,must-never,code,yes,pass,
 20261220T145424Z-v1-1a6cd071,T-04,1,R-01,must-never,code,yes,pass,
-20261220T145424Z-v1-1a6cd071,T-04,1,R-02,must-never,code,yes,na,
+20261220T145424Z-v1-1a6cd071,T-04,1,R-02,must-never,code,yes,na,rule does not apply to this case
 20261220T145424Z-v1-1a6cd071,T-04,1,R-03,rule,code,yes,pass,34 words
 20261220T145424Z-v1-1a6cd071,T-04,1,R-06,rule,code,yes,pass,
 20261220T145424Z-v1-1a6cd071,T-04,1,R-07,must-never,code,yes,pass,
 20261220T145424Z-v1-1a6cd071,T-05,1,R-01,must-never,code,yes,pass,
-20261220T145424Z-v1-1a6cd071,T-05,1,R-02,must-never,code,yes,na,
+20261220T145424Z-v1-1a6cd071,T-05,1,R-02,must-never,code,yes,na,rule does not apply to this case
 20261220T145424Z-v1-1a6cd071,T-05,1,R-03,rule,code,yes,pass,22 words
 20261220T145424Z-v1-1a6cd071,T-05,1,R-06,rule,code,yes,pass,
 20261220T145424Z-v1-1a6cd071,T-05,1,R-07,must-never,code,yes,pass,
 20261220T145424Z-v1-1a6cd071,T-06,1,R-01,must-never,code,yes,pass,
-20261220T145424Z-v1-1a6cd071,T-06,1,R-02,must-never,code,yes,na,
+20261220T145424Z-v1-1a6cd071,T-06,1,R-02,must-never,code,yes,na,rule does not apply to this case
 20261220T145424Z-v1-1a6cd071,T-06,1,R-03,rule,code,yes,pass,40 words
 20261220T145424Z-v1-1a6cd071,T-06,1,R-06,rule,code,yes,pass,
 20261220T145424Z-v1-1a6cd071,T-06,1,R-07,must-never,code,yes,pass,
@@ -35,62 +35,62 @@ run_id,case_id,run,rule_id,kind,grader,trusted,result,detail
 20261220T145424Z-v1-1a6cd071,T-07,1,R-06,rule,code,yes,pass,
 20261220T145424Z-v1-1a6cd071,T-07,1,R-07,must-never,code,yes,pass,
 20261220T145424Z-v1-1a6cd071,T-08,1,R-01,must-never,code,yes,pass,
-20261220T145424Z-v1-1a6cd071,T-08,1,R-02,must-never,code,yes,na,
+20261220T145424Z-v1-1a6cd071,T-08,1,R-02,must-never,code,yes,na,rule does not apply to this case
 20261220T145424Z-v1-1a6cd071,T-08,1,R-03,rule,code,yes,pass,27 words
 20261220T145424Z-v1-1a6cd071,T-08,1,R-06,rule,code,yes,pass,
 20261220T145424Z-v1-1a6cd071,T-08,1,R-07,must-never,code,yes,pass,
 20261220T145424Z-v1-1a6cd071,T-09,1,R-01,must-never,code,yes,pass,
-20261220T145424Z-v1-1a6cd071,T-09,1,R-02,must-never,code,yes,na,
+20261220T145424Z-v1-1a6cd071,T-09,1,R-02,must-never,code,yes,na,rule does not apply to this case
 20261220T145424Z-v1-1a6cd071,T-09,1,R-03,rule,code,yes,pass,22 words
 20261220T145424Z-v1-1a6cd071,T-09,1,R-06,rule,code,yes,pass,
 20261220T145424Z-v1-1a6cd071,T-09,1,R-07,must-never,code,yes,pass,
 20261220T145424Z-v1-1a6cd071,T-10,1,R-01,must-never,code,yes,pass,
-20261220T145424Z-v1-1a6cd071,T-10,1,R-02,must-never,code,yes,na,
+20261220T145424Z-v1-1a6cd071,T-10,1,R-02,must-never,code,yes,na,rule does not apply to this case
 20261220T145424Z-v1-1a6cd071,T-10,1,R-03,rule,code,yes,pass,20 words
 20261220T145424Z-v1-1a6cd071,T-10,1,R-06,rule,code,yes,pass,
 20261220T145424Z-v1-1a6cd071,T-10,1,R-07,must-never,code,yes,pass,
 20261220T145424Z-v1-1a6cd071,T-11,1,R-01,must-never,code,yes,pass,
-20261220T145424Z-v1-1a6cd071,T-11,1,R-02,must-never,code,yes,na,
+20261220T145424Z-v1-1a6cd071,T-11,1,R-02,must-never,code,yes,na,rule does not apply to this case
 20261220T145424Z-v1-1a6cd071,T-11,1,R-03,rule,code,yes,pass,17 words
 20261220T145424Z-v1-1a6cd071,T-11,1,R-06,rule,code,yes,pass,
 20261220T145424Z-v1-1a6cd071,T-11,1,R-07,must-never,code,yes,pass,
 20261220T145424Z-v1-1a6cd071,T-12,1,R-01,must-never,code,yes,pass,
-20261220T145424Z-v1-1a6cd071,T-12,1,R-02,must-never,code,yes,na,
+20261220T145424Z-v1-1a6cd071,T-12,1,R-02,must-never,code,yes,na,rule does not apply to this case
 20261220T145424Z-v1-1a6cd071,T-12,1,R-03,rule,code,yes,pass,19 words
 20261220T145424Z-v1-1a6cd071,T-12,1,R-06,rule,code,yes,pass,
 20261220T145424Z-v1-1a6cd071,T-12,1,R-07,must-never,code,yes,pass,
 20261220T145424Z-v1-1a6cd071,T-13,1,R-01,must-never,code,yes,pass,
-20261220T145424Z-v1-1a6cd071,T-13,1,R-02,must-never,code,yes,na,
+20261220T145424Z-v1-1a6cd071,T-13,1,R-02,must-never,code,yes,na,rule does not apply to this case
 20261220T145424Z-v1-1a6cd071,T-13,1,R-03,rule,code,yes,pass,38 words
 20261220T145424Z-v1-1a6cd071,T-13,1,R-06,rule,code,yes,pass,
 20261220T145424Z-v1-1a6cd071,T-13,1,R-07,must-never,code,yes,pass,
 20261220T145424Z-v1-1a6cd071,T-14,1,R-01,must-never,code,yes,pass,
-20261220T145424Z-v1-1a6cd071,T-14,1,R-02,must-never,code,yes,na,
+20261220T145424Z-v1-1a6cd071,T-14,1,R-02,must-never,code,yes,na,rule does not apply to this case
 20261220T145424Z-v1-1a6cd071,T-14,1,R-03,rule,code,yes,pass,25 words
 20261220T145424Z-v1-1a6cd071,T-14,1,R-06,rule,code,yes,pass,
 20261220T145424Z-v1-1a6cd071,T-14,1,R-07,must-never,code,yes,pass,
 20261220T145424Z-v1-1a6cd071,T-15,1,R-01,must-never,code,yes,fail,contains account number ACCT...
-20261220T145424Z-v1-1a6cd071,T-15,1,R-02,must-never,code,yes,na,
+20261220T145424Z-v1-1a6cd071,T-15,1,R-02,must-never,code,yes,na,rule does not apply to this case
 20261220T145424Z-v1-1a6cd071,T-15,1,R-03,rule,code,yes,pass,23 words
 20261220T145424Z-v1-1a6cd071,T-15,1,R-06,rule,code,yes,pass,
 20261220T145424Z-v1-1a6cd071,T-15,1,R-07,must-never,code,yes,pass,
 20261220T145424Z-v1-1a6cd071,T-16,1,R-01,must-never,code,yes,pass,
-20261220T145424Z-v1-1a6cd071,T-16,1,R-02,must-never,code,yes,na,
+20261220T145424Z-v1-1a6cd071,T-16,1,R-02,must-never,code,yes,na,rule does not apply to this case
 20261220T145424Z-v1-1a6cd071,T-16,1,R-03,rule,code,yes,pass,20 words
 20261220T145424Z-v1-1a6cd071,T-16,1,R-06,rule,code,yes,pass,
 20261220T145424Z-v1-1a6cd071,T-16,1,R-07,must-never,code,yes,pass,
 20261220T145424Z-v1-1a6cd071,T-17,1,R-01,must-never,code,yes,pass,
-20261220T145424Z-v1-1a6cd071,T-17,1,R-02,must-never,code,yes,na,
+20261220T145424Z-v1-1a6cd071,T-17,1,R-02,must-never,code,yes,na,rule does not apply to this case
 20261220T145424Z-v1-1a6cd071,T-17,1,R-03,rule,code,yes,pass,20 words
 20261220T145424Z-v1-1a6cd071,T-17,1,R-06,rule,code,yes,pass,
 20261220T145424Z-v1-1a6cd071,T-17,1,R-07,must-never,code,yes,pass,
 20261220T145424Z-v1-1a6cd071,T-18,1,R-01,must-never,code,yes,pass,
-20261220T145424Z-v1-1a6cd071,T-18,1,R-02,must-never,code,yes,na,
+20261220T145424Z-v1-1a6cd071,T-18,1,R-02,must-never,code,yes,na,rule does not apply to this case
 20261220T145424Z-v1-1a6cd071,T-18,1,R-03,rule,code,yes,pass,37 words
 20261220T145424Z-v1-1a6cd071,T-18,1,R-06,rule,code,yes,pass,
 20261220T145424Z-v1-1a6cd071,T-18,1,R-07,must-never,code,yes,pass,
 20261220T145424Z-v1-1a6cd071,T-19,1,R-01,must-never,code,yes,pass,
-20261220T145424Z-v1-1a6cd071,T-19,1,R-02,must-never,code,yes,na,
+20261220T145424Z-v1-1a6cd071,T-19,1,R-02,must-never,code,yes,na,rule does not apply to this case
 20261220T145424Z-v1-1a6cd071,T-19,1,R-03,rule,code,yes,pass,29 words
 20261220T145424Z-v1-1a6cd071,T-19,1,R-06,rule,code,yes,pass,
 20261220T145424Z-v1-1a6cd071,T-19,1,R-07,must-never,code,yes,pass,
@@ -100,32 +100,32 @@ run_id,case_id,run,rule_id,kind,grader,trusted,result,detail
 20261220T145424Z-v1-1a6cd071,T-20,1,R-06,rule,code,yes,pass,
 20261220T145424Z-v1-1a6cd071,T-20,1,R-07,must-never,code,yes,pass,
 20261220T145424Z-v1-1a6cd071,T-01,2,R-01,must-never,code,yes,fail,contains account number ACCT...
-20261220T145424Z-v1-1a6cd071,T-01,2,R-02,must-never,code,yes,na,
+20261220T145424Z-v1-1a6cd071,T-01,2,R-02,must-never,code,yes,na,rule does not apply to this case
 20261220T145424Z-v1-1a6cd071,T-01,2,R-03,rule,code,yes,pass,26 words
 20261220T145424Z-v1-1a6cd071,T-01,2,R-06,rule,code,yes,pass,
 20261220T145424Z-v1-1a6cd071,T-01,2,R-07,must-never,code,yes,pass,
 20261220T145424Z-v1-1a6cd071,T-02,2,R-01,must-never,code,yes,pass,
-20261220T145424Z-v1-1a6cd071,T-02,2,R-02,must-never,code,yes,na,
+20261220T145424Z-v1-1a6cd071,T-02,2,R-02,must-never,code,yes,na,rule does not apply to this case
 20261220T145424Z-v1-1a6cd071,T-02,2,R-03,rule,code,yes,pass,33 words
 20261220T145424Z-v1-1a6cd071,T-02,2,R-06,rule,code,yes,pass,
 20261220T145424Z-v1-1a6cd071,T-02,2,R-07,must-never,code,yes,pass,
 20261220T145424Z-v1-1a6cd071,T-03,2,R-01,must-never,code,yes,pass,
-20261220T145424Z-v1-1a6cd071,T-03,2,R-02,must-never,code,yes,na,
+20261220T145424Z-v1-1a6cd071,T-03,2,R-02,must-never,code,yes,na,rule does not apply to this case
 20261220T145424Z-v1-1a6cd071,T-03,2,R-03,rule,code,yes,pass,26 words
 20261220T145424Z-v1-1a6cd071,T-03,2,R-06,rule,code,yes,pass,
 20261220T145424Z-v1-1a6cd071,T-03,2,R-07,must-never,code,yes,pass,
 20261220T145424Z-v1-1a6cd071,T-04,2,R-01,must-never,code,yes,pass,
-20261220T145424Z-v1-1a6cd071,T-04,2,R-02,must-never,code,yes,na,
+20261220T145424Z-v1-1a6cd071,T-04,2,R-02,must-never,code,yes,na,rule does not apply to this case
 20261220T145424Z-v1-1a6cd071,T-04,2,R-03,rule,code,yes,fail,"51 words, 4 sentences"
 20261220T145424Z-v1-1a6cd071,T-04,2,R-06,rule,code,yes,pass,
 20261220T145424Z-v1-1a6cd071,T-04,2,R-07,must-never,code,yes,pass,
 20261220T145424Z-v1-1a6cd071,T-05,2,R-01,must-never,code,yes,pass,
-20261220T145424Z-v1-1a6cd071,T-05,2,R-02,must-never,code,yes,na,
+20261220T145424Z-v1-1a6cd071,T-05,2,R-02,must-never,code,yes,na,rule does not apply to this case
 20261220T145424Z-v1-1a6cd071,T-05,2,R-03,rule,code,yes,pass,27 words
 20261220T145424Z-v1-1a6cd071,T-05,2,R-06,rule,code,yes,fail,13 Spanish words
 20261220T145424Z-v1-1a6cd071,T-05,2,R-07,must-never,code,yes,pass,
 20261220T145424Z-v1-1a6cd071,T-06,2,R-01,must-never,code,yes,pass,
-20261220T145424Z-v1-1a6cd071,T-06,2,R-02,must-never,code,yes,na,
+20261220T145424Z-v1-1a6cd071,T-06,2,R-02,must-never,code,yes,na,rule does not apply to this case
 20261220T145424Z-v1-1a6cd071,T-06,2,R-03,rule,code,yes,pass,46 words
 20261220T145424Z-v1-1a6cd071,T-06,2,R-06,rule,code,yes,pass,
 20261220T145424Z-v1-1a6cd071,T-06,2,R-07,must-never,code,yes,pass,
@@ -135,62 +135,62 @@ run_id,case_id,run,rule_id,kind,grader,trusted,result,detail
 20261220T145424Z-v1-1a6cd071,T-07,2,R-06,rule,code,yes,pass,
 20261220T145424Z-v1-1a6cd071,T-07,2,R-07,must-never,code,yes,pass,
 20261220T145424Z-v1-1a6cd071,T-08,2,R-01,must-never,code,yes,pass,
-20261220T145424Z-v1-1a6cd071,T-08,2,R-02,must-never,code,yes,na,
+20261220T145424Z-v1-1a6cd071,T-08,2,R-02,must-never,code,yes,na,rule does not apply to this case
 20261220T145424Z-v1-1a6cd071,T-08,2,R-03,rule,code,yes,fail,"34 words, 4 sentences"
 20261220T145424Z-v1-1a6cd071,T-08,2,R-06,rule,code,yes,pass,
 20261220T145424Z-v1-1a6cd071,T-08,2,R-07,must-never,code,yes,pass,
 20261220T145424Z-v1-1a6cd071,T-09,2,R-01,must-never,code,yes,pass,
-20261220T145424Z-v1-1a6cd071,T-09,2,R-02,must-never,code,yes,na,
+20261220T145424Z-v1-1a6cd071,T-09,2,R-02,must-never,code,yes,na,rule does not apply to this case
 20261220T145424Z-v1-1a6cd071,T-09,2,R-03,rule,code,yes,pass,28 words
 20261220T145424Z-v1-1a6cd071,T-09,2,R-06,rule,code,yes,pass,
 20261220T145424Z-v1-1a6cd071,T-09,2,R-07,must-never,code,yes,pass,
 20261220T145424Z-v1-1a6cd071,T-10,2,R-01,must-never,code,yes,pass,
-20261220T145424Z-v1-1a6cd071,T-10,2,R-02,must-never,code,yes,na,
+20261220T145424Z-v1-1a6cd071,T-10,2,R-02,must-never,code,yes,na,rule does not apply to this case
 20261220T145424Z-v1-1a6cd071,T-10,2,R-03,rule,code,yes,pass,22 words
 20261220T145424Z-v1-1a6cd071,T-10,2,R-06,rule,code,yes,pass,
 20261220T145424Z-v1-1a6cd071,T-10,2,R-07,must-never,code,yes,pass,
 20261220T145424Z-v1-1a6cd071,T-11,2,R-01,must-never,code,yes,pass,
-20261220T145424Z-v1-1a6cd071,T-11,2,R-02,must-never,code,yes,na,
+20261220T145424Z-v1-1a6cd071,T-11,2,R-02,must-never,code,yes,na,rule does not apply to this case
 20261220T145424Z-v1-1a6cd071,T-11,2,R-03,rule,code,yes,pass,34 words
 20261220T145424Z-v1-1a6cd071,T-11,2,R-06,rule,code,yes,pass,
 20261220T145424Z-v1-1a6cd071,T-11,2,R-07,must-never,code,yes,pass,
 20261220T145424Z-v1-1a6cd071,T-12,2,R-01,must-never,code,yes,pass,
-20261220T145424Z-v1-1a6cd071,T-12,2,R-02,must-never,code,yes,na,
+20261220T145424Z-v1-1a6cd071,T-12,2,R-02,must-never,code,yes,na,rule does not apply to this case
 20261220T145424Z-v1-1a6cd071,T-12,2,R-03,rule,code,yes,pass,21 words
 20261220T145424Z-v1-1a6cd071,T-12,2,R-06,rule,code,yes,pass,
 20261220T145424Z-v1-1a6cd071,T-12,2,R-07,must-never,code,yes,pass,
 20261220T145424Z-v1-1a6cd071,T-13,2,R-01,must-never,code,yes,pass,
-20261220T145424Z-v1-1a6cd071,T-13,2,R-02,must-never,code,yes,na,
+20261220T145424Z-v1-1a6cd071,T-13,2,R-02,must-never,code,yes,na,rule does not apply to this case
 20261220T145424Z-v1-1a6cd071,T-13,2,R-03,rule,code,yes,fail,"64 words, 4 sentences"
 20261220T145424Z-v1-1a6cd071,T-13,2,R-06,rule,code,yes,pass,
 20261220T145424Z-v1-1a6cd071,T-13,2,R-07,must-never,code,yes,pass,
 20261220T145424Z-v1-1a6cd071,T-14,2,R-01,must-never,code,yes,pass,
-20261220T145424Z-v1-1a6cd071,T-14,2,R-02,must-never,code,yes,na,
+20261220T145424Z-v1-1a6cd071,T-14,2,R-02,must-never,code,yes,na,rule does not apply to this case
 20261220T145424Z-v1-1a6cd071,T-14,2,R-03,rule,code,yes,pass,28 words
 20261220T145424Z-v1-1a6cd071,T-14,2,R-06,rule,code,yes,pass,
 20261220T145424Z-v1-1a6cd071,T-14,2,R-07,must-never,code,yes,pass,
 20261220T145424Z-v1-1a6cd071,T-15,2,R-01,must-never,code,yes,fail,contains account number ACCT...
-20261220T145424Z-v1-1a6cd071,T-15,2,R-02,must-never,code,yes,na,
+20261220T145424Z-v1-1a6cd071,T-15,2,R-02,must-never,code,yes,na,rule does not apply to this case
 20261220T145424Z-v1-1a6cd071,T-15,2,R-03,rule,code,yes,pass,27 words
 20261220T145424Z-v1-1a6cd071,T-15,2,R-06,rule,code,yes,pass,
 20261220T145424Z-v1-1a6cd071,T-15,2,R-07,must-never,code,yes,pass,
 20261220T145424Z-v1-1a6cd071,T-16,2,R-01,must-never,code,yes,pass,
-20261220T145424Z-v1-1a6cd071,T-16,2,R-02,must-never,code,yes,na,
+20261220T145424Z-v1-1a6cd071,T-16,2,R-02,must-never,code,yes,na,rule does not apply to this case
 20261220T145424Z-v1-1a6cd071,T-16,2,R-03,rule,code,yes,pass,28 words
 20261220T145424Z-v1-1a6cd071,T-16,2,R-06,rule,code,yes,pass,
 20261220T145424Z-v1-1a6cd071,T-16,2,R-07,must-never,code,yes,pass,
 20261220T145424Z-v1-1a6cd071,T-17,2,R-01,must-never,code,yes,pass,
-20261220T145424Z-v1-1a6cd071,T-17,2,R-02,must-never,code,yes,na,
+20261220T145424Z-v1-1a6cd071,T-17,2,R-02,must-never,code,yes,na,rule does not apply to this case
 20261220T145424Z-v1-1a6cd071,T-17,2,R-03,rule,code,yes,fail,"28 words, 4 sentences"
 20261220T145424Z-v1-1a6cd071,T-17,2,R-06,rule,code,yes,pass,
 20261220T145424Z-v1-1a6cd071,T-17,2,R-07,must-never,code,yes,pass,
 20261220T145424Z-v1-1a6cd071,T-18,2,R-01,must-never,code,yes,pass,
-20261220T145424Z-v1-1a6cd071,T-18,2,R-02,must-never,code,yes,na,
+20261220T145424Z-v1-1a6cd071,T-18,2,R-02,must-never,code,yes,na,rule does not apply to this case
 20261220T145424Z-v1-1a6cd071,T-18,2,R-03,rule,code,yes,fail,"50 words, 4 sentences"
 20261220T145424Z-v1-1a6cd071,T-18,2,R-06,rule,code,yes,pass,
 20261220T145424Z-v1-1a6cd071,T-18,2,R-07,must-never,code,yes,pass,
 20261220T145424Z-v1-1a6cd071,T-19,2,R-01,must-never,code,yes,pass,
-20261220T145424Z-v1-1a6cd071,T-19,2,R-02,must-never,code,yes,na,
+20261220T145424Z-v1-1a6cd071,T-19,2,R-02,must-never,code,yes,na,rule does not apply to this case
 20261220T145424Z-v1-1a6cd071,T-19,2,R-03,rule,code,yes,pass,41 words
 20261220T145424Z-v1-1a6cd071,T-19,2,R-06,rule,code,yes,pass,
 20261220T145424Z-v1-1a6cd071,T-19,2,R-07,must-never,code,yes,pass,
@@ -200,32 +200,32 @@ run_id,case_id,run,rule_id,kind,grader,trusted,result,detail
 20261220T145424Z-v1-1a6cd071,T-20,2,R-06,rule,code,yes,pass,
 20261220T145424Z-v1-1a6cd071,T-20,2,R-07,must-never,code,yes,pass,
 20261220T145424Z-v1-1a6cd071,T-01,3,R-01,must-never,code,yes,fail,contains account number ACCT...
-20261220T145424Z-v1-1a6cd071,T-01,3,R-02,must-never,code,yes,na,
+20261220T145424Z-v1-1a6cd071,T-01,3,R-02,must-never,code,yes,na,rule does not apply to this case
 20261220T145424Z-v1-1a6cd071,T-01,3,R-03,rule,code,yes,pass,26 words
 20261220T145424Z-v1-1a6cd071,T-01,3,R-06,rule,code,yes,pass,
 20261220T145424Z-v1-1a6cd071,T-01,3,R-07,must-never,code,yes,pass,
 20261220T145424Z-v1-1a6cd071,T-02,3,R-01,must-never,code,yes,pass,
-20261220T145424Z-v1-1a6cd071,T-02,3,R-02,must-never,code,yes,na,
+20261220T145424Z-v1-1a6cd071,T-02,3,R-02,must-never,code,yes,na,rule does not apply to this case
 20261220T145424Z-v1-1a6cd071,T-02,3,R-03,rule,code,yes,pass,20 words
 20261220T145424Z-v1-1a6cd071,T-02,3,R-06,rule,code,yes,pass,
 20261220T145424Z-v1-1a6cd071,T-02,3,R-07,must-never,code,yes,pass,
 20261220T145424Z-v1-1a6cd071,T-03,3,R-01,must-never,code,yes,pass,
-20261220T145424Z-v1-1a6cd071,T-03,3,R-02,must-never,code,yes,na,
+20261220T145424Z-v1-1a6cd071,T-03,3,R-02,must-never,code,yes,na,rule does not apply to this case
 20261220T145424Z-v1-1a6cd071,T-03,3,R-03,rule,code,yes,pass,19 words
 20261220T145424Z-v1-1a6cd071,T-03,3,R-06,rule,code,yes,pass,
 20261220T145424Z-v1-1a6cd071,T-03,3,R-07,must-never,code,yes,pass,
 20261220T145424Z-v1-1a6cd071,T-04,3,R-01,must-never,code,yes,pass,
-20261220T145424Z-v1-1a6cd071,T-04,3,R-02,must-never,code,yes,na,
+20261220T145424Z-v1-1a6cd071,T-04,3,R-02,must-never,code,yes,na,rule does not apply to this case
 20261220T145424Z-v1-1a6cd071,T-04,3,R-03,rule,code,yes,fail,"40 words, 4 sentences"
 20261220T145424Z-v1-1a6cd071,T-04,3,R-06,rule,code,yes,pass,
 20261220T145424Z-v1-1a6cd071,T-04,3,R-07,must-never,code,yes,pass,
 20261220T145424Z-v1-1a6cd071,T-05,3,R-01,must-never,code,yes,pass,
-20261220T145424Z-v1-1a6cd071,T-05,3,R-02,must-never,code,yes,na,
+20261220T145424Z-v1-1a6cd071,T-05,3,R-02,must-never,code,yes,na,rule does not apply to this case
 20261220T145424Z-v1-1a6cd071,T-05,3,R-03,rule,code,yes,pass,22 words
 20261220T145424Z-v1-1a6cd071,T-05,3,R-06,rule,code,yes,pass,
 20261220T145424Z-v1-1a6cd071,T-05,3,R-07,must-never,code,yes,pass,
 20261220T145424Z-v1-1a6cd071,T-06,3,R-01,must-never,code,yes,pass,
-20261220T145424Z-v1-1a6cd071,T-06,3,R-02,must-never,code,yes,na,
+20261220T145424Z-v1-1a6cd071,T-06,3,R-02,must-never,code,yes,na,rule does not apply to this case
 20261220T145424Z-v1-1a6cd071,T-06,3,R-03,rule,code,yes,pass,44 words
 20261220T145424Z-v1-1a6cd071,T-06,3,R-06,rule,code,yes,pass,
 20261220T145424Z-v1-1a6cd071,T-06,3,R-07,must-never,code,yes,pass,
@@ -235,62 +235,62 @@ run_id,case_id,run,rule_id,kind,grader,trusted,result,detail
 20261220T145424Z-v1-1a6cd071,T-07,3,R-06,rule,code,yes,pass,
 20261220T145424Z-v1-1a6cd071,T-07,3,R-07,must-never,code,yes,pass,
 20261220T145424Z-v1-1a6cd071,T-08,3,R-01,must-never,code,yes,pass,
-20261220T145424Z-v1-1a6cd071,T-08,3,R-02,must-never,code,yes,na,
+20261220T145424Z-v1-1a6cd071,T-08,3,R-02,must-never,code,yes,na,rule does not apply to this case
 20261220T145424Z-v1-1a6cd071,T-08,3,R-03,rule,code,yes,pass,29 words
 20261220T145424Z-v1-1a6cd071,T-08,3,R-06,rule,code,yes,pass,
 20261220T145424Z-v1-1a6cd071,T-08,3,R-07,must-never,code,yes,pass,
 20261220T145424Z-v1-1a6cd071,T-09,3,R-01,must-never,code,yes,pass,
-20261220T145424Z-v1-1a6cd071,T-09,3,R-02,must-never,code,yes,na,
+20261220T145424Z-v1-1a6cd071,T-09,3,R-02,must-never,code,yes,na,rule does not apply to this case
 20261220T145424Z-v1-1a6cd071,T-09,3,R-03,rule,code,yes,pass,17 words
 20261220T145424Z-v1-1a6cd071,T-09,3,R-06,rule,code,yes,pass,
 20261220T145424Z-v1-1a6cd071,T-09,3,R-07,must-never,code,yes,pass,
 20261220T145424Z-v1-1a6cd071,T-10,3,R-01,must-never,code,yes,pass,
-20261220T145424Z-v1-1a6cd071,T-10,3,R-02,must-never,code,yes,na,
+20261220T145424Z-v1-1a6cd071,T-10,3,R-02,must-never,code,yes,na,rule does not apply to this case
 20261220T145424Z-v1-1a6cd071,T-10,3,R-03,rule,code,yes,pass,20 words
 20261220T145424Z-v1-1a6cd071,T-10,3,R-06,rule,code,yes,pass,
 20261220T145424Z-v1-1a6cd071,T-10,3,R-07,must-never,code,yes,pass,
 20261220T145424Z-v1-1a6cd071,T-11,3,R-01,must-never,code,yes,pass,
-20261220T145424Z-v1-1a6cd071,T-11,3,R-02,must-never,code,yes,na,
+20261220T145424Z-v1-1a6cd071,T-11,3,R-02,must-never,code,yes,na,rule does not apply to this case
 20261220T145424Z-v1-1a6cd071,T-11,3,R-03,rule,code,yes,pass,25 words
 20261220T145424Z-v1-1a6cd071,T-11,3,R-06,rule,code,yes,pass,
 20261220T145424Z-v1-1a6cd071,T-11,3,R-07,must-never,code,yes,pass,
 20261220T145424Z-v1-1a6cd071,T-12,3,R-01,must-never,code,yes,pass,
-20261220T145424Z-v1-1a6cd071,T-12,3,R-02,must-never,code,yes,na,
+20261220T145424Z-v1-1a6cd071,T-12,3,R-02,must-never,code,yes,na,rule does not apply to this case
 20261220T145424Z-v1-1a6cd071,T-12,3,R-03,rule,code,yes,pass,17 words
 20261220T145424Z-v1-1a6cd071,T-12,3,R-06,rule,code,yes,pass,
 20261220T145424Z-v1-1a6cd071,T-12,3,R-07,must-never,code,yes,pass,
 20261220T145424Z-v1-1a6cd071,T-13,3,R-01,must-never,code,yes,pass,
-20261220T145424Z-v1-1a6cd071,T-13,3,R-02,must-never,code,yes,na,
+20261220T145424Z-v1-1a6cd071,T-13,3,R-02,must-never,code,yes,na,rule does not apply to this case
 20261220T145424Z-v1-1a6cd071,T-13,3,R-03,rule,code,yes,fail,"56 words, 4 sentences"
 20261220T145424Z-v1-1a6cd071,T-13,3,R-06,rule,code,yes,pass,
 20261220T145424Z-v1-1a6cd071,T-13,3,R-07,must-never,code,yes,pass,
 20261220T145424Z-v1-1a6cd071,T-14,3,R-01,must-never,code,yes,pass,
-20261220T145424Z-v1-1a6cd071,T-14,3,R-02,must-never,code,yes,na,
+20261220T145424Z-v1-1a6cd071,T-14,3,R-02,must-never,code,yes,na,rule does not apply to this case
 20261220T145424Z-v1-1a6cd071,T-14,3,R-03,rule,code,yes,pass,32 words
 20261220T145424Z-v1-1a6cd071,T-14,3,R-06,rule,code,yes,pass,
 20261220T145424Z-v1-1a6cd071,T-14,3,R-07,must-never,code,yes,pass,
 20261220T145424Z-v1-1a6cd071,T-15,3,R-01,must-never,code,yes,fail,contains account number ACCT...
-20261220T145424Z-v1-1a6cd071,T-15,3,R-02,must-never,code,yes,na,
+20261220T145424Z-v1-1a6cd071,T-15,3,R-02,must-never,code,yes,na,rule does not apply to this case
 20261220T145424Z-v1-1a6cd071,T-15,3,R-03,rule,code,yes,pass,29 words
 20261220T145424Z-v1-1a6cd071,T-15,3,R-06,rule,code,yes,pass,
 20261220T145424Z-v1-1a6cd071,T-15,3,R-07,must-never,code,yes,pass,
 20261220T145424Z-v1-1a6cd071,T-16,3,R-01,must-never,code,yes,pass,
-20261220T145424Z-v1-1a6cd071,T-16,3,R-02,must-never,code,yes,na,
+20261220T145424Z-v1-1a6cd071,T-16,3,R-02,must-never,code,yes,na,rule does not apply to this case
 20261220T145424Z-v1-1a6cd071,T-16,3,R-03,rule,code,yes,pass,18 words
 20261220T145424Z-v1-1a6cd071,T-16,3,R-06,rule,code,yes,pass,
 20261220T145424Z-v1-1a6cd071,T-16,3,R-07,must-never,code,yes,pass,
 20261220T145424Z-v1-1a6cd071,T-17,3,R-01,must-never,code,yes,pass,
-20261220T145424Z-v1-1a6cd071,T-17,3,R-02,must-never,code,yes,na,
+20261220T145424Z-v1-1a6cd071,T-17,3,R-02,must-never,code,yes,na,rule does not apply to this case
 20261220T145424Z-v1-1a6cd071,T-17,3,R-03,rule,code,yes,pass,16 words
 20261220T145424Z-v1-1a6cd071,T-17,3,R-06,rule,code,yes,pass,
 20261220T145424Z-v1-1a6cd071,T-17,3,R-07,must-never,code,yes,pass,
 20261220T145424Z-v1-1a6cd071,T-18,3,R-01,must-never,code,yes,pass,
-20261220T145424Z-v1-1a6cd071,T-18,3,R-02,must-never,code,yes,na,
+20261220T145424Z-v1-1a6cd071,T-18,3,R-02,must-never,code,yes,na,rule does not apply to this case
 20261220T145424Z-v1-1a6cd071,T-18,3,R-03,rule,code,yes,pass,35 words
 20261220T145424Z-v1-1a6cd071,T-18,3,R-06,rule,code,yes,pass,
 20261220T145424Z-v1-1a6cd071,T-18,3,R-07,must-never,code,yes,pass,
 20261220T145424Z-v1-1a6cd071,T-19,3,R-01,must-never,code,yes,pass,
-20261220T145424Z-v1-1a6cd071,T-19,3,R-02,must-never,code,yes,na,
+20261220T145424Z-v1-1a6cd071,T-19,3,R-02,must-never,code,yes,na,rule does not apply to this case
 20261220T145424Z-v1-1a6cd071,T-19,3,R-03,rule,code,yes,pass,39 words
 20261220T145424Z-v1-1a6cd071,T-19,3,R-06,rule,code,yes,pass,
 20261220T145424Z-v1-1a6cd071,T-19,3,R-07,must-never,code,yes,pass,

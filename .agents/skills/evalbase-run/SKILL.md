@@ -59,15 +59,16 @@ incomplete. Do not start until the user
 confirms. Record the confirmed numbers in the report's run details.
 
 **9.1 Record the run.** Run `python scripts/score_run.py record --dataset <dataset.csv> --prompt-version <v>
---model "<model>" --rubric evals/<feature-name>/rubric.md [--judge "<judge and version>"]
---out evals/<feature-name>/runs/<v>/run.json`. It prints the run id, stores the dataset file's SHA-256 hash and
+--model "<model>" --runs <3|5> [--other-runs <1|2>] --rubric evals/<feature-name>/rubric.md [--judge "<judge and version>"]
+--out evals/<feature-name>/runs/<v>/run.json` (pass `--runs 5` with the regulated overlay; pass `--other-runs` if you lowered non-must-never cases to 1 or 2). It prints the run id, stores the dataset file's SHA-256 hash and
 stores each rule's pass bar as it stood before the run.
 
 **9.2 Collect outputs.** Run the feature on every case for the confirmed number of runs (3 by default, 5 with the
 regulated overlay, `references/overlay-regulated.md`), because AI answers vary. Each run is a fresh request with nothing from the
 other cases. Save them to `evals/<feature-name>/runs/<v>/outputs.csv` with columns `case_id,run,output`. Without code,
 the user runs the feature and pastes outputs; you write the file. For agents, also save each trace
-(`references/multi-turn-and-agents.md`, `assets/trace-event.schema.json`). Record time and cost where the tool shows
+(`references/multi-turn-and-agents.md`, `assets/trace-event.schema.json`). Run `pii_scan.py` on `runs/<v>/` before
+sharing or pasting outputs/traces. Record time and cost where the tool shows
 them (`references/cost-and-latency.md`).
 
 **9.3 Grade.** Run the code checks; each writes one row per case, per run, per rule to
@@ -87,8 +88,8 @@ hash.
 ## Step 10: Report
 
 Run `python scripts/score_run.py score <results.csv> --rubric evals/<feature-name>/rubric.md --run
-evals/<feature-name>/runs/<v>/run.json [--baseline <last accepted results.csv>]` and save what it prints as
-`runs/<v>/score.txt`. Fill `assets/results-report.md` as `evals/<feature-name>/report.md` from that output and
+evals/<feature-name>/runs/<v>/run.json [--baseline <last accepted results.csv>] [--strict]` and save what it prints as
+`runs/<v>/score.txt` (pass `--strict` in CI so `INCOMPLETE` also exits non-zero). Fill `assets/results-report.md` as `evals/<feature-name>/report.md` from that output and
 the failure log. Copy numbers; do not recompute them. Lead with the verdict and the must-never results.
 
 The verdict is **FAIL** if any trusted rule is below its bar (exit 1), **REGRESSED** if no rule is below its bar but

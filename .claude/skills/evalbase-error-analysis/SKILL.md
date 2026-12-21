@@ -54,13 +54,16 @@ Method: `references/error-analysis.md`. Ask the label owner to take part: the no
    `assets/trace-event.schema.json`). Manual runner: give the user the inputs one at a time and save what they
    paste back.
 2. **Notes.** Create `evals/<feature-name>/failure-log.csv` from `assets/failure-log.csv`. For each output, the
-   owner writes a free note, or "no problem found" with `failure_type` `none`. You may draft notes, but show them
-   and let the owner correct them. Record the first failure only.
+   owner reads it **alongside its raw tool calls, tool results, or retrieved chunks** and writes a free note, or
+   "no problem found" with `failure_type` `none`. You may draft notes, but show them and let the owner correct them.
+   Record the first failure **and every subsequent critical or must-never failure**, linking each to the relevant tool
+   call, tool result, or reply.
 3. **Group.** Only after the owner has confirmed every note, propose failure types, starting from the feature
    card's playbook items. The owner approves, renames or splits them. Fill `failure_type` on every row.
 4. **Count.** Run this skill's `scripts/count_failures.py` on the failure log, or count rows by hand, and show the
    printed counts as they are.
-5. **Saturation.** Say whether the last 10 outputs added a new type. If they did, suggest more examples.
+5. **Saturation.** Say whether the last 10 outputs added a new type. If they did, collect another batch of 10 examples
+   before locking the failure types.
 6. **Decide.** With the owner, give each type a decision: `fix now`, `eval`, `must-never` or `watch`. Anything that
    breaks a must-never rule from the feature card is `must-never`.
 7. **Agree the top three.** Write `evals/<feature-name>/failure-types.md` from `assets/failure-types.md`, with the

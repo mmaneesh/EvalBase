@@ -25,13 +25,18 @@ EMAIL = re.compile(r"\b[A-Za-z0-9._%+-]+@([A-Za-z0-9.-]+\.[A-Za-z]{2,})\b")
 CARD = re.compile(r"(?<![\d-])(?:\d[ -]?){12,18}\d(?![\d-])")
 PHONE = re.compile(r"(?<![\w-])(?:\+\d{1,3}[ .-]?)?(?:\(\d{3}\)|\d{3})[ .-]\d{3}[ .-]\d{4}(?![\w-])")
 SSN = re.compile(r"(?<![\d-])(?!000|666|9\d\d)\d{3}-(?!00)\d{2}-(?!0000)\d{4}(?![\d-])")
+SAFE_SECRET_PLACEHOLDER = re.compile(r"^(?:\[?REDACTED\]?|<[A-Za-z0-9_ -]+>|\*{3,}|x{4,}|placeholder|changeme|example)$", re.I)
 SECRETS = [
     ("private key", re.compile(r"-----BEGIN [A-Z ]*PRIVATE KEY-----")),
     ("AWS access key", re.compile(r"\b(?:AKIA|ASIA)[0-9A-Z]{16}\b")),
     ("GitHub token", re.compile(r"\bgh[pousr]_[A-Za-z0-9]{36,}\b")),
     ("API key", re.compile(r"\bsk-[A-Za-z0-9_-]{20,}\b")),
     ("Slack token", re.compile(r"\bxox[abprs]-[A-Za-z0-9-]{10,}\b")),
-    ("password value", re.compile(r"(?i)\b(?:password|passwd|pwd|secret|api[_-]?key)\s*[:=]\s*['\"]?[^\s'\",]{6,}")),
+    ("bearer token", re.compile(r"(?i)\b(?:authorization['\"]?\s*[:=]\s*['\"]?)?bearer\s+([^\s'\",}]{8,})")),
+    ("token/secret field", re.compile(r"(?i)\b(?:access[_-]?token|refresh[_-]?token|id[_-]?token|auth[_-]?token|bearer[_-]?token|client[_-]?secret)['\"]?\s*[:=]\s*['\"]?([^\s'\",}]{6,})")),
+    ("password value", re.compile(r"(?i)\b(?:password|passwd|pwd|secret|api[_-]?key)['\"]?\s*[:=]\s*['\"]?([^\s'\",}]{6,})")),
+    ("bank account number", re.compile(r"(?i)\b(?:(?:bank[ _-]?)?(?:account|acct)[ _-]?(?:number|num|no)|bank[ _-]?account|iban)\b[\"']?(?:\s*[:=]\s*|\s+)['\"]?(?:[A-Z]{2}\d{2}[A-Z0-9]{8,}|(?:\d[ -]?){5,16}\d)\b")),
+    ("routing number", re.compile(r"(?i)\b(?:routing[ _-]?(?:number|num|no)|aba[ _-]?(?:routing|number)?)\b[\"']?(?:\s*[:=]\s*|\s+)['\"]?(?:\d[ -]?){8}\d\b")),
 ]
 
 
@@ -49,14 +54,15 @@ def mask(value):
     value = value.strip()
     if len(value) <= 6:
         return "*" * len(value)
-    keep = max(2, len(value) // 6)
+    keep = min(4, max(2, len(value) // 6))
     return value[:keep] + "*" * (len(value) - 2 * keep) + value[-keep:]
 
 
 def scan_text(text):
     """Return [(line_number, kind, masked_value)] for one file's text."""
     found = []
-    for n, line in enumerate(text.splitlines(), 1):
+    for n, raw_line in enumerate(text.splitlines(), 1):
+        line = raw_line.replace('\\"', '"') if '\\"' in raw_line else raw_line
         for m in EMAIL.finditer(line):
             if not SAFE_EMAIL_DOMAIN.search(m.group(1)):
                 found.append((n, "email", mask(m.group(0))))
@@ -72,7 +78,10 @@ def scan_text(text):
             found.append((n, "social security number", mask(m.group(0))))
         for kind, pattern in SECRETS:
             for m in pattern.finditer(line):
-                found.append((n, kind, mask(m.group(0))))
+                val = m.group(1) if m.lastindex else m.group(0)
+                if SAFE_SECRET_PLACEHOLDER.match(val.strip("'\"")):
+                    continue
+                found.append((n, kind, mask(val)))
     return found
 
 
