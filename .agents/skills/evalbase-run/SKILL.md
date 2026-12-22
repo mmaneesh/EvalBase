@@ -88,8 +88,8 @@ hash.
 ## Step 10: Report
 
 Run `python scripts/score_run.py score <results.csv> --rubric evals/<feature-name>/rubric.md --run
-evals/<feature-name>/runs/<v>/run.json [--baseline <last accepted results.csv>] [--strict]` and save what it prints as
-`runs/<v>/score.txt` (pass `--strict` in CI so `INCOMPLETE` also exits non-zero). Fill `assets/results-report.md` as `evals/<feature-name>/report.md` from that output and
+evals/<feature-name>/runs/<v>/run.json [--dataset <dataset.csv>] [--baseline <last accepted results.csv>] [--strict]` and save what it prints as
+`runs/<v>/score.txt` (pass `--dataset` to split `real` vs `synthetic` pass rates; pass `--strict` in CI so `INCOMPLETE` also exits non-zero). Fill `assets/results-report.md` as `evals/<feature-name>/report.md` from that output and
 the failure log. Copy numbers; do not recompute them. Lead with the verdict and the must-never results.
 
 The verdict is **FAIL** if any trusted rule is below its bar (exit 1), **REGRESSED** if no rule is below its bar but
@@ -120,6 +120,5 @@ dated changelog entry, and the progress table shows steps 9 to 11 done.
 
 ## Next time
 
-To rerun after a change, start here with step 9 and score with `--baseline`. If the run shows a new kind of
-failure, go back to `evalbase-error-analysis`. If a judge prompt or model changed, recheck it with
-`evalbase-judge-check` first.
+To rerun after a change, start here with step 9 and score with `--baseline`. See `references/ci-and-regression.md`
+("After the baseline") for adding production misses to `v2`, tracking latency and cost, and when to recheck judges.

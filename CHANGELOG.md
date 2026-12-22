@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+- First-run block in `README.md` and `--break <case_id>` flag across all five runnable `replay.py` examples.
+- Single `Start here` table by feature type in `README.md` linking all five runnable examples, the walkthrough, and the finished report.
+- `Can't catch` blind-spot column in `rubric.md` and starter `"the task happened"` check in chatbot and agent playbooks.
+- Paired cases (`variant_of` and `variant_expect`) in dataset templates, docs, code-check patterns, and a worked pair in `examples/booking-agent`.
+- Full multi-turn conversation and agent outcome, path, and recovery guide in `shared/multi-turn-and-agents.md`.
+- `After the baseline` checklist in `ci-and-regression.md` with a worked v2 booking-miss example, linked from step 11 and the report template.
+- Honesty fixes: `"met, thin evidence"` note and `--dataset` `source` split in `score_run.py`; `"the rule is unclear"` and optional 10-row solo relabel in `evalbase-judge-check`.
+- Real `--baseline` diff lines added to the `ticket-summarizer` walkthrough in `README.md`.
+- Agent end-state store check (`check_end_state`) added to `shared/playbook-agent.md` and implemented in `examples/booking-agent`.
 - `evalbase-run` (steps 9 to 11) written in full, with `score_run.py` (run record with the dataset hash; must-never
   results, pass rates with 95% ranges, flaky cases, change since a baseline; untrusted judges reported as
   unverified) and a results report template.

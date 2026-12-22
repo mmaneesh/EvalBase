@@ -55,7 +55,7 @@ A net change of zero is not "no change" if cases moved both ways.>
 | Item | Value |
 |---|---|
 | Run id | <...> |
-| Dataset | <dataset/v1.csv, SHA-256 1a6c...> |
+| Dataset | <dataset/v1.csv, SHA-256 1a6c..., real vs synthetic counts> |
 | Prompt and model | <prompt v2; model as configured> |
 | Judge | <model, judge prompt versions, trusted or not> |
 | Runs per case | <3; must-never cases at least 3; cost confirmed by the user: 60 feature calls plus 120 judge calls> |
@@ -64,4 +64,4 @@ A net change of zero is not "no change" if cases moved both ways.>
 ## Baseline and regression set
 
 <Which run is the baseline now, and which cases form the regression set (every case that ever failed a must-never
-rule, plus one per failure type).>
+rule, plus one per failure type). For adding production misses to `v2` and rerun triggers, see `references/ci-and-regression.md` ("After the baseline").>

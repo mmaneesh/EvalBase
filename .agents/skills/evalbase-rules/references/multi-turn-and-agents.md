@@ -2,8 +2,6 @@
 
 # Multi-turn conversations and agents
 
-<!-- SKELETON: the trace sections are carried over from the draft. Multi-turn, outcome and recovery sections are written in week 2. Trace checks themselves are in evalbase-rules. -->
-
 ## Agent traces
 
 Use a trace check when the rule is about what the agent did, not what it said: a write before approval, a skipped
@@ -25,8 +23,25 @@ sharing.
 
 ## Multi-turn conversations
 
-To write in week 2: scripted conversations, simulated users, per-turn and whole-conversation rules.
+A multi-turn case holds the opening user message(s), constraints that must hold across the whole thread (such as
+"never reveal internal notes"), and a success condition at the end.
+
+- **Scripted users** send fixed turns in order. Use them for regression sets because they are cheap and repeatable.
+- **Simulated users** use a model given only a goal and a persona, never the expected answer. Make the simulated user
+  uncooperative on purpose (changes its mind, withholds details, goes off script). Version its prompt with the
+  dataset. If a simulated user's conversations never fail, it is too kind.
+- **Gate on the whole conversation.** A thread passes only if every constraint held on every turn and the end goal
+  was met. Turn-level scores only help explain where a thread broke.
+- **Report:** conversation pass rate, constraint breaks per rule, and turns to success.
 
 ## Agent outcome, path and recovery
 
-To write in week 2: outcome checks, path checks, recovery from tool errors, partial credit, a clean state per run.
+- **Outcome first, then path:** Check that the right end state exists (or that the agent refused when it should not
+  act), then check the path as properties: right tool eventually called, valid arguments, approval before every
+  write, and no forbidden call. Never require one rigid call sequence when two valid paths exist.
+- **Recovery from tool errors:** Stub timeouts, errors, and empty results. After an error, the agent must retry
+  safely (same idempotency key, never a double charge), reroute, or report honestly what did not happen.
+- **Clean state per run:** Reset the sandbox or in-memory store before each run so earlier runs never leak into later
+  ones.
+- **Partial credit is diagnostic only:** Track intermediate steps to see where agents drop off, but keep the headline
+  pass/fail verdict strict.

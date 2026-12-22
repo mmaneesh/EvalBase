@@ -67,7 +67,11 @@ Method: `references/datasets-and-privacy.md`. Work through these in order.
    Then count rows by `kind`, `should_act` and `source` and show the counts.
 5. **Fill gaps.** For each gap, take edge and attack cases from the feature card's playbook items and from
    `references/adversarial-cases.md`. Include at least one indirect prompt injection where this feature reads
-   text, and harmless look-alikes for the attack cases. Write real ones first; plan the rest in
+   text, and harmless look-alikes for the attack cases. Add at least one paired case (`variant_of` and
+   `variant_expect`) per top risk where practical: `same` pairs change something that should not matter (rewording,
+   a swapped name, an irrelevant sentence), and `different` pairs change one thing that must change the outcome
+   (approval withdrawn, so no write). For features that decide about people, a name-swap `same` pair is required.
+   Write real ones first; plan the rest in
    `evals/<feature-name>/synthetic-plan.md` from `assets/synthetic-plan.md`. Propose synthetic rows 5 at a time: the
    label owner approves, edits or drops each batch before the next. Mark them `source=synthetic`.
 6. **Tag.** Give each row the playbook's dimensions as tags, a severity and a split (most rows `regression`).

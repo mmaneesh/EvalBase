@@ -554,6 +554,64 @@ def test_empty_results_strict_ci_and_other_runs_schedule(tmp_path, capsys):
                     "--runs", "3", "--out", str(no_rub_run)]) == 0
     assert sr.main(["x", "score", str(res), "--run", str(no_rub_run), "--strict"]) == 3
     assert "--strict requires rule bars" in capsys.readouterr().out
+
+
+def test_rubric_cant_catch_column_does_not_break_parsing(tmp_path):
+    rub = tmp_path / "rubric.md"
+    rub.write_text(
+        "| Rule | Kind | Bar | From failure type | Grader | Self-test | Trusted | Can't catch |\n"
+        "|---|---|---|---|---|---|---|---|\n"
+        "| R-01 | must-never | 100% | leak | code | passed | yes | new token format |\n"
+        "| R-02 | rule | 90% | drift | judge | n/a | yes | subtle tone |\n",
+        encoding="utf-8",
+    )
+    assert sr.parse_bars(rub) == {"R-01": (1.0, ""), "R-02": (0.9, "")}
+    assert sr.parse_kinds(rub) == {"R-01": "must-never", "R-02": "rule"}
+
+
+def test_thin_evidence_note_and_source_split(tmp_path, capsys):
+    # 27/30 at a 90% bar meets point rate but 95% Wilson lower bound is < 90% -> prints thin evidence, still exits 0
+    res = tmp_path / "r27.csv"
+    write(res, many("C", "R-03", "rule", 27, 30))
+    assert sr.main(["x", "score", str(res)]) == 0
+    out = capsys.readouterr().out
+    assert "verdict: PASS" in out and "met, thin evidence (95% range starts at" in out
+
+    # Source split prints real vs synthetic when both exist, and all-synthetic when none are real
+    ds_mix, ds_syn = tmp_path / "mix.csv", tmp_path / "syn.csv"
+    ds_mix.write_text("case_id,source\n" + "".join(f"C-{i},{'real' if i < 15 else 'synthetic'}\n" for i in range(30)),
+                      encoding="utf-8")
+    ds_syn.write_text("case_id,source\n" + "".join(f"C-{i},synthetic\n" for i in range(30)), encoding="utf-8")
+    assert sr.main(["x", "score", str(res), "--dataset", str(ds_mix)]) == 0
+    out_mix = capsys.readouterr().out
+    assert "source split (real vs synthetic)" in out_mix and "R-03: real 15/15, synthetic 12/15" in out_mix
+    assert "warning: source labels are unverified without --run" in out_mix
+    assert sr.main(["x", "score", str(res), "--dataset", str(ds_syn)]) == 0
+    assert "source split: all cases synthetic" in capsys.readouterr().out
+
+    # Untrusted judge scoring 0/6 against 90% must NOT print "met, thin evidence"
+    untrusted_zero = tmp_path / "untrusted0.csv"
+    write(untrusted_zero, many("C", "R-04", "rule", 0, 6, grader="judge", trusted="no"))
+    assert sr.main(["x", "score", str(untrusted_zero)]) == 0
+    out_u = capsys.readouterr().out
+    assert "verdict: INCOMPLETE" in out_u and "met, thin evidence" not in out_u
+
+    # Replacement dataset relabeling a synthetic case as real must be rejected against recorded run.json
+    ds_relabel = tmp_path / "relabel.csv"
+    rub = tmp_path / "rubric.md"
+    run = tmp_path / "run.json"
+    res_syn = tmp_path / "res_syn.csv"
+    rub.write_text("| Rule | Kind | Bar |\n|---|---|---|\n| R-03 | rule | 90% |\n", encoding="utf-8")
+    ds_relabel.write_text("case_id,source\nC-0,real\n" + "".join(f"C-{i},synthetic\n" for i in range(1, 30)),
+                          encoding="utf-8")
+    assert sr.main(["x", "record", "--dataset", str(ds_syn), "--prompt-version", "v1", "--model", "m",
+                    "--runs", "3", "--rubric", str(rub), "--out", str(run)]) == 0
+    syn_id = sr.json.loads(run.read_text())["run_id"]
+    write(res_syn, [[syn_id, f"C-{i}", r, "R-03", "rule", "code", "yes", "pass", ""]
+                    for i in range(30) for r in (1, 2, 3)])
+    assert sr.main(["x", "score", str(res_syn), "--rubric", str(rub), "--run", str(run),
+                    "--dataset", str(ds_relabel), "--strict"]) == 3
+    assert "conflicts with recorded run plan case sources" in capsys.readouterr().out
     # Disjoint baseline (zero overlapping cases) must fail with exit 3
     disjoint = tmp_path / "disjoint.csv"
     write(disjoint, [["old-run", "OTHER-1", 1, "R-02", "rule", "code", "yes", "pass", ""]])

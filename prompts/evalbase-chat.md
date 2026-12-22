@@ -158,7 +158,7 @@ synthetic), **Why it matters**, **Kind** (`must-never` or `rule`) and a **Bar**:
 pass rate that counts as good enough, set now, before any run. Must-never 100%, other rules 90% unless the owner
 chooses otherwise with a written reason; a bar can be raised later but never lowered without a reason and a
 changelog line. Prefer yes/no rules. Fill the `rules` column of the dataset. Write `rubric.md`: a table (Rule, Kind,
-Bar, From failure type, Grader, Self-test, Trusted) and one section per rule, then a **Coverage** table: retrieval
+Bar, From failure type, Grader, Self-test, Trusted, Can't catch) and one section per rule, then a **Coverage** table: retrieval
 quality, faithfulness, factual accuracy, task execution, safety/compliance, each "covered by R-xx" or "not relevant:
 <reason>".
 **Done when** every top failure type and must-never rule has a rule with pass and fail wording, two examples (real
@@ -176,7 +176,7 @@ as exact steps (or a short script, if the user can run one) and **prove it**: it
 fail one known-bad output from the rubric's examples; the user reports both results and you record the date in
 Self-test. A check that never failed is untested. For a judge write `judges/<rule>-judge.md`: the rule, pass and fail
 wording, 2 or 3 real examples, instruction to answer with a final line `VERDICT: pass` or `VERDICT: fail` plus a
-one-line reason. Mark it `not trusted yet`. A rule with no grader is reported as not tested, never as passed. With the overlay,
+one-line reason. Mark it `not trusted yet`. Fill the `Can't catch` column for every rule (what this grader would miss, in one phrase; if a gap is a must-never risk, add a rule for it). A rule with no grader is reported as not tested, never as passed. With the overlay,
 decisions must come with a reason a reviewer can check against the input.
 **Done when** every rule has exactly one grader with a reason, every code check passed its self-test, every judge has
 a prompt file and is marked `not trusted yet`, and step 7 is done.
@@ -188,12 +188,12 @@ time. Choose at least 20 outputs total for its rule plus 5 to 10 spare: clear pa
 borderline. The test split must hold at least 5 human fails, so plan for at least 11 human fails in total. Show one
 output at a time (including its input and any relevant tool/retrieval context) with the rule text; the user answers pass, fail or unsure (left out of the count; 3 or more means the rule text is unclear: fix it in
 step 6). Under the overlay the named reviewer labels. Record who independently supplied the reference labels (`labeler`
-provenance); AI/stand-in labels cannot mark a judge `TRUSTED` for release. Never show or guess the judge's verdict. Record `human_label`, in
+provenance); AI/stand-in labels cannot mark a judge `TRUSTED` for release. If no second person is available, relabel 10 rows yourself a day later without looking at your first labels (more than 2 changes means the rule text needs work). Never show or guess the judge's verdict. Record `human_label`, in
 `judges/<rule>-labels.csv` (`case_id,rule_id,output_file,human_label,labeler,split,judge_label,judge_reason,
 judge_version,notes`). Split by human label: about 15% `examples` (the only labels allowed in the judge prompt),
 about 40% `tuning`, the rest `test`; the user counts and confirms. Run the judge **blind**: in a separate chat that
 sees only the judge prompt and one output at a time; the user pastes the verdicts back. Tune on `tuning` only (stop
-after 3 rounds), then score `test` once; never tune on test, and never move a row out of `test`. From the user's
+after 3 rounds; if a disagreement shows the rule is unclear, stop, fix the rule in step 6, and relabel the affected rows), then score `test` once; never tune on test, and never move a row out of `test`. From the user's
 counts, true positive rate = judge passes among human passes; true negative rate = judge fails among human fails.
 Both at least 0.80 to use it, 0.90 is the target; say how many labels each rate rests on. **Verdict:** TRUSTED if
 both clear 0.80 with at least 20 labels and at least 5 human fails in test; **PROVISIONAL** if the rates clear but

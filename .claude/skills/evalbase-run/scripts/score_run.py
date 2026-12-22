@@ -103,6 +103,32 @@ def read_dataset_cases(path):
     return read_dataset_plan(path)[0]
 
 
+def read_dataset_sources(path):
+    """Read optional {case_id: source} from a .csv or .jsonl dataset."""
+    p = Path(path)
+    sources = {}
+    if p.suffix.lower() == ".jsonl":
+        for line in p.read_text(encoding="utf-8-sig").splitlines():
+            if not line.strip():
+                continue
+            obj = json.loads(line)
+            cid = str(obj.get("case_id", "")).strip()
+            src = str(obj.get("source", "")).strip().lower()
+            if cid and src:
+                sources[cid] = src
+    else:
+        with open(p, newline="", encoding="utf-8-sig") as f:
+            reader = csv.DictReader(f)
+            if "source" not in (reader.fieldnames or []):
+                return {}
+            for r in reader:
+                cid = (r.get("case_id") or "").strip()
+                src = (r.get("source") or "").strip().lower()
+                if cid and src:
+                    sources[cid] = src
+    return sources
+
+
 def read_results(path):
     with open(path, newline="", encoding="utf-8-sig") as f:
         reader = csv.DictReader(f)
@@ -194,7 +220,7 @@ def resolve_bars(rules, rubric_bars, recorded=None):
 
 def summarize(rows, rubric_bars=None, recorded=None, planned_cases=None, planned_runs=None,
               strict_unexpected=False, expected_run_id=None, rubric_kinds=None, planned_case_rules=None,
-              planned_case_runs=None):
+              planned_case_runs=None, case_sources=None):
     """Per rule: counts, range, failing cases, flaky cases, bar. Plus run facts and the verdict."""
     case_rules = planned_case_rules or {}
 
@@ -318,6 +344,17 @@ def summarize(rows, rubric_bars=None, recorded=None, planned_cases=None, planned
                         missing_cells += 1
     run_ids = sorted({r["run_id"] for r in rows})
     run_id_mismatch = bool(expected_run_id) and run_ids != [expected_run_id]
+    sources_present = set((case_sources or {}).values())
+    all_synthetic = bool(sources_present) and "real" not in sources_present
+    source_split = {}
+    if "real" in sources_present and "synthetic" in sources_present:
+        for rid in sorted(by_rule):
+            real_rows = [r for r in by_rule[rid] if r["result"] != "na" and case_sources.get(r["case_id"]) == "real"]
+            syn_rows = [r for r in by_rule[rid] if r["result"] != "na" and case_sources.get(r["case_id"]) == "synthetic"]
+            source_split[rid] = (
+                sum(1 for r in real_rows if r["result"] == "pass"), len(real_rows),
+                sum(1 for r in syn_rows if r["result"] == "pass"), len(syn_rows),
+            )
     return {
         "run_ids": run_ids,
         "run_id_mismatch": run_id_mismatch,
@@ -332,6 +369,8 @@ def summarize(rows, rubric_bars=None, recorded=None, planned_cases=None, planned
         "all_na": all_na, "na_without_basis": na_without_basis,
         "missing_cases": missing_cases, "unexpected_cases": unexpected_cases,
         "unexpected_rules": unexpected_rules, "thin_cases": thin_cases, "missing_cells": missing_cells,
+        "all_synthetic": all_synthetic, "source_split": source_split,
+        "source_unverified": bool(case_sources) and not expected_run_id,
     }
 
 
@@ -416,6 +455,8 @@ def print_summary(s, base=None, strict=False):
         print(f"warning: case {case} has {n} run(s), below planned runs")
     if s["na_without_basis"]:
         print(f"warning: {len(s['na_without_basis'])} na row(s) have no recorded basis in detail")
+    if s.get("source_unverified"):
+        print("warning: source labels are unverified without --run")
     print()
     print("must-never rules")
     for rid, r in s["rules"].items():
@@ -441,8 +482,12 @@ def print_summary(s, base=None, strict=False):
             print(f"  {rid}: not tested (no scored rows){tag}")
             continue
         mark = " BELOW BAR" if r["below_bar"] else ""
+        thin = ""
+        if (r["trusted"] and not r["below_bar"] and r["rate"] is not None
+                and r["rate"] + 1e-9 >= r["bar"] and r["low"] is not None and r["low"] + 1e-9 < r["bar"]):
+            thin = f", met, thin evidence (95% range starts at {pct(r['low'])})"
         print(f"  {rid}: {r['passes']}/{r['n']} passed, bar {pct(r['bar'])}{mark}, "
-              f"range {pct(r['low'])} to {pct(r['high'])}{tag}")
+              f"range {pct(r['low'])} to {pct(r['high'])}{thin}{tag}")
         if r["failing_cases"]:
             print(f"    failing cases: {', '.join(r['failing_cases'])}")
     print()
@@ -454,6 +499,12 @@ def print_summary(s, base=None, strict=False):
         print(f"  {rid}: {', '.join(cases)}")
     print()
     print(f"cases passing every trusted rule on every run: {len(s['cases_all_pass'])} of {s['cases']}")
+    if s.get("all_synthetic"):
+        print("source split: all cases synthetic")
+    elif s.get("source_split"):
+        print("source split (real vs synthetic)")
+        for rid, (rp, rn, sp, sn) in s["source_split"].items():
+            print(f"  {rid}: real {rp}/{rn}, synthetic {sp}/{sn}")
     if base:
         print()
         print(f"change since baseline ({', '.join(base['run_ids'])})")
@@ -505,6 +556,7 @@ def main(argv):
             digest = sha256(dataset)
             now = datetime.now(timezone.utc)
             ds_cases, ds_case_rules = read_dataset_plan(dataset)
+            ds_case_sources = read_dataset_sources(dataset)
             runs_n = int(opt(opts, "--runs", "3"))
             other_runs_opt = opt(opts, "--other-runs")
             other_runs_n = int(other_runs_opt) if other_runs_opt is not None else runs_n
@@ -517,6 +569,7 @@ def main(argv):
                 "runs_per_case": runs_n,
                 "cases": ds_cases,
                 "case_rules": ds_case_rules,
+                "case_sources": ds_case_sources,
             }
             rubric = opt(opts, "--rubric")
             kinds = {}
@@ -561,6 +614,7 @@ def main(argv):
         merged_kinds = {**recorded_kinds, **rubric_kinds}
         recorded_cases = run_meta.get("cases")
         recorded_case_rules = run_meta.get("case_rules")
+        recorded_case_sources = run_meta.get("case_sources")
         if recorded_cases is not None and dataset_arg:
             ds_cases, ds_case_rules = read_dataset_plan(dataset_arg)
             if set(ds_cases) != set(recorded_cases):
@@ -570,12 +624,18 @@ def main(argv):
             exp_sets = {c: set(rs) for c, rs in expected_case_rules.items()}
             if ds_sets != exp_sets:
                 raise ValueError("--dataset conflicts with recorded run plan rule applicability")
+            ds_sources = read_dataset_sources(dataset_arg)
+            if recorded_case_sources is not None and ds_sources != recorded_case_sources:
+                raise ValueError("--dataset conflicts with recorded run plan case sources")
             planned_cases = ds_cases
             planned_case_rules = expected_case_rules
+            case_sources = recorded_case_sources if recorded_case_sources is not None else ds_sources
         elif dataset_arg:
             planned_cases, planned_case_rules = read_dataset_plan(dataset_arg)
+            case_sources = read_dataset_sources(dataset_arg)
         else:
             planned_cases, planned_case_rules = recorded_cases, recorded_case_rules
+            case_sources = recorded_case_sources
         recorded_runs = run_meta.get("runs_per_case")
         recorded_case_runs = run_meta.get("case_runs")
         if recorded_runs is not None and runs_arg is not None and int(runs_arg) != int(recorded_runs):
@@ -593,7 +653,7 @@ def main(argv):
         s = summarize(read_results(opts[0]), rubric_bars, recorded, planned_cases, planned_runs,
                       strict_unexpected, expected_run_id=run_meta.get("run_id"),
                       rubric_kinds=merged_kinds, planned_case_rules=planned_case_rules,
-                      planned_case_runs=recorded_case_runs)
+                      planned_case_runs=recorded_case_runs, case_sources=case_sources)
         baseline = opt(opts, "--baseline")
         base = summarize(read_results(baseline), rubric_bars) if baseline else None
         if base is not None:

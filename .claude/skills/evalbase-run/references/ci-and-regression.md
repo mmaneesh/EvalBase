@@ -23,3 +23,12 @@ Rerun after any change to the prompt, the model, the retrieval index or the inpu
 Once the reruns are routine, call the same commands from CI on pull requests that touch the prompt or model
 settings. Code checks are cheap and can run every time. Model calls cost money: run the full set nightly or on
 demand, and the regression set on every change. Fail the build only on must-never failures from trusted graders.
+
+## After the baseline
+
+- **Next dataset version:** Review and mask production misses or near misses, then add them to `dataset/v2.csv` while keeping `v1.csv` and the original regression set runnable.
+- **Rerun triggers:** Follow the triggers in [Rerun steps](#rerun-steps) whenever the prompt, model, retrieval index, tools, or input format change.
+- **Track over time:** Record pass rate per rule, p95 latency, and token or dollar cost with the sample size for each run.
+- **Recheck judges:** Recalibrate with `evalbase-judge-check` (step 8) when the judge model, judge prompt, or feature output style changes.
+
+Example: a production booking miss where an agent booked a non-refundable fare after a "maybe" is masked, added as `BK-09` in `dataset/v2.csv` (`source=real`), and scored alongside the frozen `v1` regression set.
