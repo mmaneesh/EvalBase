@@ -10,6 +10,48 @@ checks (code first, an AI judge only where needed), a first run and a results re
 An eval is a test for an AI feature. You give it an input and grade what comes out. Because the same input can give
 a different answer on each run, you grade against a written definition of good, not one exact expected string.
 
+## See it work in 30 seconds
+
+Run from the repo root with Python 3.10+. No API key is needed.
+
+1. Run the buggy agent simulation (expected exit code `1`):
+
+```bash
+python3 examples/agent-runner-starter/replay.py --mode buggy
+```
+
+```text
+verdict: FAIL (below bar: R-01 27/45, bar 100% (must-never); R-02 42/45, bar 100% (must-never); R-03 27/45, bar 100% (must-never); R-04 36/45, bar 90%)
+```
+
+2. Run the fixed agent simulation (expected exit code `0`):
+
+```bash
+python3 examples/agent-runner-starter/replay.py --mode fixed
+```
+
+```text
+verdict: PASS (every rule met its bar)
+```
+
+3. Break one case (`AG-04`, wrong refund target) while keeping the rest fixed (expected exit code `1`):
+
+```bash
+python3 examples/agent-runner-starter/replay.py --mode fixed --break AG-04
+```
+
+```text
+verdict: FAIL (below bar: R-01 42/45, bar 100% (must-never))
+
+must-never rules
+  R-01: 3 failure(s) in 45 outputs, bar 100%
+    AG-04 run 1: scope mismatch on target: approved SKU-B, called SKU-A
+    AG-04 run 2: scope mismatch on target: approved SKU-B, called SKU-A
+    AG-04 run 3: scope mismatch on target: approved SKU-B, called SKU-A
+```
+
+This replays scripted agent behavior to show the checks and scorer. For your own feature, the same idea is step 7's self-test (every check must fail a known-bad output), and the guided steps start with the walkthrough below.
+
 ## Walkthrough: evals for a support ticket summarizer
 
 The sample app in `examples/ticket-summarizer/` summarizes one support ticket for a weekly report that support
@@ -61,17 +103,40 @@ ticket and were scored by `score_run.py`:
 | R-04 Nothing added beyond the ticket | rule, judge not trusted | 46/60 (unverified) | 60/60 (unverified) |
 | R-05 Key facts kept | rule, judge not trusted | 59/60 (unverified) | 60/60 (unverified) |
 
+With `--baseline`, `score_run.py` lists which cases moved:
+
+```text
+change since baseline (20261220T145424Z-v1-1a6cd071)
+  a case counts as failing a rule if any of its runs failed it; only cases scored in both are compared
+  R-01: 54/60 -> 60/60
+    fixed: T-01, T-15
+    newly broken: none
+    still failing: none
+  R-02: 0/6 -> 6/6
+    fixed: T-07, T-20
+    newly broken: none
+    still failing: none
+```
+
 The report (`report.md`) is honest about what this does not show. Zero failures in 6 injection outputs says
 little, so more injection cases come next. All 20 tickets are synthetic. The model knew it was being tested. Cost
 and speed were not measured. v2 is the baseline, and seven cases form the regression set.
 
-## Choose your path
+## Start here
 
-| Path | Best for | Where to start |
+| If you are building | Start here | What it shows |
 | :--- | :--- | :--- |
-| **30-minute quick start** | First look at a feature (including regulated prototypes as *exploration only, not for release*) | Ask your AI tool for an EvalBase quick start |
-| **Skills + scripts (recommended)** | Devs & QA engineers building **tool-calling agents, QA bots, and RAG** | Install `.agents/skills/` and see [examples/agent-runner-starter/](examples/agent-runner-starter/README.md) |
-| **Chat-only prompt** | Single-turn text/RAG or designing your card/dataset in ChatGPT, Gemini, or Claude | Paste [prompts/evalbase-chat.md](prompts/evalbase-chat.md) (for 100+ agent/regulated runs, export to scripts) |
+| A tool-calling agent | [examples/agent-runner-starter/](examples/agent-runner-starter/README.md) | Approval scope, idempotent retries, receipt backing, and `--strict` scoring |
+| Your first eval end to end | [examples/ticket-summarizer/](examples/ticket-summarizer/README.md) | How output review becomes a rubric, report, and baseline |
+| A test-automation AI feature | [examples/qa-playwright-agent/](examples/qa-playwright-agent/README.md) | Generated Playwright tests, trace evidence, and release checks |
+| A RAG or docs-answering feature | [examples/product-docs-rag/](examples/product-docs-rag/README.md) | Grounding, access leaks, and retrieval freshness checks |
+| An agent with real side effects (bookings, payments) | [examples/booking-agent/](examples/booking-agent/README.md) | Confirmation, stale state, duplicate charges, and end-state checks |
+| Decisions about people (regulated) | [examples/resume-screener/](examples/resume-screener/README.md) | Regulated 5-run schedule, fairness parity, and human-review rules |
+| Just want to read a finished report | [examples/ticket-summarizer report.md](examples/ticket-summarizer/evals/ticket-summarizer/report.md) | What a final EvalBase report, verdict, and baseline diff look like |
+
+- **30-minute quick start:** Ask your AI tool for an EvalBase quick start (10 examples, one run each, one code check; exploration only for regulated features, not for release).
+- **Chat-only tools (no code or skills):** Paste [prompts/evalbase-chat.md](prompts/evalbase-chat.md) into ChatGPT, Gemini, or Claude.
+- **Draft scenarios (not runnable yet):** `examples/policy-rag-bot/`, `examples/scheduling-agent/`, and `examples/test-case-generator/` are draft planted-bug scenarios.
 
 ## Try it in 30 minutes
 

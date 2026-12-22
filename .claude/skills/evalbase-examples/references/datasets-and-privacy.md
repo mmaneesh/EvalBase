@@ -39,6 +39,10 @@ that always acts.
 
 Balance near-duplicates that need different answers (two similar stories, one with a UI change and one without).
 
+Optional paired-case columns: `variant_of` (the `case_id` of the source row) and `variant_expect` (`same` or
+`different`). A `same` pair changes only something that should not matter (rewording, a swapped name, an extra
+detail); a `different` pair changes one thing that must flip the outcome (such as withdrawing approval).
+
 ## When to write a reference answer
 
 A reference answer is optional, and has no column of its own: write it at the end of `expected_outcome`, after

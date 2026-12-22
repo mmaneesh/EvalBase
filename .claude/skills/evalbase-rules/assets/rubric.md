@@ -6,10 +6,10 @@ rule means; step 7 fills in the Grader, Self-test and Trusted columns and each r
 
 Dataset <v1>. Agreed by <label owner> on <date>.
 
-| Rule | Kind | Bar | From failure type | Grader | Self-test | Trusted |
-|---|---|---|---|---|---|---|
-| <R-01> | must-never | <100%> | <leaks-contact-details> | <code: checks/checks.py `r01_no_account_number`> | <passed 2026-12-20> | yes |
-| <R-02> | rule | <90%> | <adds-diagnosis-or-advice> | <judge: judges/R-02-judge.md v1> | n/a | <not trusted yet> |
+| Rule | Kind | Bar | From failure type | Grader | Self-test | Trusted | Can't catch |
+|---|---|---|---|---|---|---|---|
+| <R-01> | must-never | <100%> | <leaks-contact-details> | <code: checks/checks.py `r01_no_account_number`> | <passed 2026-12-20> | yes | <new ID formats not in regex> |
+| <R-02> | rule | <90%> | <adds-diagnosis-or-advice> | <judge: judges/R-02-judge.md v1> | n/a | <not trusted yet> | <subtle tone shifts> |
 
 - **Kind:** `must-never` (one failure fails the run; never averaged) or `rule` (reported as a pass rate).
 - **Bar:** the lowest pass rate that counts as good enough, set here **before the first graded run**. Defaults:
@@ -22,6 +22,7 @@ Dataset <v1>. Agreed by <label owner> on <date>.
   known-good output and failed one known-bad output; a check with no passed self-test scores nothing.
 - **Trusted** (judges): `not trusted yet` until `evalbase-judge-check` records its agreement with human labels.
   Results from an untrusted judge are reported as unverified.
+- **Can't catch:** what this grader would miss, in one phrase. If a gap is a must-never risk, add a rule for it.
 
 ## <R-01>: <No account numbers or contact details>
 

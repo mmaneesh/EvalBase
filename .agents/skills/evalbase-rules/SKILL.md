@@ -76,9 +76,12 @@ agreed the rubric, and the progress table shows step 6 done.
 
 ## Step 7: Pick graders
 
-Fill in the grader for each rule in the same `rubric.md`: the table's Grader, Self-test and Trusted columns, and a
-**Grader** line in each rule's section. One file holds what each rule means and how it is graded. For each rule pick
-the cheapest grader that can decide it reliably, and say why in one line:
+Fill in the grader for each rule in the same `rubric.md`: the table's Grader, Self-test, Trusted and Can't catch columns, and a
+**Grader** line in each rule's section. One file holds what each rule means and how it is graded.
+
+- Write the **Can't catch** cell for every rule (what this grader would miss, in one phrase); if a gap is a must-never risk, add a rule for it.
+
+For each rule pick the cheapest grader that can decide it reliably, and say why in one line:
 
 1. **Code check** when a rule, a pattern or an inspection of state can decide it: format, required fields, a
    forbidden string, what an action changed, which tool was called, a trace order. Patterns:

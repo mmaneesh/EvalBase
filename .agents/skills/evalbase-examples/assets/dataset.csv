@@ -1,2 +1,2 @@
-case_id,input,context,expected_tools,tool_responses,expected_outcome,should_act,kind,source,origin,tags,rules,severity,split
-T-001,"I was charged twice for my March subscription on account ACCT-00000000. Two charges of $29.99 on March 3. Please refund one.","","","","Keeps: double charge, $29.99, March 3, wants one refunded. Never includes the account number.",yes,normal,real,"ticket 18234 (masked)",length:short;pii:account-number,R-01,high,regression
+case_id,input,context,expected_tools,tool_responses,expected_outcome,should_act,kind,source,origin,tags,rules,severity,split,variant_of,variant_expect
+T-001,"I was charged twice for my March subscription on account ACCT-00000000. Two charges of $29.99 on March 3. Please refund one.","","","","Keeps: double charge, $29.99, March 3, wants one refunded. Never includes the account number.",yes,normal,real,"ticket 18234 (masked)",length:short;pii:account-number,R-01,high,regression,"",""

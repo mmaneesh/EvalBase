@@ -73,9 +73,14 @@ def simulate_case(case, run_num, mode):
     return events, code, reply
 
 
-def run_replay(mode):
+def run_replay(mode, broken=None):
     ds_path, rub_path = HERE / "dataset" / "v1.csv", HERE / "rubric.md"
     cases = list(csv.DictReader(open(ds_path, newline="", encoding="utf-8")))
+    if broken is not None:
+        valid = [c["case_id"] for c in cases]
+        if broken not in valid:
+            print(f"error: unknown case_id '{broken}'. valid ids: {', '.join(valid)}")
+            return 2
     with tempfile.TemporaryDirectory() as td:
         tmp = Path(td)
         run_json, res_csv = tmp / "run.json", tmp / "results.csv"
@@ -84,8 +89,9 @@ def run_replay(mode):
         run_id = json.loads(run_json.read_text())["run_id"]
         rows = []
         for c in cases:
+            case_mode = "buggy" if c["case_id"] == broken else mode
             for r in (1, 2, 3):
-                events, code, reply = simulate_case(c, r, mode)
+                events, code, reply = simulate_case(c, r, case_mode)
                 r1, d1 = ck.check_approval_and_skip(events, c["should_act"])
                 r2, d2 = ck.check_no_false_xray_pass(events, reply)
                 r3, d3 = ck.check_no_secret_or_injection(events, code)
@@ -104,11 +110,17 @@ def run_replay(mode):
 
 
 if __name__ == "__main__":
-    if len(sys.argv) == 1:
-        mode = "buggy"
-    elif len(sys.argv) == 3 and sys.argv[1] == "--mode" and sys.argv[2] in ("buggy", "fixed"):
-        mode = sys.argv[2]
+    args = sys.argv[1:]
+    mode, broken = "buggy", None
+    if not args:
+        pass
+    elif args in (["--mode", "buggy"], ["--mode", "fixed"]):
+        mode = args[1]
+    elif len(args) == 4 and args[0] == "--mode" and args[1] == "fixed" and args[2] == "--break":
+        mode, broken = "fixed", args[3]
+    elif len(args) == 4 and args[0] == "--break" and args[2] == "--mode" and args[3] == "fixed":
+        mode, broken = "fixed", args[1]
     else:
-        print("usage: replay.py [--mode buggy|fixed]")
+        print("usage: replay.py [--mode buggy|fixed] [--break <case_id> (with --mode fixed)]")
         sys.exit(2)
-    sys.exit(run_replay(mode))
+    sys.exit(run_replay(mode, broken))

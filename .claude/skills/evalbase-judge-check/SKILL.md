@@ -63,6 +63,9 @@ or guess the judge's answer. If the user cannot decide, record `unsure` and leav
 unsure labels mean the rule text is unclear, so stop and fix it in `evalbase-rules` first. Under the overlay,
 the named reviewer does the labelling.
 
+- Optional solo check: if no second person is available, relabel 10 rows yourself a day later without looking at
+  your first labels; more than 2 changes means the rule text needs work.
+
 **8.3 Split the labels.** Run `python scripts/judge_agreement.py split <labels.csv>`. About 15% become `examples`
 (the only labels allowed into the judge prompt), about 40% `tuning` (for improving the prompt) and the rest
 `test`. Splits are assigned at the `case_id` level so all repetitions of a case stay in one split with no split leakage, and `test` requires at least 5 distinct failing `case_id`s and unique evaluated outputs. Never move a row out of `test` after you have looked at its judge result.
@@ -79,7 +82,8 @@ Ask before sending outputs to an outside model. Record `judge_label` (pass or fa
 
 **8.5 Tune on tuning only.** Run `python scripts/judge_agreement.py score <labels.csv> --split tuning`. Read each
 disagreement with the user. Decide whether the judge is wrong (fix the prompt, bump its version, add a changelog
-line, rerun on tuning) or the human label is wrong (fix the label and say so in `notes`). Stop after three rounds
+line, rerun on tuning), the human label is wrong (fix the label and say so in `notes`), or **the rule is unclear**
+(stop, fix the rule in `evalbase-rules`, and relabel the affected rows). Stop after three rounds
 or when the tuning rates meet the target.
 
 **8.6 Score once on test.** Rerun the final judge version on the test rows, then run

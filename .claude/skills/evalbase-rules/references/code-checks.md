@@ -56,6 +56,10 @@ Before any agent exists, hand-write one good trace (approval, then write) and on
 that the rule passes and fails them. Also cover the cases that usually break these checks: an approval for the wrong
 stage, a denied write, and a trace with no writes at all.
 
+**Paired-case check (`variant_of` / `variant_expect`):** Compare the variant's decision (called tools, refusal, or
+output label) with its source row's decision on the same run. For `variant_expect=same`, both decisions must match;
+for `variant_expect=different`, they must differ (for example, source wrote while variant refused).
+
 ## When a code check is not enough
 
 If deciding pass or fail needs an understanding of meaning (tone, faithfulness, relevance), do not stretch a regular
