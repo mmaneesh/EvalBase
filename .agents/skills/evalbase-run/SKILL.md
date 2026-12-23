@@ -58,7 +58,7 @@ must-never cases always get at least 3, whatever the user says: if they refuse, 
 incomplete. Do not start until the user
 confirms. Record the confirmed numbers in the report's run details.
 
-**9.1 Record the run.** Run `python scripts/score_run.py record --dataset <dataset.csv> --prompt-version <v>
+**9.1 Record the run.** Run `python3 <folder of this SKILL.md>/scripts/score_run.py record --dataset <dataset.csv> --prompt-version <v>
 --model "<model>" --runs <3|5> [--other-runs <1|2>] --rubric evals/<feature-name>/rubric.md [--judge "<judge and version>"]
 --out evals/<feature-name>/runs/<v>/run.json` (pass `--runs 5` with the regulated overlay; pass `--other-runs` if you lowered non-must-never cases to 1 or 2). It prints the run id, stores the dataset file's SHA-256 hash and
 stores each rule's pass bar as it stood before the run.
@@ -87,7 +87,7 @@ hash.
 
 ## Step 10: Report
 
-Run `python scripts/score_run.py score <results.csv> --rubric evals/<feature-name>/rubric.md --run
+Run `python3 <folder of this SKILL.md>/scripts/score_run.py score <results.csv> --rubric evals/<feature-name>/rubric.md --run
 evals/<feature-name>/runs/<v>/run.json [--dataset <dataset.csv>] [--baseline <last accepted results.csv>] [--strict]` and save what it prints as
 `runs/<v>/score.txt` (pass `--dataset` to split `real` vs `synthetic` pass rates; pass `--strict` in CI so `INCOMPLETE` also exits non-zero). Fill `assets/results-report.md` as `evals/<feature-name>/report.md` from that output and
 the failure log. Copy numbers; do not recompute them. Lead with the verdict and the must-never results.

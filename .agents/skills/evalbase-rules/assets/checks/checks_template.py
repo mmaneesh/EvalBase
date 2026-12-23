@@ -1,7 +1,8 @@
 """EvalBase code-check template. Standard library only. Copy to evals/<feature-name>/checks/checks.py and edit.
 
 Usage:
-  python checks/checks.py <dataset.csv> <outputs.csv> <run.json> <results.csv> [--judge <judge.csv> --trusted no]
+  python3 checks/checks.py <dataset.csv> <outputs.csv> <run.json> <results.csv> [--judge <judge.csv> --trusted no]
+  python3 checks/checks.py --quick <dataset.csv> <outputs.csv>
 
   dataset.csv  the eval dataset (needs case_id and input; other columns are available to checks)
   outputs.csv  case_id,run,output (one row per case per run)
@@ -20,6 +21,7 @@ import sys
 
 # --- checks: replace these two examples with one function per code-graded rule in your rubric -----------------
 
+SAMPLE_CHECKS = True  # set to False once you have replaced them with your own
 ACCOUNT = re.compile(r"\bACCT-\d+\b")  # <your sensitive-data pattern>
 
 
@@ -80,7 +82,53 @@ def grade(cases, outputs, run_id):
     return rows
 
 
+def run_quick(dataset_path, outputs_path):
+    broken = selftest()
+    if broken:
+        print(f"error: self-test missing or failed for {', '.join(broken)}; nothing scored")
+        return 1
+    cases = {r["case_id"]: r for r in read_csv(dataset_path)}
+    outputs = read_csv(outputs_path)
+    if not outputs:
+        print("error: no outputs to check")
+        return 2
+    for out in outputs:
+        if out["case_id"] not in cases:
+            print(f"error: {out['case_id']} is in the outputs but not in the dataset")
+            return 2
+    passes, total = 0, 0
+    for out in outputs:
+        if not (out.get("output") or "").strip():
+            total += 1
+            print(f"{out['case_id']}  FAIL  no output")
+            continue
+        case = cases[out["case_id"]]
+        for rule_id, (_, check) in CHECKS.items():
+            result, detail = check(case, out["output"])
+            if result != "na":
+                total += 1
+                if result == "pass":
+                    passes += 1
+            print(f"{out['case_id']}  {rule_id}  {result.upper()}  {detail}")
+    print(f"{passes}/{total} passed")
+    if len(outputs) == 1:
+        print("One output checked. This does not tell you how often it happens.")
+    elif len(outputs) == len({o["case_id"] for o in outputs}):
+        print("First look: 1 run per case. Not a baseline.")
+    else:
+        print("First look. Not a baseline.")
+    return 0
+
+
 def main(argv):
+    if globals().get("SAMPLE_CHECKS", False):
+        print("error: these are still the sample checks. Replace them with a check for your feature, then set SAMPLE_CHECKS = False.")
+        return 2
+    if len(argv) >= 2 and argv[1] == "--quick":
+        if len(argv) != 4:
+            print(__doc__)
+            return 2
+        return run_quick(argv[2], argv[3])
     if len(argv) < 5:
         print(__doc__)
         return 2

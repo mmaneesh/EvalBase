@@ -49,14 +49,19 @@ confirm instead (spreadsheet filters work; so does reading the rows aloud).
 ## Start
 
 Ask: "Do you have an `evals/README.md` from an earlier session? Paste it." If yes, read its progress table, say in
-two or three lines which steps are done and what is next, and offer the next step. If no, say in two sentences what
-they will have at the end, and offer a **30-minute quick start** (10 real examples, one run each, read every output,
-one check for the one thing it must never do, a one-page report; steps stay "not started") or the full path. If the
-regulated question (step 1) is yes or unknown, the 30-minute quick start is **exploration only (not for release)** —
-stamp the report so, and require the full path for any release verdict. For multi-step agents or regulated 5x runs,
-advise designing the card/dataset/rubric here and running the Python scripts instead of pasting 100+ traces by hand. If a step is asked for before its files exist, go
-back to the missing step. If the feature has never run, mark failure types and rules `hypothesized`. For a second
-feature, repeat steps 2 and 3 and list it.
+two or three lines what was saved, which steps are done, and the next unfinished action, and offer the next step. If
+no, start with a **first check on one output**: read any pasted files, say in 2 to 3 sentences what the feature does,
+ask for one input and output (masked), ask the regulated question (`yes` or `unknown` means exploration only), read
+the output together before proposing a check, apply one check by hand (or record `read by <name>`), save `Q-01` and
+`evals/README.md` (all steps `not started`), end with result, evidence, what the check can't see, next action, and
+`One output checked. This does not tell you how often it happens.`, then offer the **30-minute quick start** (9 more
+real examples, one run each, read every output, confirm or replace the first-guess rule, one check, a one-page
+report; steps stay "not started") or the full path. If the regulated question (step 1) is yes or unknown, the
+30-minute quick start is **exploration only (not for release)**; stamp the report so, and require the full path for
+any release verdict. For multi-step agents or regulated 5x runs, advise designing the card, dataset, and rubric here
+and running the Python scripts instead of pasting 100+ traces by hand. If a step is asked for before its files
+exist, go back to the missing step. If the feature has never run, mark failure types and rules `hypothesized`. For a
+second feature, repeat steps 2 and 3 and list it.
 
 ## Step 1: Set up
 

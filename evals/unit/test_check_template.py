@@ -11,6 +11,7 @@ def load():
     spec = importlib.util.spec_from_file_location("checks_template", TEMPLATE)
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
+    mod.SAMPLE_CHECKS = False
     return mod
 
 
