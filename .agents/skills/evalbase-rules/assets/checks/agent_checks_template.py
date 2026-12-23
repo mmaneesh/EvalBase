@@ -23,7 +23,7 @@ def _import_trace_patterns():
         from trace_patterns import load_traces, no_write_before_approval
         return load_traces, no_write_before_approval
     except ModuleNotFoundError:
-        print("error: trace_patterns.py not found; install EvalBase skills with: python3 scripts/install.py --tool claude --scope user")
+        print("error: trace_patterns.py not found; install EvalBase skills with: npx skills add mmaneesh/EvalBase -y (or python3 scripts/install.py --tool claude --scope user)")
         sys.exit(2)
 
 

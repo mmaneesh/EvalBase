@@ -50,15 +50,16 @@
   svg { display: block; width: 100%; min-width: 980px; height: auto; }
   .lane-box { fill: var(--lane); stroke: var(--lane-stroke); }
   .lane-box.ex { stroke-dasharray: 5 4; stroke: var(--stop); stroke-opacity: .55; }
-  .lane-label { font: 10.5px var(--mono); fill: var(--muted); letter-spacing: .04em; }
+  .lane-label { font: 12px var(--mono); fill: var(--muted); letter-spacing: .04em; }
   .lane-label.ex { fill: var(--stop); }
-  .phase-label { font: 10px var(--mono); fill: var(--muted); text-anchor: middle; letter-spacing: .06em; }
+  .phase-label { font: 12px var(--mono); fill: var(--muted); text-anchor: middle; letter-spacing: .06em; }
+  .lane-note { font: 12px var(--mono); fill: var(--muted); }
   .phase-line { stroke: var(--lane-stroke); }
   .node { cursor: pointer; transition: opacity .25s; outline: none; }
   .node rect.box { fill: var(--node); stroke-width: 1.4; rx: 9; }
   .node.skill rect.box { fill: var(--node-skill); }
-  .node .t { font: 600 11px var(--mono); fill: var(--text); text-anchor: middle; }
-  .node .s { font: 9.5px var(--mono); fill: var(--muted); text-anchor: middle; }
+  .node .t { font: 600 13px var(--mono); fill: var(--text); text-anchor: middle; }
+  .node .s { font: 11.5px var(--mono); fill: var(--muted); text-anchor: middle; }
   .node .ic { rx: 3; }
   .node .star { font: 700 11px var(--mono); fill: var(--star); }
   .node.lit rect.box, .node:focus rect.box { filter: drop-shadow(0 0 7px var(--glow)); stroke-width: 2; }
@@ -69,8 +70,8 @@
   .edge.script path.line { stroke: var(--script); stroke-dasharray: 4 4; }
   .edge.you path.line { stroke: var(--you); }
   .edge.stop path.line { stroke: var(--stop); stroke-dasharray: 6 4; }
-  .edge .lbl-bg { fill: var(--bg); opacity: .9; }
-  .edge .lbl { font: 9px var(--mono); fill: var(--muted); }
+  .edge .lbl-bg { fill: var(--bg); }
+  .edge .lbl { font: 10.5px var(--mono); fill: var(--muted); }
   .flow { fill: none; stroke-width: 2.2; stroke-dasharray: 3 11; stroke-linecap: round; opacity: 0; }
   .motion .edge.lit .flow { opacity: 1; animation: march .8s linear infinite; }
   @keyframes march { to { stroke-dashoffset: -14; } }
@@ -108,7 +109,7 @@
     <button id="theme" aria-label="Switch light or dark">Light</button>
   </div>
 </header>
-<p class="sub">Start with <b>evalbase</b> and it hands off, one skill at a time, until you have a first run and a report. Hover a step or a file to see what feeds it, what comes out, and how to read it. Click to pin. The example is a hotel booking agent.</p>
+<p class="sub">Start with one check on one real output. When you need a release verdict, <b>evalbase</b> hands off, one skill at a time, until you have a run and a report. Hover a step or a file to see what feeds it, what comes out, and how to read it. Click to pin. The example is a hotel booking agent.</p>
 
 <div class="legend" aria-hidden="true">
   <span><b style="border-color:var(--you)"></b>You</span>
@@ -120,7 +121,7 @@
 </div>
 
 <div class="layout">
-  <div class="stage" id="stage"><svg id="svg" viewBox="0 0 1340 690" role="img" aria-labelledby="svgTitle"><title id="svgTitle">EvalBase flow: you start, six skills run eleven steps in order, each writes files in evals/, scripts check and count, and loops send work back when a new failure appears or a judge is not trusted.</title></svg></div>
+  <div class="stage" id="stage"><svg id="svg" viewBox="0 -82 1340 768" role="img" aria-labelledby="svgTitle"><title id="svgTitle">EvalBase flow: you start with one check on one output, can grow it to a 10-example quick start, and take the full path when you need a release verdict. On the full path six skills run eleven steps in order, each writes files in evals/, scripts check and count, and loops send work back when a new failure appears or a judge is not trusted.</title></svg></div>
   <aside>
     <div class="card" id="detail" aria-live="polite">
       <h2>Hover any box</h2>
@@ -148,15 +149,16 @@
     <li>A must-never rule fails the run on one failure</li>
     <li>Nothing leaves your machine without asking</li></ul></div>
 </div>
-<footer>Reflects the skills on the feat/judge-path branch. Every step ends with three lines: Done, Open, Next. Full guide: docs/user-journey.md.</footer>
+<footer>Every step ends with three lines: Done, Open, Next. Full guide: docs/user-journey.md.</footer>
 
 <script>
 (() => {
   const NS = 'http://www.w3.org/2000/svg';
   const CX = [170, 375, 580, 785, 990, 1195];
-  const ROW = { you: 130, skill: 235, f0: 330, f1: 400, script: 505, loop: 612 };
+  const ROW = { first: -24, you: 130, skill: 235, f0: 330, f1: 400, script: 505, loop: 612 };
   const W = 160, H = 46;
   const LANES = [
+    { id: 'first', label: '00 FIRST LOOK', y: -70, h: 92 },
     { id: 'you', label: '01 YOU', y: 85, h: 92 },
     { id: 'skill', label: '02 SKILLS', y: 189, h: 92 },
     { id: 'files', label: '03 FILES IN EVALS/', y: 291, h: 156 },
@@ -167,7 +169,11 @@
 
   // kind: you | skill | file | script | stop
   const N = {
-    start:   { kind: 'you', c: 0, r: 'you', t: 'You start', s: '"help me eval it"' },
+    start:   { kind: 'you', c: 0, r: 'first', t: 'You start', s: 'paste one message' },
+    first:   { kind: 'skill', c: 1, r: 'first', t: 'First check', s: '1 output, 1 check' },
+    quick:   { kind: 'skill', c: 2, r: 'first', t: 'Quick start', s: '10 examples, 30 min' },
+    qreport: { kind: 'file', c: 3, r: 'first', t: 'quick-report.md', s: 'first look' },
+    confirm: { kind: 'you', c: 0, r: 'you', t: 'You confirm', s: 'feature and risks' },
     sources: { kind: 'you', c: 1, r: 'you', t: 'You bring examples', s: 'logs, tickets, chats' },
     notes:   { kind: 'you', c: 2, r: 'you', t: 'You read outputs', s: 'one note each' },
     agree:   { kind: 'you', c: 3, r: 'you', t: 'You agree rules', s: 'pass if / fail if' },
@@ -209,11 +215,16 @@
   };
   const E = [
     // main path
-    ['start', 's1', 'emphasis', [A('start', 'b'), A('s1', 't')]],
+    ['start', 'first', 'emphasis', [A('start', 'r'), A('first', 'l')]],
+    ['first', 'quick', 'emphasis', [A('first', 'r'), A('quick', 'l')]],
+    ['quick', 'qreport', 'files', [A('quick', 'r'), A('qreport', 'l')]],
+    ['first', 'confirm', 'emphasis', [A('first', 'b'), [375, 40], [62, 40], [62, 130], A('confirm', 'l')]],
+    ['quick', 'confirm', 'emphasis', [A('quick', 'b'), [580, 40], [62, 40], [62, 130], A('confirm', 'l')], 'full path: when you need a release verdict', [222, 40]],
+    ['confirm', 's1', 'emphasis', [A('confirm', 'b'), A('s1', 't')]],
     ['s1', 's4', 'emphasis', [A('s1', 'r'), A('s4', 'l')]],
     ['s4', 's5', 'emphasis', [A('s4', 'r'), A('s5', 'l')]],
     ['s5', 's67', 'emphasis', [A('s5', 'r'), A('s67', 'l')]],
-    ['s67', 's8', 'emphasis', [A('s67', 'r'), A('s8', 'l')], 'if judges'],
+    ['s67', 's8', 'emphasis', [A('s67', 'r'), A('s8', 'l')]],
     ['s8', 's9', 'emphasis', [A('s8', 'r'), A('s9', 'l')]],
     ['s9', 'score', 'emphasis', [A('s9', 'r'), [1312, 235], [1312, 505], A('score', 'r')], 'grades'],
     ['score', 'results', 'emphasis', [A('score', 't'), A('results', 'b')]],
@@ -237,7 +248,7 @@
     ['rubric', 'gplan', 'files', [A('rubric', 'b'), A('gplan', 't')], 'graded by'],
     ['label', 'labels', 'files', [A('label', 'r'), [1082, 130], [1082, 330], A('labels', 'r')]],
     // scripts
-    ['pii', 'dataset', 'script', [A('pii', 'l'), [286, 505], [286, 330], A('dataset', 'l')], 'scans'],
+    ['pii', 'dataset', 'script', [A('pii', 'l'), [286, 505], [286, 330], A('dataset', 'l')], 'scans', [286, 453]],
     ['count', 'ftypes', 'script', [A('count', 't'), A('ftypes', 'b')], 'counts'],
     ['gplan', 'selftest', 'script', [A('gplan', 'b'), A('selftest', 't')], 'proves checks'],
     ['labels', 'jagree', 'script', [A('labels', 'b'), A('jagree', 't')], 'split, score'],
@@ -249,13 +260,17 @@
     ['newtype', 's5', 'stop', [A('newtype', 't', 12), [694.5, 246], A('s5', 'r', 11)]],
     ['decide', 's9', 'stop', [A('decide', 'b'), A('s9', 't')], 'rerun'],
   ];
-  const MAIN = ['start', 's1', 's4', 's5', 's67', 's8', 's9', 'score', 'results', 'report', 'decide'];
+  const MAIN = ['start', 'first', 'quick', 'confirm', 's1', 's4', 's5', 's67', 's8', 's9', 'score', 'results', 'report', 'decide'];
   const LOOPS = ['newtype', 'untrust', 'decide', 's9', 's5', 'score', 'jagree', 'report', 's67'];
   const READ = ['readme', 'card', 'rubric', 'report'];
-  const TOUR = ['start', 's1', 'readme', 'card', 's4', 'dataset', 's5', 'flog', 'ftypes', 's67', 'rubric', 'gplan', 's8', 'labels', 's9', 'results', 'report', 'decide'];
+  const TOUR = ['start', 'first', 'quick', 'confirm', 's1', 'readme', 'card', 's4', 'dataset', 's5', 'flog', 'ftypes', 's67', 'rubric', 'gplan', 's8', 'labels', 's9', 'results', 'report', 'decide'];
 
   const D = {
-    start: { kind: 'You', what: 'You ask your AI tool for help with evals, in plain words. EvalBase checks for evals/README.md: if it exists it tells you where you left off; if not it says what you will have at the end and starts step 1. Short on time? Ask for the 30-minute quick start.', asks: [], writes: [], read: '' },
+    start: { kind: 'You', what: 'You paste one message into your AI tool. EvalBase looks for evals/README.md: if it exists, it tells you where you left off. If not, it starts with one check on one real output.', asks: [], writes: [], read: 'You can ask for the 10-example quick start or the full path instead.' },
+    first: { kind: 'First look · before step 1', what: 'Reads your project, says what it thinks the feature does, reads one real output with you, then runs one check, or records your own pass or fail when code cannot judge it.', asks: ['Is this what the feature does?', 'One real output, and the input that produced it', 'What is worth checking here?'], writes: ['evals/README.md', 'dataset/quick-v0.csv', 'runs/quick-v0/outputs.csv', 'checks/checks.py (if code can check it)'], read: 'One output does not tell you how often a problem happens, so there is no verdict here.' },
+    quick: { kind: 'First look · about 30 minutes', what: 'Keeps the first check and adds nine more inputs, one run each. You read every output, then confirm or replace the rule.', asks: ['Nine more inputs', 'Keep the first rule, or replace it with something you just saw?'], writes: ['dataset/quick-v0.csv', 'runs/quick-v0/outputs.csv', 'quick-report.md'], read: 'Optional. The full path reuses everything it writes. For regulated features it is exploration only.' },
+    qreport: { kind: 'File · quick start', what: 'One page: what was checked, what was found, and what was skipped.', asks: [], writes: [], read: 'Read the counts and the top failure type. It is a first look, not a baseline and not a release verdict.' },
+    confirm: { kind: 'You · steps 1 to 3', what: 'You correct the summary of your feature and fill the gaps: who uses it, what a bad answer costs, and what it must never do.', asks: [], writes: [], read: '' },
     sources: { kind: 'You · step 4', what: 'You point to where real inputs live: production logs, tickets, transcripts, manual tries. The richest source first.', asks: ['Which real sources exist?', 'What does a good output do for this case? (when not obvious)'], writes: [], read: '' },
     notes: { kind: 'You · step 5', what: 'The label owner reads each output and writes a free note, or "no problem found". EvalBase may draft notes, but you correct them. Only the first failure per output is recorded.', asks: ['What went wrong here, if anything?', 'Approve, rename or split the proposed failure types', 'Decide each type: fix now, eval, must-never or watch', 'Agree the top three'], writes: ['failure-log.csv'], read: '' },
     agree: { kind: 'You · step 6', what: 'One rule at a time, you agree the pass and fail wording, which cases it applies to, a real passing and failing example, and why it matters.', asks: ['Would you and a colleague label the failing example the same way?'], writes: ['rubric.md'], read: '' },
@@ -315,6 +330,9 @@
     t.textContent = l.label;
   }
 
+  el('text', { class: 'lane-note', x: 1092, y: -28, 'text-anchor': 'middle' }).textContent = 'A first look, not a release verdict.';
+  el('text', { class: 'lane-note', x: 1092, y: -10, 'text-anchor': 'middle' }).textContent = 'Stop here, or carry on below.';
+
   // Rounded orthogonal path through points
   const pathD = (pts) => {
     const r = 8;
@@ -346,8 +364,8 @@
         if (len > best) { best = len; bi = k; }
       }
       const [mx, my] = at || [(pts[bi][0] + pts[bi + 1][0]) / 2, (pts[bi][1] + pts[bi + 1][1]) / 2];
-      const w = label.length * 5.6 + 8;
-      el('rect', { class: 'lbl-bg', x: mx - w / 2, y: my - 7, width: w, height: 13, rx: 3 }, g);
+      const w = label.length * 6.4 + 8;
+      el('rect', { class: 'lbl-bg', x: mx - w / 2, y: my - 8, width: w, height: 15, rx: 3 }, g);
       el('text', { class: 'lbl', x: mx, y: my + 3, 'text-anchor': 'middle' }, g).textContent = label;
     }
     edgeEls.push({ from, to, g });
@@ -358,7 +376,7 @@
     const x = nx(id) - W / 2, y = ny(id) - H / 2;
     const g = el('g', { class: 'node ' + n.kind, tabindex: 0, role: 'button', 'aria-label': `${n.t}: ${n.s}`, 'data-id': id });
     el('rect', { class: 'box', x, y, width: W, height: H, stroke: colour[n.kind], rx: 9 }, g);
-    el('rect', { class: 'ic', x: x + 7, y: y + 7, width: 7, height: 7, fill: colour[n.kind], opacity: .8 }, g);
+    el('rect', { class: 'ic', x: x + 5, y: y + 5, width: 5, height: 5, fill: colour[n.kind], opacity: .8 }, g);
     el('text', { class: 't', x: nx(id), y: y + 20 }, g).textContent = n.t;
     el('text', { class: 's', x: nx(id), y: y + 35 }, g).textContent = n.s;
     if (n.star) el('text', { class: 'star', x: x + W - 15, y: y + 15 }, g).textContent = '★';
