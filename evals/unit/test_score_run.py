@@ -675,3 +675,20 @@ def test_unverified_failures_separated_and_printed_once(tmp_path, capsys):
     assert "R-03 C-3 (run 1): untrusted judge fail" in unv_block
     assert out.count("pii leak") == 1
     assert "failing cases:" not in out
+
+
+def test_mixed_code_and_judge_on_same_must_never_rule_sorts_by_row(tmp_path, capsys):
+    p = tmp_path / "mixed_same_rule.csv"
+    write(p, [
+        row("C-1", 1, "R-01", "must-never", "fail", grader="code", trusted="yes", detail="code caught leak"),
+        row("C-2", 1, "R-01", "must-never", "fail", grader="judge", trusted="yes", detail="judge caught note"),
+    ])
+    assert sr.main(["x", "score", str(p)]) == 1
+    out = capsys.readouterr().out
+    assert "failures seen" in out
+    assert "reported by an unverified grader (check by hand)" in out
+    seen_block = out[out.index("failures seen"):out.index("reported by an unverified grader (check by hand)")]
+    unv_block = out[out.index("reported by an unverified grader (check by hand)"):out.index("coverage gaps")]
+    assert "R-01 C-1 (run 1): code caught leak" in seen_block
+    assert "C-2" not in seen_block
+    assert "R-01 C-2 (run 1): judge caught note" in unv_block

@@ -465,8 +465,18 @@ def print_summary(s, base=None, strict=False):
     diff = compare(s, base) if base else None
     line = verdict_line(s, diff)
     print(f"verdict: {line}")
-    trusted_failures = [(rid, r["fail_rows"]) for rid, r in s["rules"].items() if r["fail_rows"] and r["trusted"]]
-    unverified_failures = [(rid, r["fail_rows"]) for rid, r in s["rules"].items() if r["fail_rows"] and not r["trusted"]]
+    trusted_failures, unverified_failures = [], []
+    for rid, r in s["rules"].items():
+        if not r["fail_rows"]:
+            continue
+        t_rows = [row for row in r["fail_rows"]
+                  if row["trusted"] == "yes" and not (r["kind"] == "must-never" and row["grader"] == "judge")]
+        u_rows = [row for row in r["fail_rows"]
+                  if not (row["trusted"] == "yes" and not (r["kind"] == "must-never" and row["grader"] == "judge"))]
+        if t_rows:
+            trusted_failures.append((rid, t_rows))
+        if u_rows:
+            unverified_failures.append((rid, u_rows))
     _print_failure_rows("failures seen", trusted_failures)
     _print_failure_rows("reported by an unverified grader (check by hand)", unverified_failures)
     thin_by_rule = defaultdict(list)

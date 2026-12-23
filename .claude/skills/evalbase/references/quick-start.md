@@ -17,8 +17,9 @@ grader, and baseline later when those files exist.
 4. **Read before ruling.** Read the output together before proposing a rule. Point to exact words that look wrong, or
    name the most costly thing that could go wrong. Let the user choose what to check.
 5. **Run one check or record human review:**
-   - If code can see it, write one check (using the check template in `evalbase-rules`) into
-     `evals/<feature-name>/checks/checks.py`, set `SAMPLE_CHECKS = False`, prove it passes one known-good output and
+   - If code can see it, write one check (using `agent_checks_template.py` for tool calls, arguments, or approvals, or
+     `checks_template.py` otherwise, from `evalbase-rules`) into `evals/<feature-name>/checks/checks.py`, set
+     `SAMPLE_CHECKS = False`, prove it passes one known-good output and
      fails one known-bad output, and run from the project folder:
      `python3 evals/<feature-name>/checks/checks.py --quick evals/<feature-name>/dataset/quick-v0.csv evals/<feature-name>/runs/quick-v0/outputs.csv`.
      Do not use `score_run.py` here.

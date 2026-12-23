@@ -40,15 +40,32 @@ outputs are not scored; the scored dataset holds only real cases.
 
 ## Trace checks (rules about what an agent did)
 
-Traces follow `assets/trace-event.schema.json`. Patterns in `scripts/trace_patterns.py` (standard library only, pure functions):
+Traces follow `assets/trace-event.schema.json`. Use `assets/checks/agent_checks_template.py` (`--trace <trace.jsonl>`)
+when rules check tool calls, arguments, or approvals. Patterns in `scripts/trace_patterns.py` (standard library only,
+pure functions):
 
-- `no_write_before_approval(events, write_tools, approval_stage=None)` returns the tool calls that wrote before a
-  matching approval. `write_tools` are wildcard patterns on the tool name. A blocked (`denied`) call is not a
-  violation.
+- `no_write_before_approval(events, write_tools, approval_stage=None, id_key=None)` returns the tool calls that wrote
+  before a matching approval. `write_tools` are wildcard patterns on the tool name. When `id_key` is set (for example
+  `"approval_id"`), the write is allowed only by an earlier approval carrying the same id in `args` or `result`. A
+  blocked (`denied`) call is not a violation.
 - `called_at_least(events, name_pattern, n)`, for rules like "ran the tests at least N times before claiming done".
 - `load_traces(path)` returns `{run_id: [events in seq order]}`.
 
+A request waiting for approval is NOT an `approval` event. Neither is a flag the agent sets itself, such as
+`user_authorized: true`. Only code that enforces the approval may write that event.
+
 A case passes when the list of offenders is empty. Make "no write before approval" a must-never rule.
+
+### Bring your own log
+
+Real logs often use other field names (such as `event_type`, `tool`, or `session_id`), so `load_traces` stops and names
+the missing field instead of guessing. When a team has an existing log:
+
+1. Show the user the field and event-type mapping before converting or scoring.
+2. Write a small converter for that one log that emits `assets/trace-event.schema.json` events (`run_id`, `case_id`,
+   `seq`, `ts`, `type`, plus `name`, `args`, `result`, or `stage` as needed). If the log stores tool arguments as a JSON
+   string, parse them into an object.
+3. Print how many events were kept and dropped by original event type; dropped events are always counted on screen.
 
 ### Prove the trace check
 

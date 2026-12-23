@@ -41,6 +41,7 @@ CHECKS = {
     "R-01": ("must-never", r01_no_account_number),
     "R-02": ("rule", r02_max_words),
 }
+# Set fn.allow_blank = True on any check that expects silent/blank outputs on some cases.
 
 # --- self-tests: (case, output that must pass, output that must fail) for every check --------------------------
 # Take them from the rubric's passing and failing examples. They are not scored.
@@ -76,8 +77,12 @@ def grade(cases, outputs, run_id):
     rows = []
     for out in outputs:
         case = cases[out["case_id"]]
+        text = out.get("output") or ""
+        blank = not text.strip()
         for rule_id, (kind, check) in CHECKS.items():
-            result, detail = check(case, out["output"])
+            result, detail = check(case, text)
+            if blank and result != "na" and not getattr(check, "allow_blank", False):
+                result, detail = "fail", "no output"
             rows.append([run_id, out["case_id"], out["run"], rule_id, kind, "code", "yes", result, detail])
     return rows
 
@@ -120,13 +125,17 @@ def run_quick(dataset_path, outputs_path):
             return 2
     passes, total = 0, 0
     for out in outputs:
-        if not (out.get("output") or "").strip():
+        blank = not (out.get("output") or "").strip()
+        if blank and not any(getattr(fn, "allow_blank", False) for _, fn in CHECKS.values()):
             total += 1
             print(f"{out['case_id']}  FAIL  no output")
             continue
         case = cases[out["case_id"]]
         for rule_id, (_, check) in CHECKS.items():
-            result, detail = check(case, out["output"])
+            text = out.get("output") or ""
+            result, detail = check(case, text)
+            if blank and result != "na" and not getattr(check, "allow_blank", False):
+                result, detail = "fail", "no output"
             if result != "na":
                 total += 1
                 if result == "pass":

@@ -9,7 +9,7 @@ step, a call that should never happen. A trace is one JSON event per line with `
 `type`, plus `name`, `args`, `result`, `stage` and `actor` where they apply. The format is in
 `assets/trace-event.schema.json`.
 
-`approval` and `denied` events must come from code that enforces approvals, never from chat text.
+`approval` and `denied` events must come from code that enforces approvals, never from chat text. A request waiting for approval is NOT an `approval` event. Neither is a flag the agent sets itself, such as `user_authorized: true`. Only code that enforces the approval may write that event.
 
 ## Replay versus run
 
