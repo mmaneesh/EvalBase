@@ -9,7 +9,8 @@ looks like. They are not from a real run. For a finished example with real numbe
 walkthrough in the [README](../README.md) and its files in `examples/ticket-summarizer/`.
 
 [Open the interactive flowchart](diagrams/evalbase-journey.html): hover a step or a file to see what feeds it, what
-comes out of it, and how to read it.
+comes out of it, and how to read it. The HTML page is interactive when downloaded and opened in a browser; GitHub
+shows only its source.
 
 ## Contents
 
@@ -96,26 +97,27 @@ data, and text from outside (room descriptions, policy text) that could carry pl
 
 ## Step 0: Install
 
-In your project folder, run `python scripts/install.py --tool claude` (Claude Code) or `--tool agents` (Codex, Gemini
-CLI, Copilot, Antigravity). It copies the six skill folders and nothing else, and refuses to replace an installed one
-without `--force`. `--scope user` installs for every project; `--zip <file>` builds a zip for people without Python.
-In a chat app with no files or code (ChatGPT and others), paste `prompts/evalbase-chat.md` instead: it runs the same 11
-steps, and you keep the files it writes.
+In your project folder, run `npx skills add mmaneesh/EvalBase -y` (or with Python instead of Node:
+`python3 ../EvalBase/scripts/install.py --tool claude` for Claude Code or `--tool agents` for Codex, Gemini CLI,
+Copilot, Antigravity). It copies the six skill folders and nothing else, and `install.py` refuses to replace an
+installed one without `--force`. `--scope user` installs for every project; `--zip <file>` builds a zip for people
+without Python. In a chat app with no files or code (ChatGPT and others), paste `prompts/evalbase-chat.md` instead:
+it runs the same 11 steps, and you keep the files it writes.
 
 ## Before step 1: where are we?
 
-You start by asking your AI tool something like "help me write evals for my booking agent". The `evalbase` skill
-loads and first looks for `evals/README.md` in your project.
+You start by pasting the EvalBase prompt into your AI tool. The `evalbase` skill loads and first looks for
+`evals/README.md` in your project.
 
-- **No `evals/README.md`:** a new start. EvalBase tells you in two sentences what you will have at the end (20 to 30
-  real examples, a written definition of good and bad, checks, a first run and a report) and that it will ask one
-  question at a time. Then step 1 begins.
+- **No `evals/README.md`:** a new start. EvalBase starts with **one check on one real output**: it reads your project
+  files, says what it thinks the feature does, asks for one real output, reads it with you, and runs one code check
+  (or records your own pass/fail). From there it offers the **10-example quick start** or the **full 11-step path**.
 - **`evals/README.md` exists:** a return visit. EvalBase reads the progress table and tells you in two or three lines
   which steps are done, for which feature, and what comes next. It does not redo a finished step unless you ask.
-- **You want a first look** ("just try it", "quick start", about 30 minutes): EvalBase follows the quick start
-  instead (`references/quick-start.md`): 10 examples, one run each, one code check and a one-page
-  `quick-report.md`. Everything it writes is reused by the full path. It stops and switches to the full path if the
-  feature touches money or personal data, so the booking agent would go straight to the full path.
+- **You want a 30-minute first look** ("quick start"): EvalBase follows `references/quick-start.md`: 10 examples, one
+  run each, one code check and a one-page `quick-report.md`. Everything it writes is reused by the full path. For
+  regulated features (money, health, legal, hiring, or sensitive personal data), the quick start is exploration only
+  and cannot produce a release verdict.
 
 ## Step 1: Set up
 
