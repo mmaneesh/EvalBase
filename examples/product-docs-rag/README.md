@@ -1,5 +1,7 @@
 # Example: Product Docs RAG Chatbot (`product-docs-rag`)
 
+> Note: This agent is scripted by `case_id`. Editing a request's text in `dataset/v1.csv` changes nothing. To check your own output, use the `evalbase` skill on your feature. See "Test my feature" in the EvalBase README.
+
 A runnable RAG + Chatbot example answering product/internal-doc questions with retrieved chunks.
 
 ## Replay Commands

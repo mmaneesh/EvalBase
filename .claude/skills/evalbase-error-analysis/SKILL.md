@@ -60,7 +60,7 @@ Method: `references/error-analysis.md`. Ask the label owner to take part: the no
    call, tool result, or reply.
 3. **Group.** Only after the owner has confirmed every note, propose failure types, starting from the feature
    card's playbook items. The owner approves, renames or splits them. Fill `failure_type` on every row.
-4. **Count.** Run this skill's `scripts/count_failures.py` on the failure log, or count rows by hand, and show the
+4. **Count.** Run `python3 <folder of this SKILL.md>/scripts/count_failures.py evals/<feature-name>/failure-log.csv`, or count rows by hand, and show the
    printed counts as they are.
 5. **Saturation.** Say whether the last 10 outputs added a new type. If they did, collect another batch of 10 examples
    before locking the failure types.

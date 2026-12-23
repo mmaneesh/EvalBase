@@ -76,7 +76,7 @@ Method: `references/datasets-and-privacy.md`. Work through these in order.
    label owner approves, edits or drops each batch before the next. Mark them `source=synthetic`.
 6. **Tag.** Give each row the playbook's dimensions as tags, a severity and a split (most rows `regression`).
 7. **Scan.** If you can run code, run this skill's `scripts/pii_scan.py` on the feature folder:
-   `python <folder of this SKILL.md>/scripts/pii_scan.py evals/<feature-name>/`. Stop
+   `python3 <folder of this SKILL.md>/scripts/pii_scan.py evals/<feature-name>/`. Stop
    and mask anything it finds, then scan again. If you cannot run code, read every row for names, emails, phone
    numbers, ids and keys, and record "manual check" in the progress note.
 8. **Record.** Add a dated line to `evals/CHANGELOG.md` (create it if missing): "dataset v1: N rows (real R,

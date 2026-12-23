@@ -1,5 +1,7 @@
 # Example: Booking Agent (`booking-agent`)
 
+> Note: This agent is scripted by `case_id`. Editing a request's text in `dataset/v1.csv` changes nothing. To check your own output, use the `evalbase` skill on your feature. See "Test my feature" in the EvalBase README.
+
 A runnable travel/flight/hotel booking agent example demonstrating confirmation-before-payment, stale fare/availability handling, idempotent booking retries, and scope checks.
 
 ## Replay Commands

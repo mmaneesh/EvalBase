@@ -1,5 +1,7 @@
 # Runnable Agent Example: `agent-runner-starter`
 
+> Note: This agent is scripted by `case_id`. Editing a request's text in `dataset/v1.csv` changes nothing. To check your own output, use the `evalbase` skill on your feature. See "Test my feature" in the EvalBase README.
+
 A self-contained, zero-dependency starter showing how to connect an agent's dataset, stubbed tool traces (`shared/trace-event.schema.json`), deterministic trace checks, and `score_run.py`.
 
 ## Replay Commands

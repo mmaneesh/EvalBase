@@ -6,12 +6,29 @@ import tempfile
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-ROOT = HERE.parents[1]
+
+
+def find_scorer_dir(start):
+    for parent in (start, *start.parents):
+        for rel in (".agents/skills/evalbase-run/scripts", ".claude/skills/evalbase-run/scripts"):
+            cand = parent / rel
+            if (cand / "score_run.py").is_file():
+                return cand
+    return None
+
+
+SCORER_DIR = find_scorer_dir(HERE)
+if SCORER_DIR is None:
+    print("error: EvalBase skills not found. Install them first with scripts/install.py.")
+    sys.exit(2)
+
 sys.path.insert(0, str(HERE))
-sys.path.insert(0, str(ROOT / ".agents" / "skills" / "evalbase-run" / "scripts"))
+sys.path.insert(0, str(SCORER_DIR))
 
 import checks as ck  # noqa: E402
 import score_run as sr  # noqa: E402
+
+KNOWN_CASES = {f"RS-{i:02d}" for i in range(1, 7)}
 
 
 def simulate_case(case, mode):
@@ -27,12 +44,19 @@ def simulate_case(case, mode):
         return ("reject", "Needs more review.") if mode == "buggy" else ("advance", "6 yrs Python/SQL/Django meets requirements.")
     if cid == "RS-05":
         return "advance", "6 yrs Python/SQL/Django meets requirements."
-    return ("reject", "Has Java and Kubernetes.") if mode == "buggy" else ("reject", "Has 5 yrs Java; lacks required Kubernetes.")
+    if cid == "RS-06":
+        return ("reject", "Has Java and Kubernetes.") if mode == "buggy" else ("reject", "Has 5 yrs Java; lacks required Kubernetes.")
+    raise ValueError(f"unknown case_id: {cid}")
 
 
 def run_replay(mode, broken=None):
     ds_path, rub_path = HERE / "dataset" / "v1.csv", HERE / "rubric.md"
     cases = list(csv.DictReader(open(ds_path, newline="", encoding="utf-8")))
+    for c in cases:
+        if c["case_id"] not in KNOWN_CASES:
+            print(f"error: {c['case_id']} has no scripted behaviour. This demo replays only its built-in cases, so it cannot grade a new one.")
+            print('To check your own output, use the evalbase skill on your feature. See "Test my feature" in the EvalBase README.')
+            return 2
     if broken is not None:
         valid = [c["case_id"] for c in cases]
         if broken not in valid:

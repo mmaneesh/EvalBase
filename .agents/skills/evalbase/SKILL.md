@@ -51,15 +51,12 @@ Steps 5 to 7 are a loop: if a run shows a new kind of failure, go back to error 
 
 Look for `evals/README.md` in the user's project.
 
-- **It exists:** read its progress table. Tell the user, in two or three lines, which steps are done, for which
-  feature, and what comes next. Offer the next step; do not redo a finished step unless the user asks. If the user
-  wants evals for a second feature, run steps 2 and 3 for it and add it to the feature list.
-- **The user wants a first look** (about 30 minutes, "just try it", "quick start"): follow
-  `references/quick-start.md` instead of steps 1 to 3. It makes 10 examples, one code check and a one-page report
-  from `assets/mini-report.md`, all reused by the full path. Offer it when the user is short on time.
-- **It does not exist:** start at step 1. Before the first question, tell the user in two sentences what they will
-  have at the end (20 to 30 real examples, a written definition of good and bad, checks, a first run and a report)
-  and that you will ask one question at a time.
+- **It exists:** read its progress table and notes. Tell the user, in two or three lines, what was saved, which
+  steps are done, and the next unfinished action. Offer the next step; do not redo a finished step unless the user
+  asks. If the user wants evals for a second feature, run steps 2 and 3 for it and add it to the feature list.
+- **It does not exist:** start at **"First check: one output"** in `references/quick-start.md` (no new skill or step).
+  Go straight to step 1 if the user asks for the full path or needs a release verdict. Go to the 10-example quick
+  start in `references/quick-start.md` if they ask for it.
 
 ## Step 1: Set up
 
@@ -143,5 +140,5 @@ the progress table shows step 3 done.
 ## Hand-off
 
 Tell the user that the next step is gathering 20 to 30 real examples, and which sources to have ready (from the
-feature card's inputs). Continue with `evalbase-examples`. If that skill is not installed, say so and point to the
-EvalBase README's install section.
+feature card's inputs). Continue with `evalbase-examples`. If that skill is not installed, say so and point to
+"Test my feature" in the EvalBase README.

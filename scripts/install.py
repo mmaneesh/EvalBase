@@ -142,6 +142,9 @@ def main(argv, cwd=None, home=None, source=SOURCE):
             print(f"copied {len(copied)} skills to {dest}:")
             for name in copied:
                 print(f"  {name} ({len(skill_files(name, source))} files)")
+            print("Next: paste into your assistant -> Start EvalBase for the AI feature in this repo. "
+                  "Read the files you can see and tell me what you think it does. Help me check one real output "
+                  "for the most important thing that could go wrong. Ask me only for what you need next.")
     except OSError as exc:
         print(f"error: {exc}")
         return 2

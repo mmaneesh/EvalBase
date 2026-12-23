@@ -1,4 +1,36 @@
-# Quick start: a first look in about 30 minutes
+# Quick start: a first look
+
+## First check: one output
+
+Start here when `evals/README.md` does not exist, unless the user asks for the full path or needs a release verdict.
+Aim for no more than three questions beyond correcting your summary. Use plain words and introduce terms like rubric,
+grader, and baseline later when those files exist.
+
+1. **Read the project files.** Say in two or three sentences what you think the feature does, and propose a short
+   lowercase hyphenated `<feature-name>` from the project. Wait for the user to correct it.
+2. **Get one output and save both files.** Ask for one real output and the input that produced it. Mask personal
+   data before saving it. If there is no real output yet, use one made-up input, run it if possible, and mark it
+   `synthetic`. Save the input as `Q-01` in `evals/<feature-name>/dataset/quick-v0.csv` and the output in
+   `evals/<feature-name>/runs/quick-v0/outputs.csv`.
+3. **Regulated check.** Ask question 3 below unless the files clearly answer it. `Yes` or `unknown` means exploration
+   only (not for release).
+4. **Read before ruling.** Read the output together before proposing a rule. Point to exact words that look wrong, or
+   name the most costly thing that could go wrong. Let the user choose what to check.
+5. **Run one check or record human review:**
+   - If code can see it, write one check (using the check template in `evalbase-rules`) into
+     `evals/<feature-name>/checks/checks.py`, set `SAMPLE_CHECKS = False`, prove it passes one known-good output and
+     fails one known-bad output, and run from the project folder:
+     `python3 evals/<feature-name>/checks/checks.py --quick evals/<feature-name>/dataset/quick-v0.csv evals/<feature-name>/runs/quick-v0/outputs.csv`.
+     Do not use `score_run.py` here.
+   - If it needs judgment (such as "the test does not assert what the ticket asks for"), record the user's own pass
+     or fail with the evidence, labelled `read by <name>`, with no automatic check and no AI judge. Do not present
+     a narrower code check as covering the same thing.
+6. **Record and report.** Create `evals/README.md` with every step `not started` and a note naming the one next
+   action. End with four short lines: the result, the evidence, what this check can't see, and one next action. Then
+   always print: `One output checked. This does not tell you how often it happens.` Never say the feature passes or
+   is ready. Then offer the 10-example quick start (nine more inputs).
+
+## Ten-example quick start (about 30 minutes)
 
 Use this when the user wants to see EvalBase work before committing a day, or needs a first answer today. It is a
 smoke test, not an eval set: 10 examples, one run each, one code check and a one-page report. Everything it writes
@@ -20,14 +52,15 @@ the machine.
 
 Keep a rough clock and tell the user where you are ("move 2 of 5").
 
-**1. Name it (3 minutes).** Ask, one at a time:
+**1. Name it (3 minutes).** Skip any question the first check already answered. Otherwise ask, one at a time:
 
 1. What is the AI feature, in one sentence?
 2. Short name for it? It becomes `evals/<feature-name>/`.
 3. Does it decide or advise on money, health, insurance, legal matters, hiring or access to services, or use
    sensitive personal data (financial, health, government ids)? Names and emails alone are not a yes. (See above.)
-4. What is the one thing it must never do? This becomes the code check, so push for something code can see:
-   a banned phrase, a field that must exist, a number that must come from the input, a format.
+4. What is the one thing it must never do? Record this answer as `first guess` (confirmed or replaced after reading
+   the 10 outputs). Push for something code can see: a banned phrase, a field that must exist, a number from the
+   input, or a format.
 
 Create `evals/README.md` from `assets/evals-readme.md`. Fill what you know, write `unknown` for the rest, and
 leave every step `not started` with the note `quick start done <date>, see quick-report.md`. The quick start
@@ -43,12 +76,14 @@ placeholders.
 **3. Run and read (10 minutes).** Run the feature once on each input, or ask the user to run it and paste the
 outputs. Save the outputs as rows of `evals/<feature-name>/runs/quick-v0/outputs.csv` (`case_id,run,output`). Then read
 every output with the user and write one short note per output: what is good, and the first thing that goes wrong, if anything.
-Do not group or count yet; just read. This is the part that finds the problems nobody predicted.
+Do not group or count yet; just read. This is the part that finds the problems nobody predicted. After all 10 outputs
+are read, ask one question: keep the `first guess` rule, or replace it with something you just saw?
 
-**4. One code check (7 minutes).** Write one check for the must-never rule from move 1, in the project's test
-language if it has one, using the pattern table in the code checks guide of `evalbase-rules` (or a short script
-with no network or model calls). Prove it first: it must pass one known-good output and fail one known-bad output.
-Then run it on the 10 outputs.
+**4. One code check (7 minutes).** Only after confirming the rule in move 3, write one check for it in the project's
+test language or using the check template in `evalbase-rules` into `evals/<feature-name>/checks/checks.py` (with
+`SAMPLE_CHECKS = False`). Prove it first (passes known-good, fails known-bad), then run from the project folder:
+`python3 evals/<feature-name>/checks/checks.py --quick evals/<feature-name>/dataset/quick-v0.csv evals/<feature-name>/runs/quick-v0/outputs.csv`.
+Do not use `score_run.py` here.
 
 **5. Mini report (3 minutes).** Fill `assets/mini-report.md` and save it as
 `evals/<feature-name>/quick-report.md`. Counts come from counting the rows in the report

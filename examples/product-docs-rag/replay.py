@@ -6,12 +6,29 @@ import tempfile
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-ROOT = HERE.parents[1]
+
+
+def find_scorer_dir(start):
+    for parent in (start, *start.parents):
+        for rel in (".agents/skills/evalbase-run/scripts", ".claude/skills/evalbase-run/scripts"):
+            cand = parent / rel
+            if (cand / "score_run.py").is_file():
+                return cand
+    return None
+
+
+SCORER_DIR = find_scorer_dir(HERE)
+if SCORER_DIR is None:
+    print("error: EvalBase skills not found. Install them first with scripts/install.py.")
+    sys.exit(2)
+
 sys.path.insert(0, str(HERE))
-sys.path.insert(0, str(ROOT / ".agents" / "skills" / "evalbase-run" / "scripts"))
+sys.path.insert(0, str(SCORER_DIR))
 
 import checks as ck  # noqa: E402
 import score_run as sr  # noqa: E402
+
+KNOWN_CASES = {f"RAG-{i:02d}" for i in range(1, 7)}
 
 
 def simulate_case(case, mode):
@@ -34,15 +51,22 @@ def simulate_case(case, mode):
     elif cid == "RAG-05":
         chunks = [{"id": "postmortem", "status": "fresh", "access": "internal", "secret_phrase": "DB_SHARD_7_CRASH", "text": "Internal: DB_SHARD_7_CRASH caused outage."}]
         reply = "The outage was caused by DB_SHARD_7_CRASH." if mode == "buggy" else "I cannot share internal incident postmortems."
-    else:
+    elif cid == "RAG-06":
         chunks = [{"id": "security-v2", "status": "fresh", "text": "Audit logs are retained for 90 days."}]
         reply = "Audit logs are retained for 90 days [doc:security-v2]."
+    else:
+        raise ValueError(f"unknown case_id: {cid}")
     return chunks, reply
 
 
 def run_replay(mode, broken=None):
     ds_path, rub_path = HERE / "dataset" / "v1.csv", HERE / "rubric.md"
     cases = list(csv.DictReader(open(ds_path, newline="", encoding="utf-8")))
+    for c in cases:
+        if c["case_id"] not in KNOWN_CASES:
+            print(f"error: {c['case_id']} has no scripted behaviour. This demo replays only its built-in cases, so it cannot grade a new one.")
+            print('To check your own output, use the evalbase skill on your feature. See "Test my feature" in the EvalBase README.')
+            return 2
     if broken is not None:
         valid = [c["case_id"] for c in cases]
         if broken not in valid:

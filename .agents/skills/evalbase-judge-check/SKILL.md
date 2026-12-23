@@ -66,7 +66,7 @@ the named reviewer does the labelling.
 - Optional solo check: if no second person is available, relabel 10 rows yourself a day later without looking at
   your first labels; more than 2 changes means the rule text needs work.
 
-**8.3 Split the labels.** Run `python scripts/judge_agreement.py split <labels.csv>`. About 15% become `examples`
+**8.3 Split the labels.** Run `python3 <folder of this SKILL.md>/scripts/judge_agreement.py split <labels.csv>`. About 15% become `examples`
 (the only labels allowed into the judge prompt), about 40% `tuning` (for improving the prompt) and the rest
 `test`. Splits are assigned at the `case_id` level so all repetitions of a case stay in one split with no split leakage, and `test` requires at least 5 distinct failing `case_id`s and unique evaluated outputs. Never move a row out of `test` after you have looked at its judge result.
 
@@ -80,14 +80,14 @@ the named reviewer does the labelling.
 Ask before sending outputs to an outside model. Record `judge_label` (pass or fail, read from the
 `VERDICT:` line), a one-line `judge_reason` and `judge_version` for every tuning and test row.
 
-**8.5 Tune on tuning only.** Run `python scripts/judge_agreement.py score <labels.csv> --split tuning`. Read each
+**8.5 Tune on tuning only.** Run `python3 <folder of this SKILL.md>/scripts/judge_agreement.py score <labels.csv> --split tuning`. Read each
 disagreement with the user. Decide whether the judge is wrong (fix the prompt, bump its version, add a changelog
 line, rerun on tuning), the human label is wrong (fix the label and say so in `notes`), or **the rule is unclear**
 (stop, fix the rule in `evalbase-rules`, and relabel the affected rows). Stop after three rounds
 or when the tuning rates meet the target.
 
 **8.6 Score once on test.** Rerun the final judge version on the test rows, then run
-`python scripts/judge_agreement.py score <labels.csv>`. Report the printed numbers as they are. Do not tune on test
+`python3 <folder of this SKILL.md>/scripts/judge_agreement.py score <labels.csv>`. Report the printed numbers as they are. Do not tune on test
 results; if the judge fails on test, go back to 8.5 with new labels for a new test set, not the same ones.
 
 **8.7 Record the result.** In the rubric, set the judge's `Trusted` column to the printed verdict with the
