@@ -54,9 +54,10 @@ no, start with a **first check on one output**: read any pasted files, say in 2 
 ask for one input and output (masked), ask the regulated question (`yes` or `unknown` means exploration only), read
 the output together before proposing a check, apply one check by hand (or record `read by <name>`), save `Q-01` and
 `evals/README.md` (all steps `not started`), end with result, evidence, what the check can't see, next action, and
-`One output checked. This does not tell you how often it happens.`, then offer the **30-minute quick start** (9 more
-real examples, one run each, read every output, confirm or replace the first-guess rule, one check, a one-page
-report; steps stay "not started") or the full path. If the regulated question (step 1) is yes or unknown, the
+`One output checked. This does not tell you how often it happens.`, then offer the **30-minute quick start** (keep `Q-01`
+and its saved output, add 9 more real examples, run only the new inputs and append their rows without overwriting saved
+outputs, read every output, confirm or replace the first-guess rule, keep the first check if unchanged, one check, a
+one-page report; steps stay "not started") or the full path. If the regulated question (step 1) is yes or unknown, the
 30-minute quick start is **exploration only (not for release)**; stamp the report so, and require the full path for
 any release verdict. For multi-step agents or regulated 5x runs, advise designing the card, dataset, and rubric here
 and running the Python scripts instead of pasting 100+ traces by hand. If a step is asked for before its files

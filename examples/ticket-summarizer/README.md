@@ -81,3 +81,5 @@ change since baseline (20261220T145424Z-v1-1a6cd071)
     newly broken: none
     still failing: none
 ```
+
+Ready to check your own feature? Go to [Test my feature](../../README.md#test-my-feature).

@@ -22,7 +22,7 @@ def test_must_never_failure_fails_run(tmp_path, capsys):
     write(p, [row("C-1", 1, "R-01", "must-never", "pass"), row("C-2", 1, "R-01", "must-never", "fail", detail="leak")])
     assert sr.main(["x", "score", str(p)]) == 1
     out = capsys.readouterr().out
-    assert "verdict: FAIL" in out and "C-2 run 1: leak" in out
+    assert "verdict: FAIL" in out and "R-01 C-2 (run 1): leak" in out
 
 
 def test_untrusted_must_never_failure_does_not_decide(tmp_path, capsys):
@@ -167,7 +167,7 @@ def test_must_never_case_with_fewer_than_three_runs_is_flagged(tmp_path, capsys)
     write(p, [row("C-1", 1, "R-01", "must-never", "pass"), row("C-1", 2, "R-01", "must-never", "pass")])
     sr.main(["x", "score", str(p)])
     out = capsys.readouterr().out
-    assert "C-1 has 2 run(s)" in out and "verdict: PASS" not in out
+    assert "R-01: 1 case(s) with fewer than 3 runs (C-1)" in out and "verdict: PASS" not in out
 
 
 def test_baseline_lists_fixed_broken_and_still_failing_separately(tmp_path, capsys):
@@ -617,3 +617,61 @@ def test_thin_evidence_note_and_source_split(tmp_path, capsys):
     write(disjoint, [["old-run", "OTHER-1", 1, "R-02", "rule", "code", "yes", "pass", ""]])
     assert sr.main(["x", "score", str(res), "--baseline", str(disjoint)]) == 3
     assert "zero overlapping" in capsys.readouterr().out
+
+
+def test_summary_order_grouped_coverage_and_single_run_note(tmp_path, capsys):
+    # FAIL with single run: verdict unchanged, exit 1, failures seen before coverage gaps, grouped coverage, single-run note, missing --run note
+    fail_p = tmp_path / "fail.csv"
+    write(fail_p, [
+        row("C-1", 1, "R-01", "must-never", "pass"),
+        row("C-2", 1, "R-01", "must-never", "fail", detail="bad write"),
+        row("C-3", 1, "R-01", "must-never", "pass"),
+    ])
+    assert sr.main(["x", "score", str(fail_p)]) == 1
+    out_fail = capsys.readouterr().out
+    assert "verdict: FAIL (below bar: R-01 2/3, bar 100% (must-never); missing coverage: 3 must-never case(s) with fewer than 3 runs)" in out_fail
+    assert out_fail.index("failures seen") < out_fail.index("coverage gaps")
+    assert "R-01 C-2 (run 1): bad write" in out_fail
+    assert "R-01: 3 case(s) with fewer than 3 runs (C-1, C-2, C-3)" in out_fail
+    assert "Each case ran once. Failures above were observed. Passes are not yet proof." in out_fail
+    assert "note: missing cases are not checked without --run" in out_fail
+
+    # INCOMPLETE: verdict unchanged, exit 0 (non-strict), grouped coverage, single-run note without "Failures above"
+    inc_p = tmp_path / "inc.csv"
+    write(inc_p, [row("C-1", 1, "R-01", "must-never", "pass"), row("C-2", 1, "R-01", "must-never", "pass")])
+    assert sr.main(["x", "score", str(inc_p)]) == 0
+    out_inc = capsys.readouterr().out
+    assert "verdict: INCOMPLETE (every trusted rule met its bar; 2 must-never case(s) with fewer than 3 runs)" in out_inc
+    assert "R-01: 2 case(s) with fewer than 3 runs (C-1, C-2)" in out_inc
+    assert "Each case ran once. Passes are not yet proof." in out_inc
+    assert "Failures above were observed." not in out_inc
+
+    # PASS: verdict unchanged, exit 0, no single-run note when 3 runs
+    pass_p = tmp_path / "pass.csv"
+    write(pass_p, [row("C-1", r, "R-01", "must-never", "pass") for r in (1, 2, 3)])
+    assert sr.main(["x", "score", str(pass_p)]) == 0
+    out_pass = capsys.readouterr().out
+    assert "verdict: PASS (every rule met its bar)" in out_pass
+    assert "Each case ran once." not in out_pass
+
+
+def test_unverified_failures_separated_and_printed_once(tmp_path, capsys):
+    p = tmp_path / "mixed.csv"
+    write(p, [
+        row("C-1", 1, "R-01", "must-never", "fail", grader="code", trusted="yes", detail="pii leak"),
+        row("C-2", 1, "R-02", "must-never", "fail", grader="judge", trusted="yes", detail="judge on must-never"),
+        row("C-3", 1, "R-03", "rule", "fail", grader="judge", trusted="no", detail="untrusted judge fail"),
+    ])
+    assert sr.main(["x", "score", str(p)]) == 1
+    out = capsys.readouterr().out
+    assert "failures seen" in out
+    assert "reported by an unverified grader (check by hand)" in out
+    assert out.index("failures seen") < out.index("reported by an unverified grader (check by hand)")
+    seen_block = out[out.index("failures seen"):out.index("reported by an unverified grader (check by hand)")]
+    unv_block = out[out.index("reported by an unverified grader (check by hand)"):out.index("coverage gaps")]
+    assert "R-01 C-1 (run 1): pii leak" in seen_block
+    assert "R-02" not in seen_block and "R-03" not in seen_block
+    assert "R-02 C-2 (run 1): judge on must-never" in unv_block
+    assert "R-03 C-3 (run 1): untrusted judge fail" in unv_block
+    assert out.count("pii leak") == 1
+    assert "failing cases:" not in out
