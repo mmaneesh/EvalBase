@@ -220,7 +220,7 @@ def resolve_bars(rules, rubric_bars, recorded=None):
 
 def summarize(rows, rubric_bars=None, recorded=None, planned_cases=None, planned_runs=None,
               strict_unexpected=False, expected_run_id=None, rubric_kinds=None, planned_case_rules=None,
-              planned_case_runs=None, case_sources=None):
+              planned_case_runs=None, case_sources=None, has_run=False):
     """Per rule: counts, range, failing cases, flaky cases, bar. Plus run facts and the verdict."""
     case_rules = planned_case_rules or {}
 
@@ -371,6 +371,7 @@ def summarize(rows, rubric_bars=None, recorded=None, planned_cases=None, planned
         "unexpected_rules": unexpected_rules, "thin_cases": thin_cases, "missing_cells": missing_cells,
         "all_synthetic": all_synthetic, "source_split": source_split,
         "source_unverified": bool(case_sources) and not expected_run_id,
+        "has_run": has_run or bool(expected_run_id),
     }
 
 
@@ -441,6 +442,21 @@ def compare(s, base):
     return out
 
 
+def _print_failure_rows(heading, failures):
+    if not failures:
+        return
+    print(heading)
+    for rid, frows in failures:
+        by_case = defaultdict(list)
+        for row in frows:
+            by_case[row["case_id"]].append(row)
+        for cid, crows in by_case.items():
+            runs_s = ", ".join(row["run"] for row in crows)
+            label = f"run {runs_s}" if len(crows) == 1 else f"runs {runs_s}"
+            details = "; ".join(dict.fromkeys(row["detail"] for row in crows if row["detail"])) or "failed"
+            print(f"  {rid} {cid} ({label}): {details}")
+
+
 def print_summary(s, base=None, strict=False):
     """Print the report and return the exit code: 1 FAIL (or INCOMPLETE with --strict), 2 REGRESSED, 0 otherwise."""
     print(f"run id(s): {', '.join(s['run_ids'])}")
@@ -449,14 +465,30 @@ def print_summary(s, base=None, strict=False):
     diff = compare(s, base) if base else None
     line = verdict_line(s, diff)
     print(f"verdict: {line}")
-    for rid, case, n in s["thin_must_never"]:
-        print(f"warning: must-never rule {rid}: case {case} has {n} run(s); at least {s['min_must_never_runs']} needed")
-    for case, n in s["thin_cases"]:
-        print(f"warning: case {case} has {n} run(s), below planned runs")
-    if s["na_without_basis"]:
-        print(f"warning: {len(s['na_without_basis'])} na row(s) have no recorded basis in detail")
+    trusted_failures = [(rid, r["fail_rows"]) for rid, r in s["rules"].items() if r["fail_rows"] and r["trusted"]]
+    unverified_failures = [(rid, r["fail_rows"]) for rid, r in s["rules"].items() if r["fail_rows"] and not r["trusted"]]
+    _print_failure_rows("failures seen", trusted_failures)
+    _print_failure_rows("reported by an unverified grader (check by hand)", unverified_failures)
+    thin_by_rule = defaultdict(list)
+    for rid, case, _n in s["thin_must_never"]:
+        thin_by_rule[rid].append(case)
+    if thin_by_rule or s["thin_cases"] or s["na_without_basis"]:
+        print("coverage gaps")
+        for rid, cases in thin_by_rule.items():
+            print(f"  {rid}: {len(cases)} case(s) with fewer than {s['min_must_never_runs']} runs ({', '.join(cases)})")
+        for case, n in s["thin_cases"]:
+            print(f"  warning: case {case} has {n} run(s), below planned runs")
+        if s["na_without_basis"]:
+            print(f"  warning: {len(s['na_without_basis'])} na row(s) have no recorded basis in detail")
+    if s["runs_min"] == 1 and s["runs_max"] == 1:
+        if trusted_failures:
+            print("Each case ran once. Failures above were observed. Passes are not yet proof.")
+        else:
+            print("Each case ran once. Passes are not yet proof.")
     if s.get("source_unverified"):
         print("warning: source labels are unverified without --run")
+    if not s.get("has_run"):
+        print("note: missing cases are not checked without --run")
     print()
     print("must-never rules")
     for rid, r in s["rules"].items():
@@ -467,8 +499,6 @@ def print_summary(s, base=None, strict=False):
             tag = " [unverified: a judge alone cannot grade a must-never rule; every scored row needs code or human]"
         fails = r["n"] - r["passes"]
         print(f"  {rid}: {fails} failure(s) in {r['n']} outputs, bar {pct(r['bar'])}{tag}")
-        for row in r["fail_rows"]:
-            print(f"    {row['case_id']} run {row['run']}: {row['detail']}")
         if fails == 0 and r["n"]:
             print(f"    zero failures in {r['n']} outputs only shows the true failure rate is likely below "
                   f"about {pct(min(1, 3 / r['n']))} (95% confidence)")
@@ -488,8 +518,6 @@ def print_summary(s, base=None, strict=False):
             thin = f", met, thin evidence (95% range starts at {pct(r['low'])})"
         print(f"  {rid}: {r['passes']}/{r['n']} passed, bar {pct(r['bar'])}{mark}, "
               f"range {pct(r['low'])} to {pct(r['high'])}{thin}{tag}")
-        if r["failing_cases"]:
-            print(f"    failing cases: {', '.join(r['failing_cases'])}")
     print()
     flaky = {rid: r["flaky_cases"] for rid, r in s["rules"].items() if r["flaky_cases"]}
     print("flaky (same case passed on one run and failed on another)")
@@ -653,7 +681,7 @@ def main(argv):
         s = summarize(read_results(opts[0]), rubric_bars, recorded, planned_cases, planned_runs,
                       strict_unexpected, expected_run_id=run_meta.get("run_id"),
                       rubric_kinds=merged_kinds, planned_case_rules=planned_case_rules,
-                      planned_case_runs=recorded_case_runs, case_sources=case_sources)
+                      planned_case_runs=recorded_case_runs, case_sources=case_sources, has_run=bool(run))
         baseline = opt(opts, "--baseline")
         base = summarize(read_results(baseline), rubric_bars) if baseline else None
         if base is not None:

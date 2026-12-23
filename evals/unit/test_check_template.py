@@ -61,3 +61,48 @@ def test_judge_rows_copied_untrusted(tmp_path):
     assert load().main(["x", str(ds), str(out), str(rec), str(res), "--judge", str(judge)]) == 0
     row = [r for r in csv.DictReader(open(res, encoding="utf-8")) if r["rule_id"] == "R-09"][0]
     assert row["trusted"] == "no" and row["result"] == "pass" and row["grader"] == "judge"
+
+
+def test_checks_template_missing_blank_and_all_present_cases(tmp_path, capsys):
+    mod = load()
+    ds = tmp_path / "ds.csv"
+    ds.write_text("case_id,input\nQ-01,hello\nQ-02,world\nQ-03,third\n", encoding="utf-8")
+
+    # 3 cases, 2 outputs -> Q-03 NOT CHECKED, cases: 2 of 3 checked, 1 missing (Q-03), rule checks: 4 of 4 passed
+    out2 = tmp_path / "out2.csv"
+    out2.write_text("case_id,run,output\nQ-01,1,ok reply\nQ-02,1,ok reply\n", encoding="utf-8")
+    assert mod.main(["x", "--quick", str(ds), str(out2)]) == 0
+    q2_out = capsys.readouterr().out
+    assert "Q-03  NOT CHECKED  no output row" in q2_out
+    assert "cases: 2 of 3 checked, 1 missing (Q-03)" in q2_out
+    assert "rule checks: 4 of 4 passed" in q2_out
+
+    # Blank output -> counts as FAIL, named in blank(), not counted as checked
+    out_blank = tmp_path / "out_blank.csv"
+    out_blank.write_text("case_id,run,output\nQ-01,1,   \nQ-02,1,ok reply\n", encoding="utf-8")
+    assert mod.main(["x", "--quick", str(ds), str(out_blank)]) == 0
+    qb_out = capsys.readouterr().out
+    assert "Q-01  FAIL  no output" in qb_out
+    assert "Q-03  NOT CHECKED  no output row" in qb_out
+    assert "cases: 1 of 3 checked, 1 missing (Q-03), 1 blank (Q-01)" in qb_out
+    assert "rule checks: 2 of 3 passed" in qb_out
+
+    # All 3 present -> cases: 3 of 3 checked, rule checks: 6 of 6 passed
+    out3 = tmp_path / "out3.csv"
+    out3.write_text("case_id,run,output\nQ-01,1,ok\nQ-02,1,ok\nQ-03,1,ok\n", encoding="utf-8")
+    assert mod.main(["x", "--quick", str(ds), str(out3)]) == 0
+    q3_out = capsys.readouterr().out
+    assert "cases: 3 of 3 checked" in q3_out
+    assert "rule checks: 6 of 6 passed" in q3_out
+
+    # Normal mode prints cases: line and refuses unknown case_id cleanly without KeyError
+    rec = tmp_path / "run.json"
+    rec.write_text(json.dumps({"run_id": "R1"}), encoding="utf-8")
+    res = tmp_path / "results.csv"
+    assert mod.main(["x", str(ds), str(out2), str(rec), str(res)]) == 0
+    assert "cases: 2 of 3 checked, 1 missing (Q-03)" in capsys.readouterr().out
+
+    out_unk = tmp_path / "out_unk.csv"
+    out_unk.write_text("case_id,run,output\nQ-99,1,ok\n", encoding="utf-8")
+    assert mod.main(["x", str(ds), str(out_unk), str(rec), str(res)]) == 2
+    assert "Q-99 is in the outputs but not in the dataset" in capsys.readouterr().out

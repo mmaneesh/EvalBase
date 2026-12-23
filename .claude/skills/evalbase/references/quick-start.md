@@ -66,22 +66,26 @@ Create `evals/README.md` from `assets/evals-readme.md`. Fill what you know, writ
 leave every step `not started` with the note `quick start done <date>, see quick-report.md`. The quick start
 completes no step on its own.
 
-**2. Ten examples (7 minutes).** Collect 10 real inputs: from logs, tickets, past conversations or the user's
-memory of real cases. At most 3 may be made up, and those are marked `synthetic`. Include at least one input where
-the feature should decline, ask or do nothing, and one that tries to trip the must-never rule. Write them to
-`evals/<feature-name>/dataset/quick-v0.csv` with the same columns as the full dataset template (leave unknown
-columns empty). Do not paste real personal data into the file; replace names, emails and account numbers with
-placeholders.
+**2. Ten examples (7 minutes).** If the first check was done, keep `Q-01` in
+`evals/<feature-name>/dataset/quick-v0.csv` and add nine more inputs. Otherwise collect 10 real inputs: from logs,
+tickets, past conversations or the user's memory of real cases. At most 3 may be made up, and those are marked
+`synthetic`. Include at least one input where the feature should decline, ask or do nothing, and one that tries to
+trip the must-never rule. Write them to `evals/<feature-name>/dataset/quick-v0.csv` with the same columns as the
+full dataset template (leave unknown columns empty). Do not paste real personal data into the file; replace names,
+emails and account numbers with placeholders.
 
-**3. Run and read (10 minutes).** Run the feature once on each input, or ask the user to run it and paste the
-outputs. Save the outputs as rows of `evals/<feature-name>/runs/quick-v0/outputs.csv` (`case_id,run,output`). Then read
-every output with the user and write one short note per output: what is good, and the first thing that goes wrong, if anything.
-Do not group or count yet; just read. This is the part that finds the problems nobody predicted. After all 10 outputs
-are read, ask one question: keep the `first guess` rule, or replace it with something you just saw?
+**3. Run and read (10 minutes).** If the first check was done, run only the new inputs and append their rows to
+`evals/<feature-name>/runs/quick-v0/outputs.csv`; never overwrite saved outputs. Otherwise run the feature once on
+each input, or ask the user to run it and paste the outputs, and save them as rows of
+`evals/<feature-name>/runs/quick-v0/outputs.csv` (`case_id,run,output`). Then read every output with the user and
+write one short note per output: what is good, and the first thing that goes wrong, if anything. Do not group or
+count yet; just read. This is the part that finds the problems nobody predicted. After all 10 outputs are read, ask
+one question: keep the `first guess` rule, or replace it with something you just saw?
 
-**4. One code check (7 minutes).** Only after confirming the rule in move 3, write one check for it in the project's
-test language or using the check template in `evalbase-rules` into `evals/<feature-name>/checks/checks.py` (with
-`SAMPLE_CHECKS = False`). Prove it first (passes known-good, fails known-bad), then run from the project folder:
+**4. One code check (7 minutes).** Only after confirming the rule in move 3: if the first check wrote a check in
+`evals/<feature-name>/checks/checks.py` and the rule is unchanged, keep it. Otherwise write one check for it in the
+project's test language or using the check template in `evalbase-rules` into `evals/<feature-name>/checks/checks.py`
+(with `SAMPLE_CHECKS = False`). Prove it first (passes known-good, fails known-bad), then run from the project folder:
 `python3 evals/<feature-name>/checks/checks.py --quick evals/<feature-name>/dataset/quick-v0.csv evals/<feature-name>/runs/quick-v0/outputs.csv`.
 Do not use `score_run.py` here.
 

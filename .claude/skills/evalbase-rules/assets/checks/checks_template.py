@@ -82,6 +82,28 @@ def grade(cases, outputs, run_id):
     return rows
 
 
+def cases_summary_line(cases, outputs):
+    """Return a summary of dataset cases checked, missing, and blank."""
+    by_case = {}
+    for out in outputs:
+        by_case.setdefault(out["case_id"], []).append(out)
+    checked, missing, blank = [], [], []
+    for cid in cases:
+        rows = by_case.get(cid)
+        if not rows:
+            missing.append(cid)
+        elif any((r.get("output") or "").strip() for r in rows):
+            checked.append(cid)
+        else:
+            blank.append(cid)
+    parts = [f"{len(checked)} of {len(cases)} checked"]
+    if missing:
+        parts.append(f"{len(missing)} missing ({', '.join(missing)})")
+    if blank:
+        parts.append(f"{len(blank)} blank ({', '.join(blank)})")
+    return f"cases: {', '.join(parts)}", missing
+
+
 def run_quick(dataset_path, outputs_path):
     broken = selftest()
     if broken:
@@ -110,7 +132,11 @@ def run_quick(dataset_path, outputs_path):
                 if result == "pass":
                     passes += 1
             print(f"{out['case_id']}  {rule_id}  {result.upper()}  {detail}")
-    print(f"{passes}/{total} passed")
+    cases_line, missing = cases_summary_line(cases, outputs)
+    for cid in missing:
+        print(f"{cid}  NOT CHECKED  no output row")
+    print(cases_line)
+    print(f"rule checks: {passes} of {total} passed")
     if len(outputs) == 1:
         print("One output checked. This does not tell you how often it happens.")
     elif len(outputs) == len({o["case_id"] for o in outputs}):
@@ -139,9 +165,14 @@ def main(argv):
         return 1
     print(f"self-tests passed for {len(CHECKS)} checks")
     cases = {r["case_id"]: r for r in read_csv(dataset_path)}
+    outputs = read_csv(outputs_path)
+    for out in outputs:
+        if out["case_id"] not in cases:
+            print(f"error: {out['case_id']} is in the outputs but not in the dataset")
+            return 2
     with open(record_path, encoding="utf-8") as f:
         run_id = json.load(f)["run_id"]
-    rows = grade(cases, read_csv(outputs_path), run_id)
+    rows = grade(cases, outputs, run_id)
     if "--judge" in argv:
         trusted = argv[argv.index("--trusted") + 1] if "--trusted" in argv else "no"
         for j in read_csv(argv[argv.index("--judge") + 1]):
@@ -151,6 +182,8 @@ def main(argv):
         w = csv.writer(f, lineterminator="\n")
         w.writerow(COLUMNS)
         w.writerows(rows)
+    cases_line, _ = cases_summary_line(cases, outputs)
+    print(cases_line)
     print(f"wrote {len(rows)} rows to {results_path}")
     return 0
 

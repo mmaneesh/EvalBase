@@ -58,7 +58,7 @@ def test_unedited_checks_template_refuses_to_run(tmp_path):
     )
     pd = subprocess.run([sys.executable, str(deleted_chk), "--quick", str(ds1), str(out1)],
                         capture_output=True, text=True)
-    assert pd.returncode == 0 and "2/2 passed" in pd.stdout
+    assert pd.returncode == 0 and "rule checks: 2 of 2 passed" in pd.stdout
 
 
 def test_checks_template_quick_edge_cases(tmp_path):
@@ -82,7 +82,7 @@ def test_checks_template_quick_edge_cases(tmp_path):
     out_blank = tmp_path / "blank.csv"
     out_blank.write_text("case_id,run,output\nQ-01,1,   \n", encoding="utf-8")
     pb = subprocess.run([sys.executable, str(chk), "--quick", str(ds), str(out_blank)], capture_output=True, text=True)
-    assert pb.returncode == 0 and "Q-01  FAIL  no output" in pb.stdout and "0/1 passed" in pb.stdout
+    assert pb.returncode == 0 and "Q-01  FAIL  no output" in pb.stdout and "rule checks: 0 of 1 passed" in pb.stdout
 
     # Multiple runs for same case -> "First look. Not a baseline." (without "1 run per case")
     out_multi = tmp_path / "multi.csv"
@@ -124,7 +124,7 @@ def test_checks_template_quick_mode_1_row_10_rows_and_normal_mode(tmp_path):
     ds10.write_text("case_id,input\n" + "".join(f"Q-{i:02d},hello\n" for i in range(1, 11)), encoding="utf-8")
     out10.write_text("case_id,run,output\n" + "".join(f"Q-{i:02d},1,ok reply\n" for i in range(1, 11)), encoding="utf-8")
     p10 = subprocess.run([sys.executable, str(chk), "--quick", str(ds10), str(out10)], capture_output=True, text=True)
-    assert p10.returncode == 0 and "20/20 passed" in p10.stdout
+    assert p10.returncode == 0 and "rule checks: 20 of 20 passed" in p10.stdout
     assert "First look: 1 run per case. Not a baseline." in p10.stdout
 
     # Normal mode unchanged
