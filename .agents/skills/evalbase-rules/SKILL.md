@@ -97,7 +97,9 @@ rule is never graded by a judge alone: the grader is code or a human, and a judg
 recorded as its own `rule`. If the rule needs meaning and no code can decide it, the grader is `human`.
 
 If you can run code, write the code checks from the template in `assets/checks/` into
-`evals/<feature-name>/checks/` (or in the project's own test language, writing the same results columns). Then
+`evals/<feature-name>/checks/` (or in the project's own test language, writing the same results columns). If the rule
+is about what an agent did (tool calls, arguments, approvals), start from `agent_checks_template.py`; otherwise use
+`checks_template.py`. Then
 **prove every check**: it must pass one known-good output and fail one known-bad output, taken from the rubric's
 examples. A check that has never failed is untested. Record the date the self-test passed in the rubric's
 Self-test column. With no code, the grader is `human` or `judge`.

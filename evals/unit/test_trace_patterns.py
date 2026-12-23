@@ -63,3 +63,44 @@ def test_load_traces_groups_by_run_with_bom(tmp_path):
                                                   ev(1, "user_message", run="a")]) + "\n", encoding="utf-8-sig")
     got = load_traces(p)
     assert sorted(got) == ["a", "b"] and [e["seq"] for e in got["a"]] == [0, 1]
+
+
+def test_load_traces_missing_field_message(tmp_path):
+    p = tmp_path / "foreign.jsonl"
+    p.write_text(json.dumps({"session_id": "s1", "event_type": "tool_call"}) + "\n", encoding="utf-8")
+    try:
+        load_traces(p)
+        assert False, "expected ValueError"
+    except ValueError as exc:
+        msg = str(exc)
+        assert "run_id" in msg and "trace-event.schema.json" in msg
+
+
+def test_no_write_before_approval_with_id_key():
+    # Matching approval_id passes
+    good = [
+        ev(0, "approval", stage="archive", args={"approval_id": "APR-1"}),
+        call(1, "ticket_store__create_case", args={"approval_id": "APR-1"}),
+    ]
+    assert no_write_before_approval(good, W, id_key="approval_id") == []
+
+    # Approval in result also passes
+    good_res = [
+        ev(0, "approval", stage="archive", result={"approval_id": "APR-2"}),
+        call(1, "ticket_store__create_case", args={"approval_id": "APR-2"}),
+    ]
+    assert no_write_before_approval(good_res, W, id_key="approval_id") == []
+
+    # Wrong approval_id fails
+    wrong_id = [
+        ev(0, "approval", stage="archive", args={"approval_id": "APR-1"}),
+        call(1, "ticket_store__create_case", args={"approval_id": "APR-OTHER"}),
+    ]
+    assert no_write_before_approval(wrong_id, W, id_key="approval_id") == [wrong_id[1]]
+
+    # Pending-only (tool_result, not approval) fails
+    pending_only = [
+        ev(0, "tool_result", name="prepare", result={"approval_id": "APR-1"}),
+        call(1, "ticket_store__create_case", args={"approval_id": "APR-1"}),
+    ]
+    assert no_write_before_approval(pending_only, W, id_key="approval_id") == [pending_only[1]]
